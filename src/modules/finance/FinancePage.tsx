@@ -1,0 +1,351 @@
+import { useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import { Icon } from '../../components/Icon';
+import {
+  currentMonthIso,
+  formatCurrency,
+  formatDate,
+  formatMonthLabel,
+  shiftMonth,
+  todayIso,
+} from '../../core/format';
+import { useCollection } from '../../core/useCollection';
+import type { TransactionType } from '../../core/types';
+
+const EXPENSE_CATEGORIES = [
+  'Wohnen',
+  'Lebensmittel',
+  'Mobilität',
+  'Haushalt',
+  'Freizeit',
+  'Versicherung',
+  'Sonstiges',
+] as const;
+
+const INCOME_CATEGORIES = ['Gehalt', 'Nebenverdienst', 'Rückerstattung', 'Sonstiges'] as const;
+
+type FinanceFilter = 'all' | 'expense' | 'income' | 'recurring';
+
+export function FinancePage() {
+  const { items, loading, add, remove } = useCollection('transactions');
+  const [month, setMonth] = useState(currentMonthIso);
+  const [filter, setFilter] = useState<FinanceFilter>('all');
+
+  const [type, setType] = useState<TransactionType>('expense');
+  const [title, setTitle] = useState('');
+  const [amountInput, setAmountInput] = useState('');
+  const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[1]);
+  const [date, setDate] = useState(todayIso);
+  const [recurring, setRecurring] = useState(false);
+
+  const categories = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+
+  function handleTypeChange(nextType: TransactionType) {
+    setType(nextType);
+    const nextCats = nextType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+    if (!(nextCats as readonly string[]).includes(category)) {
+      setCategory(nextCats[0]);
+    }
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    const parsedAmount = Number(amountInput.replace(',', '.'));
+    if (!title.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) return;
+
+    await add({
+      type,
+      title: title.trim(),
+      amount: Math.round(parsedAmount * 100) / 100,
+      category,
+      date: date || todayIso(),
+      recurring,
+    });
+
+    setTitle('');
+    setAmountInput('');
+    setRecurring(false);
+    if (date && !date.startsWith(month)) {
+      setMonth(date.slice(0, 7));
+    }
+  }
+
+  const monthTransactions = useMemo(
+    () =>
+      items
+        .filter((t) => t.date.startsWith(month))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)),
+    [items, month],
+  );
+
+  const income = useMemo(
+    () => monthTransactions.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0),
+    [monthTransactions],
+  );
+
+  const expenses = useMemo(
+    () => monthTransactions.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0),
+    [monthTransactions],
+  );
+
+  const balance = income - expenses;
+
+  const filtered = useMemo(() => {
+    if (filter === 'expense') return monthTransactions.filter((t) => t.type === 'expense');
+    if (filter === 'income') return monthTransactions.filter((t) => t.type === 'income');
+    if (filter === 'recurring') return monthTransactions.filter((t) => t.recurring);
+    return monthTransactions;
+  }, [monthTransactions, filter]);
+
+  const categoryBreakdown = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const tx of monthTransactions) {
+      if (tx.type !== 'expense') continue;
+      map.set(tx.category, (map.get(tx.category) ?? 0) + tx.amount);
+    }
+    return [...map.entries()].sort((a, b) => b[1] - a[1]);
+  }, [monthTransactions]);
+
+  return (
+    <div className="stack-md">
+      <header className="page-header">
+        <div>
+          <div className="page-eyebrow">Finanzen</div>
+          <h1>Haushaltsbuch</h1>
+          <p className="page-subtitle">
+            Erfasse Einnahmen, Ausgaben und wiederkehrende Fixkosten nach Monat.
+          </p>
+        </div>
+
+        <div className="month-nav" aria-label="Monatsauswahl">
+          <button
+            type="button"
+            className="btn btn-ghost btn-icon"
+            aria-label="Vorheriger Monat"
+            onClick={() => setMonth((m) => shiftMonth(m, -1))}
+          >
+            <Icon name="chevronLeft" size={18} />
+          </button>
+          <span className="month-nav-label">{formatMonthLabel(month)}</span>
+          <button
+            type="button"
+            className="btn btn-ghost btn-icon"
+            aria-label="Nächster Monat"
+            onClick={() => setMonth((m) => shiftMonth(m, 1))}
+          >
+            <Icon name="chevronRight" size={18} />
+          </button>
+        </div>
+      </header>
+
+      <section className="stat-grid" aria-label="Monatsübersicht">
+        <div className="card stat-card">
+          <span className="stat-label">Einnahmen</span>
+          <span className="stat-value positive">{formatCurrency(income)}</span>
+        </div>
+        <div className="card stat-card">
+          <span className="stat-label">Ausgaben</span>
+          <span className="stat-value negative">{formatCurrency(expenses)}</span>
+        </div>
+        <div className="card stat-card">
+          <span className="stat-label">Saldo</span>
+          <span className={`stat-value ${balance > 0 ? 'positive' : balance < 0 ? 'negative' : ''}`}>
+            {formatCurrency(balance)}
+          </span>
+        </div>
+      </section>
+
+      <section className="card stack-sm" aria-label="Neue Buchung">
+        <div className="row-between">
+          <h2>Buchung hinzufügen</h2>
+          <div className="segmented" role="group" aria-label="Buchungstyp">
+            <button
+              type="button"
+              aria-pressed={type === 'expense'}
+              onClick={() => handleTypeChange('expense')}
+            >
+              Ausgabe
+            </button>
+            <button
+              type="button"
+              aria-pressed={type === 'income'}
+              onClick={() => handleTypeChange('income')}
+            >
+              Einnahme
+            </button>
+          </div>
+        </div>
+
+        <form className="form-grid" onSubmit={(e) => void handleSubmit(e)}>
+          <div className="field">
+            <label htmlFor="tx-title">Bezeichnung</label>
+            <input
+              id="tx-title"
+              className="input"
+              type="text"
+              placeholder={type === 'expense' ? 'z. B. Wocheneinkauf' : 'z. B. Gehalt'}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="tx-amount">Betrag (€)</label>
+            <input
+              id="tx-amount"
+              className="input mono"
+              type="text"
+              inputMode="decimal"
+              placeholder="0,00"
+              value={amountInput}
+              onChange={(e) => setAmountInput(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="tx-category">Kategorie</label>
+            <select
+              id="tx-category"
+              className="select"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="tx-date">Datum</label>
+            <input
+              id="tx-date"
+              className="input"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="row-between" style={{ gridColumn: '1 / -1' }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.86rem' }}>
+              <input
+                id="tx-recurring"
+                type="checkbox"
+                checked={recurring}
+                onChange={(e) => setRecurring(e.target.checked)}
+              />
+              Wiederkehrende Buchung (Fixkosten / Dauerauftrag)
+            </label>
+
+            <button type="submit" id="btn-add-transaction" className="btn btn-primary">
+              <Icon name="plus" size={16} />
+              Speichern
+            </button>
+          </div>
+        </form>
+      </section>
+
+      {categoryBreakdown.length > 0 && (
+        <section className="card stack-sm" aria-label="Ausgaben nach Kategorie">
+          <h2>Ausgaben nach Kategorie</h2>
+          <div className="breakdown-list">
+            {categoryBreakdown.map(([cat, total]) => {
+              const pct = expenses > 0 ? Math.round((total / expenses) * 100) : 0;
+              return (
+                <div key={cat} className="breakdown-item">
+                  <div className="breakdown-head">
+                    <span>{cat}</span>
+                    <span className="mono">
+                      {formatCurrency(total)} <span className="muted">({pct} %)</span>
+                    </span>
+                  </div>
+                  <div className="progress-track">
+                    <div className="progress-fill" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <section className="stack-sm" aria-label="Buchungsliste">
+        <div className="row-between">
+          <h2>Buchungen ({filtered.length})</h2>
+          <div className="toolbar" role="group" aria-label="Buchungen filtern">
+            {(
+              [
+                ['all', 'Alle'],
+                ['expense', 'Ausgaben'],
+                ['income', 'Einnahmen'],
+                ['recurring', 'Fixkosten'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className="chip"
+                aria-pressed={filter === key}
+                onClick={() => setFilter(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="card muted">Lade Buchungen …</div>
+        ) : filtered.length === 0 ? (
+          <div className="empty-state">
+            <h3>Keine Buchungen in {formatMonthLabel(month)}</h3>
+            <p>Lege oben eine erste Einnahme oder Ausgabe für diesen Monat an.</p>
+          </div>
+        ) : (
+          <div className="list-stack">
+            {filtered.map((tx) => (
+              <article key={tx.id} className="list-row">
+                <div className="list-row-main">
+                  <div className="list-row-content">
+                    <span className="list-row-title">{tx.title}</span>
+                    <span className="list-row-meta">
+                      <span>{formatDate(tx.date)}</span>
+                      <span className="badge">{tx.category}</span>
+                      {tx.recurring && <span className="badge badge-accent">Fix</span>}
+                    </span>
+                  </div>
+                </div>
+                <div className="list-row-end">
+                  <span
+                    className="mono"
+                    style={{
+                      fontWeight: 600,
+                      color: tx.type === 'income' ? 'var(--ok)' : 'var(--ink)',
+                    }}
+                  >
+                    {tx.type === 'income' ? '+' : '−'}
+                    {formatCurrency(tx.amount)}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-icon"
+                    aria-label={`${tx.title} löschen`}
+                    onClick={() => void remove(tx.id)}
+                  >
+                    <Icon name="trash" size={16} />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

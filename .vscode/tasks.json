@@ -2,29 +2,24 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Hofsuche: Startliste laden",
+      "label": "Haushaltsplaner: Dev-Server starten",
       "type": "shell",
-      "command": "${command:python.interpreterPath} -m hofsuche start",
-      "problemMatcher": []
-    },
-    {
-      "label": "Hofsuche: Suchlauf",
-      "type": "shell",
-      "command": "${command:python.interpreterPath} -m hofsuche suche",
-      "problemMatcher": []
-    },
-    {
-      "label": "Hofsuche: Dashboard",
-      "type": "shell",
-      "command": "${command:python.interpreterPath} -m hofsuche dashboard",
+      "command": "npm run dev",
       "isBackground": true,
       "problemMatcher": []
     },
     {
-      "label": "Hofsuche: Tests",
+      "label": "Haushaltsplaner: Tests",
       "type": "shell",
-      "command": "${command:python.interpreterPath} -m unittest -v",
+      "command": "npm test",
       "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Haushaltsplaner: Produktions-Build",
+      "type": "shell",
+      "command": "npm run build",
+      "group": { "kind": "build", "isDefault": true },
       "problemMatcher": []
     }
   ]

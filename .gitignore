@@ -1,11 +1,30 @@
-# Eigene Zugangsdaten und Daten bleiben lokal
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editor & OS
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Lokale Daten & Zugangsdaten (inkl. archivierte Hofsuche)
 config.toml
 .env
-data/hofsuche.db
-data/*.db-journal
-
+archive/hofsuche/config.toml
+archive/hofsuche/.env
+archive/hofsuche/data/*.db
+archive/hofsuche/data/*.db-journal
 __pycache__/
 *.pyc
 .venv/
 venv/
-.DS_Store

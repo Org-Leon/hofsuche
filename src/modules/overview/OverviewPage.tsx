@@ -1,0 +1,171 @@
+import { useState } from 'react';
+import { Icon } from '../../components/Icon';
+import { createDemoBackup } from '../../core/backup';
+import { db } from '../../core/db';
+import { currentMonthIso, formatCurrency, formatMonthLabel, formatTodayLong } from '../../core/format';
+import { useCollection } from '../../core/useCollection';
+import type { ModulePageProps } from '../../core/types';
+
+export function OverviewPage({ onNavigate }: ModulePageProps) {
+  const { items: transactions, loading: txLoading } = useCollection('transactions');
+  const { items: shoppingItems, loading: shopLoading } = useCollection('shoppingItems');
+  const { items: tasks, loading: tasksLoading } = useCollection('tasks');
+  const [seeding, setSeeding] = useState(false);
+
+  const month = currentMonthIso();
+  const monthTx = transactions.filter((t) => t.date.startsWith(month));
+  const income = monthTx.filter((t) => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+  const expenses = monthTx.filter((t) => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+  const balance = income - expenses;
+
+  const openShopping = shoppingItems.filter((item) => !item.checked);
+  const openTasks = tasks.filter((task) => !task.done);
+
+  const isLoading = txLoading || shopLoading || tasksLoading;
+  const isCompletelyEmpty =
+    !isLoading && transactions.length === 0 && shoppingItems.length === 0 && tasks.length === 0;
+
+  async function handleLoadDemo() {
+    setSeeding(true);
+    try {
+      await db.importAll(createDemoBackup(), 'replace');
+    } finally {
+      setSeeding(false);
+    }
+  }
+
+  return (
+    <div className="stack-md">
+      <header className="page-header">
+        <div>
+          <div className="page-eyebrow">{formatTodayLong()}</div>
+          <h1>Übersicht</h1>
+          <p className="page-subtitle">
+            Alle Bereiche deines Haushalts auf einen Blick – lokal gespeichert und jederzeit offline
+            verfügbar.
+          </p>
+        </div>
+        {isCompletelyEmpty && (
+          <button
+            type="button"
+            id="btn-load-demo-overview"
+            className="btn btn-primary"
+            disabled={seeding}
+            onClick={() => void handleLoadDemo()}
+          >
+            <Icon name="sparkles" size={16} />
+            {seeding ? 'Lade Beispiele …' : 'Beispieldaten laden'}
+          </button>
+        )}
+      </header>
+
+      <section className="stat-grid" aria-label="Kennzahlen">
+        <button
+          type="button"
+          className="card card-interactive stat-card"
+          onClick={() => onNavigate('finance')}
+          id="overview-card-finance"
+        >
+          <span className="stat-label">
+            <span>Saldo · {formatMonthLabel(month)}</span>
+            <Icon name="wallet" size={16} />
+          </span>
+          <span className={`stat-value ${balance > 0 ? 'positive' : balance < 0 ? 'negative' : ''}`}>
+            {formatCurrency(balance)}
+          </span>
+          <span className="stat-meta">
+            +{formatCurrency(income)} · −{formatCurrency(expenses)}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="card card-interactive stat-card"
+          onClick={() => onNavigate('shopping')}
+          id="overview-card-shopping"
+        >
+          <span className="stat-label">
+            <span>Einkaufsliste</span>
+            <Icon name="cart" size={16} />
+          </span>
+          <span className="stat-value">{openShopping.length}</span>
+          <span className="stat-meta">
+            {openShopping.length === 1 ? 'offener Artikel' : 'offene Artikel'} ({shoppingItems.length}{' '}
+            gesamt)
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="card card-interactive stat-card"
+          onClick={() => onNavigate('tasks')}
+          id="overview-card-tasks"
+        >
+          <span className="stat-label">
+            <span>Aufgaben</span>
+            <Icon name="checkSquare" size={16} />
+          </span>
+          <span className="stat-value">{openTasks.length}</span>
+          <span className="stat-meta">
+            {openTasks.length === 1 ? 'offene Aufgabe' : 'offene Aufgaben'} ({tasks.length} gesamt)
+          </span>
+        </button>
+      </section>
+
+      <section className="module-grid" aria-label="Aktuelle Vorschau">
+        <div className="card stack-sm">
+          <div className="row-between">
+            <h2>Nächste Einkäufe</h2>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => onNavigate('shopping')}
+            >
+              Zur Liste
+            </button>
+          </div>
+          {openShopping.length === 0 ? (
+            <p className="muted">Keine offenen Artikel auf der Einkaufsliste.</p>
+          ) : (
+            <div className="list-stack">
+              {openShopping.slice(0, 4).map((item) => (
+                <div key={item.id} className="row-between" style={{ fontSize: '0.9rem' }}>
+                  <span>
+                    <strong>{item.name}</strong>
+                    {item.quantity ? <span className="muted"> · {item.quantity}</span> : null}
+                  </span>
+                  <span className="badge">{item.category}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="card stack-sm">
+          <div className="row-between">
+            <h2>Offene Aufgaben</h2>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => onNavigate('tasks')}
+            >
+              Zu Aufgaben
+            </button>
+          </div>
+          {openTasks.length === 0 ? (
+            <p className="muted">Alle Haushaltsaufgaben sind erledigt.</p>
+          ) : (
+            <div className="list-stack">
+              {openTasks.slice(0, 4).map((task) => (
+                <div key={task.id} className="row-between" style={{ fontSize: '0.9rem' }}>
+                  <span>{task.title}</span>
+                  <span className="badge badge-accent">{task.area}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,23 @@
+import { registerModules } from '../core/registry';
+import { financeModule } from './finance';
+import { overviewModule } from './overview';
+import { settingsModule } from './settings';
+import { shoppingModule } from './shopping';
+import { tasksModule } from './tasks';
+
+/**
+ * Zentrale Modul-Registrierung des Haushaltsplaners.
+ *
+ * Um ein neues Modul hinzuzufügen (z. B. Essensplan, Vorrat, Verträge):
+ * 1. Ordner unter `src/modules/<modulname>/` anlegen (`<Name>Page.tsx` + `index.ts` mit `AppModule`).
+ * 2. Bei Bedarf einen neuen Store-Namen in `src/core/types.ts` (`STORE_NAMES` & `StoreTypeMap`)
+ *    ergänzen und `DB_SCHEMA_VERSION` in `src/core/db.ts` erhöhen.
+ * 3. Das Modul hier in das Array aufnehmen.
+ */
+export const appModules = registerModules([
+  overviewModule,
+  financeModule,
+  shoppingModule,
+  tasksModule,
+  settingsModule,
+]);
