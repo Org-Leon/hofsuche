@@ -7,18 +7,22 @@ interface SceneCompanions {
   bottom: readonly CompanionId[];
 }
 
+/**
+ * Rahmen-Begleiter oben & unten an der App-Fläche.
+ * Die übrigen Begleiter der Szene sitzen direkt in der Übersicht und den einzelnen Modulen.
+ */
 const SCENE_COMPANIONS: Record<ResolvedSkyScene, SceneCompanions> = {
   christmas: {
-    top: ['xmasTree', 'giftBox', 'xmasBell', 'snowman'],
-    bottom: ['gingerbread', 'reindeer', 'xmasCandle', 'xmasStocking'],
+    top: ['xmasTree', 'giftBox', 'snowman'],
+    bottom: ['xmasCandle', 'xmasStocking'],
   },
   sunny: {
-    top: ['flowerPot', 'happySun'],
-    bottom: ['paperPlane', 'kite'],
+    top: ['happySun', 'paperPlane'],
+    bottom: ['flowerPot', 'kite'],
   },
   rain: {
-    top: ['mushroom', 'umbrella'],
-    bottom: ['rubberDuck', 'rainCloud'],
+    top: ['umbrella', 'rainCloud'],
+    bottom: ['mushroom', 'rubberDuck'],
   },
   autumn: {
     top: ['pumpkin', 'autumnLeaf'],

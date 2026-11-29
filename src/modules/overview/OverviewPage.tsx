@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '../../components/Icon';
+import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { createDemoBackup } from '../../core/backup';
 import { db } from '../../core/db';
 import {
@@ -44,9 +45,12 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
   return (
     <div className="stack-md">
       <header className="page-header">
-        <div>
-          <div className="page-eyebrow">{formatTodayLong()}</div>
-          <h1>Übersicht</h1>
+        <div className="page-title-row">
+          <div>
+            <div className="page-eyebrow">{formatTodayLong()}</div>
+            <h1>Übersicht</h1>
+          </div>
+          <SceneCompanionSlot slot="overviewHeader" size="md" />
         </div>
         {isCompletelyEmpty && (
           <button
@@ -126,7 +130,10 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
       <section className="module-grid" aria-label="Aktuelle Vorschau">
         <div className="card card-framed tone-2">
           <div className="card-titlebar">
-            <h2>Nächste Einkäufe</h2>
+            <div className="card-title-with-companion">
+              <SceneCompanionSlot slot="shoppingPeek" size="sm" />
+              <h2>Nächste Einkäufe</h2>
+            </div>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
@@ -156,7 +163,10 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
 
         <div className="card card-framed tone-3">
           <div className="card-titlebar">
-            <h2>Offene Aufgaben</h2>
+            <div className="card-title-with-companion">
+              <SceneCompanionSlot slot="tasksPeek" size="sm" />
+              <h2>Offene Aufgaben</h2>
+            </div>
             <button
               type="button"
               className="btn btn-ghost btn-sm"

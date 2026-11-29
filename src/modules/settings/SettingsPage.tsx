@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { createDemoBackup, downloadJsonBackup, validateBackupPayload } from '../../core/backup';
 import { db } from '../../core/db';
 import { getRegisteredModules } from '../../core/registry';
@@ -98,9 +99,12 @@ export function SettingsPage() {
   return (
     <div className="stack-md">
       <header className="page-header">
-        <div>
-          <div className="page-eyebrow">System</div>
-          <h1>Einstellungen</h1>
+        <div className="page-title-row">
+          <div>
+            <div className="page-eyebrow">System</div>
+            <h1>Einstellungen</h1>
+          </div>
+          <SceneCompanionSlot slot="settingsHeader" size="md" />
         </div>
       </header>
 

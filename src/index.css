@@ -2282,3 +2282,55 @@ code {
     animation: none !important;
   }
 }
+
+/* Inline & Karten-Begleiter innerhalb der Module */
+.page-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-title-with-companion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-framed {
+  overflow: visible;
+}
+
+.card-framed > .card-titlebar {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.companion-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.companion-size-md .ambient-companion {
+  width: 48px;
+  height: 48px;
+}
+
+.companion-size-sm .ambient-companion {
+  width: 34px;
+  height: 34px;
+}
+
+@media (min-width: 640px) {
+  .companion-size-md .ambient-companion {
+    width: 56px;
+    height: 56px;
+  }
+
+  .companion-size-sm .ambient-companion {
+    width: 38px;
+    height: 38px;
+  }
+}

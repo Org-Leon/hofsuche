@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import {
   currentMonthIso,
   formatCurrency,
@@ -111,9 +112,12 @@ export function FinancePage() {
   return (
     <div className="stack-md">
       <header className="page-header">
-        <div>
-          <div className="page-eyebrow">Finanzen</div>
-          <h1>Haushaltsbuch</h1>
+        <div className="page-title-row">
+          <div>
+            <div className="page-eyebrow">Finanzen</div>
+            <h1>Haushaltsbuch</h1>
+          </div>
+          <SceneCompanionSlot slot="financeHeader" size="md" />
         </div>
 
         <div className="month-nav" aria-label="Monatsauswahl">

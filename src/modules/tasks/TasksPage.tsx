@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { formatDate, todayIso } from '../../core/format';
 import { useCollection } from '../../core/useCollection';
 import type { TaskFrequency } from '../../core/types';
@@ -73,9 +74,12 @@ export function TasksPage() {
   return (
     <div className="stack-md">
       <header className="page-header">
-        <div>
-          <div className="page-eyebrow">Organisation</div>
-          <h1>Aufgaben</h1>
+        <div className="page-title-row">
+          <div>
+            <div className="page-eyebrow">Organisation</div>
+            <h1>Aufgaben</h1>
+          </div>
+          <SceneCompanionSlot slot="tasksPeek" size="md" />
         </div>
       </header>
 

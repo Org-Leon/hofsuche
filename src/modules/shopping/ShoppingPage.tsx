@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { useCollection } from '../../core/useCollection';
 
 const SHOPPING_CATEGORIES = [
@@ -63,9 +64,12 @@ export function ShoppingPage() {
   return (
     <div className="stack-md">
       <header className="page-header">
-        <div>
-          <div className="page-eyebrow">Alltag</div>
-          <h1>Einkaufsliste</h1>
+        <div className="page-title-row">
+          <div>
+            <div className="page-eyebrow">Alltag</div>
+            <h1>Einkaufsliste</h1>
+          </div>
+          <SceneCompanionSlot slot="shoppingPeek" size="md" />
         </div>
         {checkedCount > 0 && (
           <button
