@@ -22,6 +22,7 @@ Die App fühlt sich leicht, freundlich und aufgeräumt an — wie ein heller Him
 
 ### Explizite No-Gos
 - **Keine Fake-OS-Fensterdekoration** — insbesondere **keine macOS-Ampel-Punkte** (rot/gelb/grün) in Karten oder Titelleisten.
+- **Keine Filler- oder Erklärtexte:** Keine Marketing-Slogans, offensichtlichen Untertitel unter Überschriften (z. B. „Erfasse deine Einnahmen…“) oder dekorativen Status-Leisten — Titel, Daten und Bedienelemente sprechen für sich.
 - **Keine hartcodierten Farben in Modulen:** Alle Farben über CSS-Custom-Properties (`var(--...)`) beziehen, damit Themen (z. B. *Weihnachten v1.0*) und dynamische Szenen automatisch greifen.
 - **Kein dunkles Lila-/Neon-Cyberpunk-Design**, keine leuchtenden Glow-Rahmen, keine unnötig verschachtelten Karten-in-Karten.
 - **Keine überladenen Icon-Wände:** Icons nur dort nutzen, wo sie Orientierung oder Aktion unterstützen.
@@ -54,7 +55,15 @@ Das Weihnachts-Theme tauscht nicht nur den Himmel, sondern färbt **alle zentral
 - **Sekundär- & Strukturakzente:** **Tannengrün** (`#17573f` / `#1d6f4e`) für Brand-Mark, aktive Filter, Kartenköpfe (`#f1f7f3`) und Schachbrett-Felder.
 - **Warmgold & Creme:** `#d9ae4c` / `#fffdf8` als edle Highlights (Rahmen, Sterne, warme Oberfläche).
 
-### 2.3 Personen-Tokens (Querschnitt)
+### 2.3 Szenen-adaptive 3-Ton-Architektur (`tone-1`, `tone-2`, `tone-3`)
+Damit die Oberfläche nie trist weiß-in-grau wirkt und sich **alle Karten, Titelbalken, Icon-Badges und Chips** spürbar an Wetter, Jahreszeit und Events anpassen, stellt jede Szene drei harmonische Farb-Töne über CSS-Tokens bereit (`--tone-1-*`, `--tone-2-*`, `--tone-3-*`, nutzbar über `.tone-1`, `.tone-2`, `.tone-3`, `.stat-icon-badge` und `.badge-tone-*`):
+- **Sonnig (Standard):** Himmelblau · Sonnengelb · Korall-Pfirsich
+- **Regen:** Regen-Türkis · Kornblumenblau · Lavendel (+ Regenmantel-Gelb)
+- **Herbst-Abend:** Bernstein-Gold · Kürbis-Terrakotta · Waldbeere
+- **Weihnachten v1.0:** Tannengrün · Weihnachtsrot · Kerzengold
+- **Geburtstag / Festtag:** Mint-Türkis · Konfetti-Pink · Zitronengelb
+
+### 2.4 Personen-Tokens (Querschnitt)
 Haushaltsmitglieder erhalten feste Personen-Tokens (`--person-1`, `--person-2`, …, `--person-open`), die sich je nach aktivem Theme harmonisch anpassen (z. B. Himmelblau/Korall im Standard, Tannenmint/Beerenrot im Weihnachts-Theme). Alle Module (*Mental Load*, *Kalender*, *Pinnwand*, *Chat*) verwenden dieselben Personen-Tokens.
 
 ---
@@ -86,13 +95,14 @@ Der Hintergrund ist ein eigenes, entkoppeltes Layer (`z-0`) hinter der App-Shell
 
 | Element | Stil-Vorgabe |
 |---|---|
-| **Primär-Aktion (`tactile-btn`)** | Pill-Form (`999px`), `1.5px` dunkle Kontur, `3px` Klickschatten, fühlbarer Press-Effekt (`translateY(2px)`). |
-| **Modul-Karte (`hybrid-card`)** | Weiß/Creme, `16px` Radius, `1.5px` subtiler Rahmen, `3px` weicher Bodenschatten, optional `retro-titlebar` oben (ohne OS-Fensterpunkte!). |
-| **Status / Messwert (`retro-lcd`)** | Kompakte abgerundete Kapsel mit leicht vertieftem Innen-Schatten und Monospace-Wert (z. B. Wetter, Restbudget, Spielzug). |
-| **Fortschritt (`vu-track` / `vu-fill`)** | Abgerundete Rinne mit feiner Retro-Segmentierung für Budgets, Sparziele und Auslastungen. |
-| **Filter & Navigation** | Moderne, abgerundete Pill-Chips mit klarem `aria-pressed`- / `aria-current`-Aktivzustand. |
+| **Primär-Aktion (`.btn`)** | Knackig abgerundet (`13px`), **`2px` dunkle Ink-Kontur**, harter Cartoon-Versatzschatten (`2px 3px 0`), fühlbarer Press-Effekt (`translate(1px, 2px)`). |
+| **Modul-Karte (`.card`, `.card-framed`)** | Szenen-farbige 3-Ton-Fläche oder Weiß/Creme, **`2px` dunkle Ink-Kontur**, harter Versatzschatten (`3px 4px 0`), optional farbige `card-titlebar` mit `2px` Trennlinie (ohne OS-Fensterpunkte!). |
+| **Navigation & Tabs (`.pill-nav`, `.bottombar`)** | Schwebende Container mit `2px` Ink-Kontur & hartem Schatten; aktive Tabs springen als fühlbare Comic-/Game-UI-Tabs mit `2px` Kontur und `0 3px 0` Schatten nach oben. |
+| **Status / Messwert (`.retro-lcd`)** | Kompakte abgerundete Kapsel mit leicht vertieftem Innen-Schatten, `1.5–2px` Kontur und Monospace-Wert (z. B. Stimmung/Wetter, Restbudget, Spielzug). |
+| **Fortschritt (`.progress-track` / `.progress-fill`)** | Abgerundete Rinne mit feiner Retro-Segmentierung für Budgets, Sparziele und Auslastungen. |
+| **Filter & Badges (`.chip`, `.badge`)** | Knackige Kanten (`9px–11px`), dunkle Ink-Kontur und kleiner Versatzschatten mit klarem `aria-pressed`-Aktivzustand. |
 | **Notizen (`sticky-note`)** | Leicht getönte Kärtchen mit klarer Kontur und kleinem Versatzschatten (nur für Pinnwand / freie Zettel). |
-| **Interaktive Visualisierungen** | Z. B. Mental-Load-Bubbles: flächenproportionale Kreise mit klarer Kontur, gut lesbaren Labels und sanfter Feder-Animation. |
+| **Interaktive Visualisierungen** | Z. B. Mental-Load-Bubbles: flächenproportionale Kreise mit klarer `2px`-Kontur, gut lesbaren Labels und sanfter Feder-Animation. |
 
 ---
 

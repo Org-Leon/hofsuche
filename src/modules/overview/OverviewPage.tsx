@@ -47,9 +47,6 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
         <div>
           <div className="page-eyebrow">{formatTodayLong()}</div>
           <h1>Übersicht</h1>
-          <p className="page-subtitle">
-            Euer Zuhause, ruhig sortiert – lokal gespeichert und jederzeit offline verfügbar.
-          </p>
         </div>
         {isCompletelyEmpty && (
           <button
@@ -68,13 +65,15 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
       <section className="stat-grid" aria-label="Kennzahlen">
         <button
           type="button"
-          className="card card-interactive stat-card"
+          className="card card-interactive stat-card tone-1"
           onClick={() => onNavigate('finance')}
           id="overview-card-finance"
         >
           <span className="stat-label">
             <span>Saldo · {formatMonthLabel(month)}</span>
-            <Icon name="wallet" size={16} />
+            <span className="stat-icon-badge" aria-hidden="true">
+              <Icon name="wallet" size={17} />
+            </span>
           </span>
           <span
             className={`stat-value ${balance > 0 ? 'positive' : balance < 0 ? 'negative' : ''}`}
@@ -88,13 +87,15 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
 
         <button
           type="button"
-          className="card card-interactive stat-card"
+          className="card card-interactive stat-card tone-2"
           onClick={() => onNavigate('shopping')}
           id="overview-card-shopping"
         >
           <span className="stat-label">
             <span>Einkaufsliste</span>
-            <Icon name="cart" size={16} />
+            <span className="stat-icon-badge" aria-hidden="true">
+              <Icon name="cart" size={17} />
+            </span>
           </span>
           <span className="stat-value">{openShopping.length}</span>
           <span className="stat-meta">
@@ -105,13 +106,15 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
 
         <button
           type="button"
-          className="card card-interactive stat-card"
+          className="card card-interactive stat-card tone-3"
           onClick={() => onNavigate('tasks')}
           id="overview-card-tasks"
         >
           <span className="stat-label">
             <span>Aufgaben</span>
-            <Icon name="checkSquare" size={16} />
+            <span className="stat-icon-badge" aria-hidden="true">
+              <Icon name="checkSquare" size={17} />
+            </span>
           </span>
           <span className="stat-value">{openTasks.length}</span>
           <span className="stat-meta">
@@ -121,7 +124,7 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
       </section>
 
       <section className="module-grid" aria-label="Aktuelle Vorschau">
-        <div className="card card-framed">
+        <div className="card card-framed tone-2">
           <div className="card-titlebar">
             <h2>Nächste Einkäufe</h2>
             <button
@@ -143,7 +146,7 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
                       <strong>{item.name}</strong>
                       {item.quantity ? <span className="muted"> · {item.quantity}</span> : null}
                     </span>
-                    <span className="badge">{item.category}</span>
+                    <span className="badge badge-tone-2">{item.category}</span>
                   </div>
                 ))}
               </div>
@@ -151,7 +154,7 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
           </div>
         </div>
 
-        <div className="card card-framed">
+        <div className="card card-framed tone-3">
           <div className="card-titlebar">
             <h2>Offene Aufgaben</h2>
             <button
@@ -170,7 +173,7 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
                 {openTasks.slice(0, 4).map((task) => (
                   <div key={task.id} className="row-between" style={{ fontSize: '0.9rem' }}>
                     <span>{task.title}</span>
-                    <span className="badge badge-accent">{task.area}</span>
+                    <span className="badge badge-tone-3">{task.area}</span>
                   </div>
                 ))}
               </div>

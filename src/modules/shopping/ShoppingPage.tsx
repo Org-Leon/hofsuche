@@ -66,9 +66,6 @@ export function ShoppingPage() {
         <div>
           <div className="page-eyebrow">Alltag</div>
           <h1>Einkaufsliste</h1>
-          <p className="page-subtitle">
-            Schnell Artikel erfassen, im Supermarkt abhaken und erledigte Einträge aufräumen.
-          </p>
         </div>
         {checkedCount > 0 && (
           <button
@@ -83,10 +80,10 @@ export function ShoppingPage() {
         )}
       </header>
 
-      <section className="card card-framed" aria-label="Artikel hinzufügen">
+      <section className="card card-framed tone-2" aria-label="Artikel hinzufügen">
         <div className="card-titlebar">
           <h2>Neuer Artikel</h2>
-          <span className="muted mono" style={{ fontSize: '0.78rem' }}>
+          <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
             {openCount} offen
           </span>
         </div>

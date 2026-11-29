@@ -3,6 +3,8 @@ import { SKY_SCENE_IDS } from '../core/skyScene';
 import type { ResolvedSkyScene, SkySceneMeta, SkyScenePreference } from '../core/skyScene';
 import type { AppModule } from '../core/types';
 import type { PwaState } from '../core/usePwa';
+import { AmbientLedge } from './AmbientLedge';
+import { ChristmasGarland } from './ChristmasGarland';
 import { Icon } from './Icon';
 import { SkyBackdrop } from './SkyBackdrop';
 
@@ -111,62 +113,63 @@ export function AppShell({
             </div>
           </header>
 
-          {/* Schwebende helle App-Fläche über dem Himmel */}
-          <main className="app-sheet" id="main-content">
-            <div className="sheet-strip">
-              <div className="sheet-strip-left">
-                <span className="cockpit-tag">Haushalts-Cockpit</span>
-                {sky.resolved === 'christmas' && (
-                  <span className="badge badge-danger">🎄 Weihnachts-Edition</span>
-                )}
-                <span className="muted" style={{ fontSize: '0.8rem' }}>
-                  {sky.meta.subtitle}
-                </span>
-              </div>
+          {/* Schwebende helle App-Fläche mit natürlich verteilten Umgebungs-Begleitern */}
+          <div className="ambient-stage">
+            <AmbientLedge scene={sky.resolved} position="top" calm={sky.calmBackdrop} />
 
-              <div className="toolbar">
-                <span className={`badge ${pwa.isOnline ? 'badge-ok' : 'badge-warn'}`}>
-                  <span className="status-dot" />
-                  {pwa.isOnline ? 'Lokal & Online' : 'Offline-Modus'}
-                </span>
-                {pwa.isStandalone && <span className="badge badge-accent">PWA</span>}
-              </div>
-            </div>
+            <main
+              className={`app-sheet ${sky.resolved === 'christmas' ? 'has-garland' : ''}`}
+              id="main-content"
+            >
+              {sky.resolved === 'christmas' && <ChristmasGarland calm={sky.calmBackdrop} />}
 
-            {pwa.needRefresh && (
-              <div className="pwa-banner" role="status">
-                <span>Eine neue Version des Haushaltsplaners ist verfügbar.</span>
-                <div className="toolbar">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => void pwa.applyUpdate()}
-                  >
-                    <Icon name="refresh" size={15} />
-                    Jetzt aktualisieren
-                  </button>
+              {!pwa.isOnline && (
+                <div className="pwa-banner" role="status">
+                  <span>Offline-Modus – Änderungen werden lokal gespeichert.</span>
+                </div>
+              )}
+
+              {pwa.needRefresh && (
+                <div className="pwa-banner" role="status">
+                  <span>Eine neue Version des Haushaltsplaners ist verfügbar.</span>
+                  <div className="toolbar">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => void pwa.applyUpdate()}
+                    >
+                      <Icon name="refresh" size={15} />
+                      Jetzt aktualisieren
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={pwa.dismissPrompt}
+                    >
+                      Später
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {pwa.offlineReady && !pwa.needRefresh && (
+                <div className="pwa-banner" role="status">
+                  <span>Die App ist vollständig im Cache und funktioniert jetzt auch offline.</span>
                   <button
                     type="button"
                     className="btn btn-ghost btn-sm"
                     onClick={pwa.dismissPrompt}
                   >
-                    Später
+                    Schließen
                   </button>
                 </div>
-              </div>
-            )}
+              )}
 
-            {pwa.offlineReady && !pwa.needRefresh && (
-              <div className="pwa-banner" role="status">
-                <span>Die App ist vollständig im Cache und funktioniert jetzt auch offline.</span>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={pwa.dismissPrompt}>
-                  Schließen
-                </button>
-              </div>
-            )}
+              {children}
+            </main>
 
-            {children}
-          </main>
+            <AmbientLedge scene={sky.resolved} position="bottom" calm={sky.calmBackdrop} />
+          </div>
         </div>
 
         {/* Mobile schwebende Bottom-Navigation */}

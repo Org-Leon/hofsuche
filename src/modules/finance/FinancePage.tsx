@@ -114,9 +114,6 @@ export function FinancePage() {
         <div>
           <div className="page-eyebrow">Finanzen</div>
           <h1>Haushaltsbuch</h1>
-          <p className="page-subtitle">
-            Erfasse Einnahmen, Ausgaben und wiederkehrende Fixkosten nach Monat.
-          </p>
         </div>
 
         <div className="month-nav" aria-label="Monatsauswahl">
@@ -141,15 +138,15 @@ export function FinancePage() {
       </header>
 
       <section className="stat-grid" aria-label="Monatsübersicht">
-        <div className="card stat-card">
+        <div className="card stat-card tone-1">
           <span className="stat-label">Einnahmen</span>
           <span className="stat-value positive">{formatCurrency(income)}</span>
         </div>
-        <div className="card stat-card">
+        <div className="card stat-card tone-3">
           <span className="stat-label">Ausgaben</span>
           <span className="stat-value negative">{formatCurrency(expenses)}</span>
         </div>
-        <div className="card stat-card">
+        <div className="card stat-card tone-2">
           <span className="stat-label">Saldo</span>
           <span
             className={`stat-value ${balance > 0 ? 'positive' : balance < 0 ? 'negative' : ''}`}
@@ -159,7 +156,7 @@ export function FinancePage() {
         </div>
       </section>
 
-      <section className="card card-framed" aria-label="Neue Buchung">
+      <section className="card card-framed tone-1" aria-label="Neue Buchung">
         <div className="card-titlebar">
           <h2>Buchung hinzufügen</h2>
           <div className="segmented" role="group" aria-label="Buchungstyp">
@@ -260,7 +257,7 @@ export function FinancePage() {
       </section>
 
       {categoryBreakdown.length > 0 && (
-        <section className="card card-framed" aria-label="Ausgaben nach Kategorie">
+        <section className="card card-framed tone-2" aria-label="Ausgaben nach Kategorie">
           <div className="card-titlebar">
             <h2>Ausgaben nach Kategorie</h2>
             <span className="mono" style={{ fontSize: '0.82rem', fontWeight: 700 }}>

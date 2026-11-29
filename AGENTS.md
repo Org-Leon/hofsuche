@@ -13,7 +13,7 @@ Wichtigste Leitplanken auf einen Blick:
 - **Farbwelt & Themes:** Fröhliche Himmel-Farben im Standard; **Weihnachts-Edition v1.0** nutzt durchgehend kräftige **Weihnachtsrot- & Tannengrün-Akzente** plus Warmgold. Keine hartcodierten Farben in Modulen — immer zentrale CSS-Tokens aus `src/index.css` nutzen.
 - **Dynamischer Hintergrund:** Der Hintergrund passt sich an Wetter (Bright Sky / DWD), Jahreszeit/Tageszeit und besondere Ereignisse (Weihnachten, Geburtstage etc.) an und liegt als eigenes Layer hinter lesbaren Kartenflächen.
 - **UI-Libraries:** Moderne Libraries (z. B. Radix UI, Base UI, Motion) dürfen genutzt werden, müssen aber nahtlos über die zentralen Design-Tokens gestylt werden.
-- **Striktes No-Go:** **Keine Fake-OS-Fensterdekoration** (insbesondere **keine macOS-Ampel-Punkte**!).
+- **Strikte No-Gos:** **Keine Fake-OS-Fensterdekoration** (insbesondere **keine macOS-Ampel-Punkte**!) und **keine Filler-/Erklärtexte** (keine Marketing-Slogans oder offensichtlichen Untertitel unter Überschriften).
 - **Barrierefreiheit & Motion:** `@media (prefers-reduced-motion: reduce)`, `:focus-visible`, mobile Touch-Ziele und `safe-area-inset-*` konsequent beachten.
 
 ---

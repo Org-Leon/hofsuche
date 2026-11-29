@@ -99,11 +99,8 @@ export function SettingsPage() {
     <div className="stack-md">
       <header className="page-header">
         <div>
-          <div className="page-eyebrow">System &amp; Design „Sky &amp; Tactile“</div>
+          <div className="page-eyebrow">System</div>
           <h1>Einstellungen</h1>
-          <p className="page-subtitle">
-            Himmel-Stimmung, Weihnachts-Edition v1.0, Farbschema, JSON-Backup und Modul-Übersicht.
-          </p>
         </div>
       </header>
 
@@ -113,21 +110,17 @@ export function SettingsPage() {
         </div>
       )}
 
-      <section className="card card-framed" aria-label="Hintergrund und Stimmung">
+      <section className="card card-framed tone-1" aria-label="Hintergrund und Stimmung">
         <div className="card-titlebar">
           <h2>Himmel, Wetter &amp; Ereignisse</h2>
-          <span className="badge badge-accent">
+          <span className="badge badge-tone-1">
             {sky.meta.emoji} {sky.meta.shortLabel}
           </span>
         </div>
         <div className="card-body">
           <div className="settings-row">
-            <div style={{ flex: '1 1 260px' }}>
-              <h3>Aktive Szene &amp; Edition</h3>
-              <p className="muted">
-                Wähle manuell eine Wetter-, Jahreszeiten- oder Ereignis-Stimmung – oder nutze
-                „Automatisch“ (später gekoppelt an Bright Sky / DWD).
-              </p>
+            <div style={{ flex: '1 1 200px' }}>
+              <h3>Szene &amp; Edition</h3>
             </div>
             <div className="scene-switcher" role="group" aria-label="Himmel-Szene wählen">
               <button
@@ -158,10 +151,6 @@ export function SettingsPage() {
           <div className="settings-row">
             <div>
               <h3>Ruhiger Hintergrund</h3>
-              <p className="muted">
-                Pausiert Wolkenbewegung und Wetter-Partikel (respektiert zusätzlich die
-                Systemeinstellung <code>prefers-reduced-motion</code>).
-              </p>
             </div>
             <button
               type="button"
@@ -177,7 +166,6 @@ export function SettingsPage() {
           <div className="settings-row">
             <div>
               <h3>Farbschema</h3>
-              <p className="muted">Passt sich automatisch an dein Gerät an oder bleibt fixiert.</p>
             </div>
             <div className="segmented" role="group" aria-label="Farbschema wählen">
               {(
@@ -201,21 +189,15 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section className="card card-framed" aria-label="Lokale Datensicherung">
+      <section className="card card-framed tone-2" aria-label="Lokale Datensicherung">
         <div className="card-titlebar">
-          <h2>Lokale Daten &amp; Backup</h2>
-          <span className="badge mono">IndexedDB</span>
+          <h2>Daten &amp; Backup</h2>
+          <span className="badge badge-tone-2 mono">IndexedDB</span>
         </div>
         <div className="card-body">
-          <p className="muted" style={{ marginBottom: 10 }}>
-            Alle Daten liegen ausschließlich lokal in der IndexedDB deines Browsers – ohne Cloud oder
-            Account. Nutze JSON-Backups zum Sichern oder Übertragen auf ein anderes Gerät.
-          </p>
-
           <div className="settings-row">
             <div>
               <h3>Backup exportieren</h3>
-              <p className="muted">Lädt alle Module als versionierte JSON-Datei herunter.</p>
             </div>
             <button
               type="button"
@@ -231,7 +213,6 @@ export function SettingsPage() {
           <div className="settings-row">
             <div>
               <h3>Backup importieren</h3>
-              <p className="muted">Stellt eine zuvor exportierte JSON-Datei wieder her.</p>
             </div>
             <div className="toolbar">
               <div className="segmented" role="group" aria-label="Importmodus">
@@ -271,8 +252,7 @@ export function SettingsPage() {
 
           <div className="settings-row">
             <div>
-              <h3>Test- &amp; Beispieldaten</h3>
-              <p className="muted">Füllt alle Starter-Module mit realistischen Beispielen.</p>
+              <h3>Beispieldaten</h3>
             </div>
             <button
               type="button"
@@ -288,7 +268,6 @@ export function SettingsPage() {
           <div className="settings-row">
             <div>
               <h3>Alle Daten zurücksetzen</h3>
-              <p className="muted">Leert sämtliche lokalen Tabellen unwiderruflich.</p>
             </div>
             <div className="toolbar">
               {confirmClear && (
@@ -314,17 +293,12 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section className="card card-framed" aria-label="Registrierte Module">
+      <section className="card card-framed tone-3" aria-label="Registrierte Module">
         <div className="card-titlebar">
           <h2>Registrierte Module ({modules.length})</h2>
           <span className="badge mono">src/modules/index.ts</span>
         </div>
         <div className="card-body stack-sm">
-          <p className="muted">
-            Neue Bereiche werden gemäß <code>docs/DESIGN_GUIDE.md</code> als eigene Ordner unter{' '}
-            <code>src/modules/</code> angelegt und zentral in <code>src/modules/index.ts</code>{' '}
-            registriert.
-          </p>
 
           <div className="list-stack">
             {modules.map((mod) => (

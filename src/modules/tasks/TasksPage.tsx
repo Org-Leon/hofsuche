@@ -76,16 +76,13 @@ export function TasksPage() {
         <div>
           <div className="page-eyebrow">Organisation</div>
           <h1>Aufgaben</h1>
-          <p className="page-subtitle">
-            Behalte wiederkehrende Routinen und einmalige Erledigungen im Haushalt im Blick.
-          </p>
         </div>
       </header>
 
-      <section className="card card-framed" aria-label="Neue Aufgabe">
+      <section className="card card-framed tone-3" aria-label="Neue Aufgabe">
         <div className="card-titlebar">
           <h2>Aufgabe anlegen</h2>
-          <span className="muted mono" style={{ fontSize: '0.78rem' }}>
+          <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
             {openCount} offen
           </span>
         </div>
