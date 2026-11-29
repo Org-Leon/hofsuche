@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Responsibility } from '../../core/types';
 import { computeBubbleLayout } from './bubbleLayout';
 import type { PersonGroupSummary } from './bubbleLayout';
@@ -11,6 +12,8 @@ interface MentalLoadBubblesProps {
   onSelectTask: (id: string) => void;
   onToggleMerge: () => void;
 }
+
+type BubbleStyle = CSSProperties & { '--bubble-d': string };
 
 export function MentalLoadBubbles({
   responsibilities,
@@ -55,7 +58,7 @@ export function MentalLoadBubbles({
   );
 
   return (
-    <div ref={arenaRef} className="ml-arena" role="region" aria-label="Mental-Load-Blasen">
+    <div ref={arenaRef} className="ml-arena" role="region" aria-label="Mental-Load-Blasen" lang="de">
       {/* Einzelne Aufgaben-Blasen */}
       {taskBubbles.map((tb) => {
         const target = groupCenterById.get(tb.groupId);
@@ -63,18 +66,20 @@ export function MentalLoadBubbles({
         const cy = merged && target ? target.y : tb.y;
         const diameter = tb.radius * 2;
         const isSelected = !merged && selectedId === tb.item.id;
+        const bubbleStyle: BubbleStyle = {
+          width: diameter,
+          height: diameter,
+          left: cx - tb.radius,
+          top: cy - tb.radius,
+          '--bubble-d': `${diameter}px`,
+        };
 
         return (
           <button
             key={tb.item.id}
             type="button"
             className={`ml-bubble ml-bubble-task tone-${tb.tone} ${isSelected ? 'is-selected' : ''} ${merged ? 'is-collapsed' : ''}`}
-            style={{
-              width: diameter,
-              height: diameter,
-              left: cx - tb.radius,
-              top: cy - tb.radius,
-            }}
+            style={bubbleStyle}
             onClick={() => onSelectTask(tb.item.id)}
             tabIndex={merged ? -1 : 0}
             aria-hidden={merged}
@@ -90,17 +95,20 @@ export function MentalLoadBubbles({
       {/* Große zusammengefasste Personen-Blasen */}
       {groupBubbles.map((gb) => {
         const diameter = gb.radius * 2;
+        const bubbleStyle: BubbleStyle = {
+          width: diameter,
+          height: diameter,
+          left: gb.x - gb.radius,
+          top: gb.y - gb.radius,
+          '--bubble-d': `${diameter}px`,
+        };
+
         return (
           <button
             key={gb.group.id}
             type="button"
             className={`ml-bubble ml-bubble-group tone-${gb.group.tone} ${merged ? 'is-visible' : ''}`}
-            style={{
-              width: diameter,
-              height: diameter,
-              left: gb.x - gb.radius,
-              top: gb.y - gb.radius,
-            }}
+            style={bubbleStyle}
             onClick={onToggleMerge}
             tabIndex={merged ? 0 : -1}
             aria-hidden={!merged}
@@ -108,11 +116,15 @@ export function MentalLoadBubbles({
           >
             <span className="ml-group-name">{gb.group.name}</span>
             <span className="ml-group-stat mono">
-              {gb.group.totalScore} Pkt · {gb.group.percent} %
+              {gb.radius >= 48
+                ? `${gb.group.totalScore} Pkt · ${gb.group.percent} %`
+                : `${gb.group.percent} %`}
             </span>
-            <span className="ml-group-count">
-              {gb.group.count} {gb.group.count === 1 ? 'Bereich' : 'Bereiche'}
-            </span>
+            {gb.radius >= 50 && (
+              <span className="ml-group-count">
+                {gb.group.count} {gb.group.count === 1 ? 'Bereich' : 'Bereiche'}
+              </span>
+            )}
           </button>
         );
       })}

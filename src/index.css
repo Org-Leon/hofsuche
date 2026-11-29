@@ -2376,7 +2376,8 @@ code {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 6px;
+  padding: 12% 14%;
+  overflow: hidden;
   cursor: pointer;
   user-select: none;
   transition:
@@ -2417,40 +2418,58 @@ code {
 }
 
 .ml-bubble-label {
-  font-size: 0.75rem;
+  font-size: clamp(0.62rem, calc(var(--bubble-d, 76px) * 0.135), 0.78rem);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.12;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  max-width: 92%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .ml-bubble-score {
-  font-size: 0.72rem;
+  font-size: clamp(0.58rem, calc(var(--bubble-d, 76px) * 0.115), 0.72rem);
   font-weight: 700;
-  opacity: 0.8;
+  opacity: 0.82;
   margin-top: 2px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ml-group-name {
   font-family: var(--f-display);
-  font-size: 0.96rem;
+  font-size: clamp(0.76rem, calc(var(--bubble-d, 110px) * 0.13), 1rem);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.08;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ml-group-stat {
-  font-size: 0.78rem;
+  font-size: clamp(0.64rem, calc(var(--bubble-d, 110px) * 0.105), 0.8rem);
   font-weight: 700;
   margin-top: 2px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ml-group-count {
-  font-size: 0.72rem;
+  font-size: clamp(0.6rem, calc(var(--bubble-d, 110px) * 0.092), 0.72rem);
   font-weight: 600;
   opacity: 0.82;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Personen-Farben über zentrale Tokens */

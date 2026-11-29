@@ -96,8 +96,8 @@ export function computeBubbleLayout(
   const nonEmptyGroups = groups.filter((g) => g.totalScore > 0 || g.id !== 'open');
   const activeGroups = nonEmptyGroups.length > 0 ? nonEmptyGroups : groups;
   const maxGroupScore = Math.max(1, ...activeGroups.map((g) => g.totalScore));
-  const maxGroupRadius = Math.min(82 * scale, safeH * 0.34, safeW / Math.max(2.6, activeGroups.length * 1.9));
-  const minGroupRadius = Math.max(32 * scale, 28);
+  const maxGroupRadius = Math.min(84 * scale, safeH * 0.35, safeW / Math.max(2.6, activeGroups.length * 1.9));
+  const minGroupRadius = Math.max(38 * scale, 34);
 
   const groupBubbles: PositionedGroupBubble[] = activeGroups.map((group, idx) => {
     const ratio = group.totalScore > 0 ? Math.sqrt(group.totalScore / maxGroupScore) : 0.35;
@@ -115,8 +115,8 @@ export function computeBubbleLayout(
   const groupById = new Map(groupBubbles.map((gb) => [gb.group.id, gb]));
 
   // 2. Einzelne Aufgaben-Blasen (Fläche proportional zu mentalLoad 1..5)
-  const maxTaskRadius = Math.min(50 * scale, 48);
-  const minTaskRadius = Math.max(26 * scale, 24);
+  const maxTaskRadius = Math.min(52 * scale, 50);
+  const minTaskRadius = Math.max(30 * scale, 28);
 
   const taskBubbles: PositionedTaskBubble[] = responsibilities.map((item) => {
     const targetGroup =
