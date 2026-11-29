@@ -203,6 +203,9 @@ export function MentalLoadPage() {
               merged={merged}
               selectedId={selectedId}
               onSelectTask={(id) => setSelectedId((prev) => (prev === id ? null : id))}
+              onReassignTask={(id, nextOwnerId) => {
+                void updateResponsibility(id, { ownerId: nextOwnerId });
+              }}
               onToggleMerge={() => setMerged((m) => !m)}
             />
           )}

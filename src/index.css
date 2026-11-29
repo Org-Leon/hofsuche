@@ -2359,6 +2359,13 @@ code {
   overflow: hidden;
 }
 
+.ml-arena-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
 @media (min-width: 640px) {
   .ml-arena {
     height: 350px;
