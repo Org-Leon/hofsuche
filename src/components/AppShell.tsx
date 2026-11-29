@@ -1,13 +1,23 @@
 import type { ReactNode } from 'react';
+import { SKY_SCENE_IDS } from '../core/skyScene';
+import type { ResolvedSkyScene, SkySceneMeta, SkyScenePreference } from '../core/skyScene';
 import type { AppModule } from '../core/types';
 import type { PwaState } from '../core/usePwa';
 import { Icon } from './Icon';
+import { SkyBackdrop } from './SkyBackdrop';
 
 interface AppShellProps {
   modules: readonly AppModule[];
   activeModuleId: string;
   onSelectModule: (id: string) => void;
   pwa: PwaState;
+  sky: {
+    preference: SkyScenePreference;
+    resolved: ResolvedSkyScene;
+    meta: SkySceneMeta;
+    calmBackdrop: boolean;
+    setPreference: (next: SkyScenePreference) => void;
+  };
   children: ReactNode;
 }
 
@@ -16,173 +26,166 @@ export function AppShell({
   activeModuleId,
   onSelectModule,
   pwa,
+  sky,
   children,
 }: AppShellProps) {
-  const mainModules = modules.filter((m) => m.navGroup === 'main');
-  const systemModules = modules.filter((m) => m.navGroup === 'system');
+  function handleCycleScene() {
+    const idx = SKY_SCENE_IDS.indexOf(sky.resolved);
+    const next = SKY_SCENE_IDS[(idx + 1) % SKY_SCENE_IDS.length];
+    sky.setPreference(next);
+  }
 
   return (
-    <div className="app-shell">
-      {/* Desktop Sidebar */}
-      <aside className="sidebar" aria-label="Hauptnavigation">
-        <button
-          type="button"
-          className="brand"
-          onClick={() => onSelectModule('overview')}
-          id="brand-home-desktop"
-        >
-          <span className="brand-mark" aria-hidden="true">
-            <Icon name="home" size={18} />
-          </span>
-          <span className="brand-text">
-            <span className="brand-name">Haushaltsplaner</span>
-            <span className="brand-sub">Lokal &amp; Offline-PWA</span>
-          </span>
-        </button>
+    <>
+      <SkyBackdrop scene={sky.meta} calm={sky.calmBackdrop} />
 
-        <nav className="sidebar-nav">
-          <div className="sidebar-section-label">Bereiche</div>
-          {mainModules.map((mod) => (
+      <div className="app-shell">
+        <div className="shell-inner">
+          {/* Cirrus-inspirierte schwebende Kopfzeile */}
+          <header className="sky-header">
             <button
-              key={mod.id}
               type="button"
-              id={`nav-desktop-${mod.id}`}
-              className="nav-item"
-              aria-current={activeModuleId === mod.id ? 'page' : undefined}
-              onClick={() => onSelectModule(mod.id)}
+              className="brand"
+              onClick={() => onSelectModule('overview')}
+              id="brand-home"
             >
-              <Icon name={mod.icon} size={18} />
-              <span>{mod.title}</span>
+              <span className="brand-mark" aria-hidden="true">
+                <Icon name="home" size={19} />
+              </span>
+              <span className="brand-text">
+                <span className="brand-name">Haushaltsplaner</span>
+                <span className="brand-sub">
+                  {sky.resolved === 'christmas' ? 'WEIHNACHTS-EDITION · v1.0' : 'OFFLINE-PWA · v1.0'}
+                </span>
+              </span>
             </button>
-          ))}
 
-          {systemModules.length > 0 && (
-            <>
-              <div className="sidebar-section-label" style={{ marginTop: 14 }}>
-                System
-              </div>
-              {systemModules.map((mod) => (
+            {/* Zentrale schwebende Pill-Navigation (Desktop & Tablet) */}
+            <nav className="pill-nav" aria-label="Hauptnavigation">
+              {modules.map((mod) => (
                 <button
                   key={mod.id}
                   type="button"
                   id={`nav-desktop-${mod.id}`}
-                  className="nav-item"
+                  className="pill-nav-btn"
                   aria-current={activeModuleId === mod.id ? 'page' : undefined}
                   onClick={() => onSelectModule(mod.id)}
                 >
-                  <Icon name={mod.icon} size={18} />
-                  <span>{mod.title}</span>
+                  <Icon name={mod.icon} size={16} />
+                  <span>{mod.shortTitle}</span>
                 </button>
               ))}
-            </>
-          )}
-        </nav>
+            </nav>
 
-        <div className="sidebar-footer">
-          <div className="row-between">
-            <span className={`badge ${pwa.isOnline ? 'badge-ok' : 'badge-warn'}`}>
-              <span className="status-dot" />
-              {pwa.isOnline ? 'Online' : 'Offline-Modus'}
-            </span>
-            {pwa.isStandalone && <span className="badge badge-accent">App</span>}
-          </div>
-          {pwa.canInstall && (
-            <button
-              type="button"
-              id="btn-install-sidebar"
-              className="btn btn-primary btn-sm"
-              onClick={() => void pwa.installApp()}
-            >
-              <Icon name="download" size={15} />
-              Als App installieren
-            </button>
-          )}
-        </div>
-      </aside>
-
-      {/* Mobile Topbar */}
-      <header className="topbar">
-        <button
-          type="button"
-          className="brand"
-          onClick={() => onSelectModule('overview')}
-          id="brand-home-mobile"
-        >
-          <span className="brand-mark" aria-hidden="true">
-            <Icon name="home" size={17} />
-          </span>
-          <span className="brand-text">
-            <span className="brand-name">Haushaltsplaner</span>
-          </span>
-        </button>
-
-        <div className="topbar-actions">
-          <span className={`badge ${pwa.isOnline ? 'badge-ok' : 'badge-warn'}`}>
-            <span className="status-dot" />
-            {pwa.isOnline ? 'Online' : 'Offline'}
-          </span>
-          {pwa.canInstall && (
-            <button
-              type="button"
-              id="btn-install-topbar"
-              className="btn btn-primary btn-sm"
-              onClick={() => void pwa.installApp()}
-            >
-              Installieren
-            </button>
-          )}
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="main-stage" id="main-content">
-        {pwa.needRefresh && (
-          <div className="pwa-banner" role="status">
-            <span>Eine neue Version des Haushaltsplaners ist verfügbar.</span>
-            <div className="toolbar">
+            {/* Rechts: Retro-LCD Status- & Stimmungs-Kapsel + Install */}
+            <div className="header-actions">
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => void pwa.applyUpdate()}
+                id="btn-lcd-scene"
+                className="retro-lcd"
+                title="Hintergrund-Stimmung wechseln (weitere Optionen in Einstellungen)"
+                aria-label={`Aktive Stimmung: ${sky.meta.label}. Klicken zum Wechseln.`}
+                onClick={handleCycleScene}
               >
-                <Icon name="refresh" size={15} />
-                Jetzt aktualisieren
+                <span aria-hidden="true">{sky.meta.emoji}</span>
+                <span>{sky.meta.shortLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span
+                  className="status-dot"
+                  style={{ color: pwa.isOnline ? 'var(--ok)' : 'var(--warn)' }}
+                  title={pwa.isOnline ? 'Online' : 'Offline-Modus'}
+                />
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={pwa.dismissPrompt}>
-                Später
-              </button>
+
+              {pwa.canInstall && (
+                <button
+                  type="button"
+                  id="btn-install-header"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => void pwa.installApp()}
+                >
+                  <Icon name="download" size={15} />
+                  <span>App</span>
+                </button>
+              )}
             </div>
-          </div>
-        )}
+          </header>
 
-        {pwa.offlineReady && !pwa.needRefresh && (
-          <div className="pwa-banner" role="status">
-            <span>Die App ist vollständig im Cache und funktioniert jetzt auch offline.</span>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={pwa.dismissPrompt}>
-              Schließen
+          {/* Schwebende helle App-Fläche über dem Himmel */}
+          <main className="app-sheet" id="main-content">
+            <div className="sheet-strip">
+              <div className="sheet-strip-left">
+                <span className="cockpit-tag">Haushalts-Cockpit</span>
+                {sky.resolved === 'christmas' && (
+                  <span className="badge badge-danger">🎄 Weihnachts-Edition</span>
+                )}
+                <span className="muted" style={{ fontSize: '0.8rem' }}>
+                  {sky.meta.subtitle}
+                </span>
+              </div>
+
+              <div className="toolbar">
+                <span className={`badge ${pwa.isOnline ? 'badge-ok' : 'badge-warn'}`}>
+                  <span className="status-dot" />
+                  {pwa.isOnline ? 'Lokal & Online' : 'Offline-Modus'}
+                </span>
+                {pwa.isStandalone && <span className="badge badge-accent">PWA</span>}
+              </div>
+            </div>
+
+            {pwa.needRefresh && (
+              <div className="pwa-banner" role="status">
+                <span>Eine neue Version des Haushaltsplaners ist verfügbar.</span>
+                <div className="toolbar">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => void pwa.applyUpdate()}
+                  >
+                    <Icon name="refresh" size={15} />
+                    Jetzt aktualisieren
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={pwa.dismissPrompt}
+                  >
+                    Später
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {pwa.offlineReady && !pwa.needRefresh && (
+              <div className="pwa-banner" role="status">
+                <span>Die App ist vollständig im Cache und funktioniert jetzt auch offline.</span>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={pwa.dismissPrompt}>
+                  Schließen
+                </button>
+              </div>
+            )}
+
+            {children}
+          </main>
+        </div>
+
+        {/* Mobile schwebende Bottom-Navigation */}
+        <nav className="bottombar" aria-label="Mobile Navigation">
+          {modules.map((mod) => (
+            <button
+              key={mod.id}
+              type="button"
+              id={`nav-mobile-${mod.id}`}
+              className="bottombar-btn"
+              aria-current={activeModuleId === mod.id ? 'page' : undefined}
+              onClick={() => onSelectModule(mod.id)}
+            >
+              <Icon name={mod.icon} size={19} />
+              <span>{mod.shortTitle}</span>
             </button>
-          </div>
-        )}
-
-        {children}
-      </main>
-
-      {/* Mobile Bottom Navigation */}
-      <nav className="bottombar" aria-label="Mobile Navigation">
-        {modules.map((mod) => (
-          <button
-            key={mod.id}
-            type="button"
-            id={`nav-mobile-${mod.id}`}
-            className="bottombar-btn"
-            aria-current={activeModuleId === mod.id ? 'page' : undefined}
-            onClick={() => onSelectModule(mod.id)}
-          >
-            <Icon name={mod.icon} size={20} />
-            <span>{mod.shortTitle}</span>
-          </button>
-        ))}
-      </nav>
-    </div>
+          ))}
+        </nav>
+      </div>
+    </>
   );
 }

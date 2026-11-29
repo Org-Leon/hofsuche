@@ -24,6 +24,8 @@ const EXPENSE_CATEGORIES = [
 
 const INCOME_CATEGORIES = ['Gehalt', 'Nebenverdienst', 'Rückerstattung', 'Sonstiges'] as const;
 
+const VU_CLASSES = ['vu-1', 'vu-2', 'vu-3', 'vu-4'] as const;
+
 type FinanceFilter = 'all' | 'expense' | 'income' | 'recurring';
 
 export function FinancePage() {
@@ -149,14 +151,16 @@ export function FinancePage() {
         </div>
         <div className="card stat-card">
           <span className="stat-label">Saldo</span>
-          <span className={`stat-value ${balance > 0 ? 'positive' : balance < 0 ? 'negative' : ''}`}>
+          <span
+            className={`stat-value ${balance > 0 ? 'positive' : balance < 0 ? 'negative' : ''}`}
+          >
             {formatCurrency(balance)}
           </span>
         </div>
       </section>
 
-      <section className="card stack-sm" aria-label="Neue Buchung">
-        <div className="row-between">
+      <section className="card card-framed" aria-label="Neue Buchung">
+        <div className="card-titlebar">
           <h2>Buchung hinzufügen</h2>
           <div className="segmented" role="group" aria-label="Buchungstyp">
             <button
@@ -176,108 +180,122 @@ export function FinancePage() {
           </div>
         </div>
 
-        <form className="form-grid" onSubmit={(e) => void handleSubmit(e)}>
-          <div className="field">
-            <label htmlFor="tx-title">Bezeichnung</label>
-            <input
-              id="tx-title"
-              className="input"
-              type="text"
-              placeholder={type === 'expense' ? 'z. B. Wocheneinkauf' : 'z. B. Gehalt'}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="tx-amount">Betrag (€)</label>
-            <input
-              id="tx-amount"
-              className="input mono"
-              type="text"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={amountInput}
-              onChange={(e) => setAmountInput(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="tx-category">Kategorie</label>
-            <select
-              id="tx-category"
-              className="select"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="tx-date">Datum</label>
-            <input
-              id="tx-date"
-              className="input"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="row-between" style={{ gridColumn: '1 / -1' }}>
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.86rem' }}>
+        <div className="card-body">
+          <form className="form-grid" onSubmit={(e) => void handleSubmit(e)}>
+            <div className="field">
+              <label htmlFor="tx-title">Bezeichnung</label>
               <input
-                id="tx-recurring"
-                type="checkbox"
-                checked={recurring}
-                onChange={(e) => setRecurring(e.target.checked)}
+                id="tx-title"
+                className="input"
+                type="text"
+                placeholder={type === 'expense' ? 'z. B. Wocheneinkauf' : 'z. B. Gehalt'}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
               />
-              Wiederkehrende Buchung (Fixkosten / Dauerauftrag)
-            </label>
+            </div>
 
-            <button type="submit" id="btn-add-transaction" className="btn btn-primary">
-              <Icon name="plus" size={16} />
-              Speichern
-            </button>
-          </div>
-        </form>
+            <div className="field">
+              <label htmlFor="tx-amount">Betrag (€)</label>
+              <input
+                id="tx-amount"
+                className="input mono"
+                type="text"
+                inputMode="decimal"
+                placeholder="0,00"
+                value={amountInput}
+                onChange={(e) => setAmountInput(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="tx-category">Kategorie</label>
+              <select
+                id="tx-category"
+                className="select"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="tx-date">Datum</label>
+              <input
+                id="tx-date"
+                className="input"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="row-between" style={{ gridColumn: '1 / -1' }}>
+              <label
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.86rem' }}
+              >
+                <input
+                  id="tx-recurring"
+                  type="checkbox"
+                  checked={recurring}
+                  onChange={(e) => setRecurring(e.target.checked)}
+                />
+                Wiederkehrende Buchung (Fixkosten / Dauerauftrag)
+              </label>
+
+              <button type="submit" id="btn-add-transaction" className="btn btn-primary">
+                <Icon name="plus" size={16} />
+                Speichern
+              </button>
+            </div>
+          </form>
+        </div>
       </section>
 
       {categoryBreakdown.length > 0 && (
-        <section className="card stack-sm" aria-label="Ausgaben nach Kategorie">
-          <h2>Ausgaben nach Kategorie</h2>
-          <div className="breakdown-list">
-            {categoryBreakdown.map(([cat, total]) => {
-              const pct = expenses > 0 ? Math.round((total / expenses) * 100) : 0;
-              return (
-                <div key={cat} className="breakdown-item">
-                  <div className="breakdown-head">
-                    <span>{cat}</span>
-                    <span className="mono">
-                      {formatCurrency(total)} <span className="muted">({pct} %)</span>
-                    </span>
+        <section className="card card-framed" aria-label="Ausgaben nach Kategorie">
+          <div className="card-titlebar">
+            <h2>Ausgaben nach Kategorie</h2>
+            <span className="mono" style={{ fontSize: '0.82rem', fontWeight: 700 }}>
+              {formatCurrency(expenses)}
+            </span>
+          </div>
+          <div className="card-body">
+            <div className="breakdown-list">
+              {categoryBreakdown.map(([cat, total], index) => {
+                const pct = expenses > 0 ? Math.round((total / expenses) * 100) : 0;
+                const vuClass = VU_CLASSES[index % VU_CLASSES.length];
+                return (
+                  <div key={cat} className="breakdown-item">
+                    <div className="breakdown-head">
+                      <span>{cat}</span>
+                      <span className="mono">
+                        {formatCurrency(total)} <span className="muted">({pct} %)</span>
+                      </span>
+                    </div>
+                    <div className="progress-track">
+                      <div className={`progress-fill ${vuClass}`} style={{ width: `${pct}%` }} />
+                    </div>
                   </div>
-                  <div className="progress-track">
-                    <div className="progress-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
 
       <section className="stack-sm" aria-label="Buchungsliste">
         <div className="row-between">
-          <h2>Buchungen ({filtered.length})</h2>
+          <h2>
+            Buchungen <span className="muted mono">({filtered.length})</span>
+          </h2>
           <div className="toolbar" role="group" aria-label="Buchungen filtern">
             {(
               [
@@ -315,7 +333,7 @@ export function FinancePage() {
                   <div className="list-row-content">
                     <span className="list-row-title">{tx.title}</span>
                     <span className="list-row-meta">
-                      <span>{formatDate(tx.date)}</span>
+                      <span className="mono">{formatDate(tx.date)}</span>
                       <span className="badge">{tx.category}</span>
                       {tx.recurring && <span className="badge badge-accent">Fix</span>}
                     </span>
@@ -325,7 +343,7 @@ export function FinancePage() {
                   <span
                     className="mono"
                     style={{
-                      fontWeight: 600,
+                      fontWeight: 700,
                       color: tx.type === 'income' ? 'var(--ok)' : 'var(--ink)',
                     }}
                   >

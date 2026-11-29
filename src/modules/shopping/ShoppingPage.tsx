@@ -83,54 +83,62 @@ export function ShoppingPage() {
         )}
       </header>
 
-      <section className="card" aria-label="Artikel hinzufügen">
-        <form className="form-inline" onSubmit={(e) => void handleAdd(e)}>
-          <div className="field field-grow">
-            <label htmlFor="shop-name">Artikel</label>
-            <input
-              id="shop-name"
-              className="input"
-              type="text"
-              placeholder="z. B. Hafermilch, Tomaten …"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
+      <section className="card card-framed" aria-label="Artikel hinzufügen">
+        <div className="card-titlebar">
+          <h2>Neuer Artikel</h2>
+          <span className="muted mono" style={{ fontSize: '0.78rem' }}>
+            {openCount} offen
+          </span>
+        </div>
+        <div className="card-body">
+          <form className="form-inline" onSubmit={(e) => void handleAdd(e)}>
+            <div className="field field-grow">
+              <label htmlFor="shop-name">Artikel</label>
+              <input
+                id="shop-name"
+                className="input"
+                type="text"
+                placeholder="z. B. Hafermilch, Tomaten …"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
 
-          <div className="field" style={{ flex: '0 1 135px' }}>
-            <label htmlFor="shop-qty">Menge</label>
-            <input
-              id="shop-qty"
-              className="input"
-              type="text"
-              placeholder="z. B. 2x / 500 g"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-            />
-          </div>
+            <div className="field" style={{ flex: '0 1 135px' }}>
+              <label htmlFor="shop-qty">Menge</label>
+              <input
+                id="shop-qty"
+                className="input"
+                type="text"
+                placeholder="z. B. 2x / 500 g"
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+              />
+            </div>
 
-          <div className="field" style={{ flex: '0 1 175px' }}>
-            <label htmlFor="shop-cat">Bereich</label>
-            <select
-              id="shop-cat"
-              className="select"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              {SHOPPING_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="field" style={{ flex: '0 1 175px' }}>
+              <label htmlFor="shop-cat">Bereich</label>
+              <select
+                id="shop-cat"
+                className="select"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                {SHOPPING_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <button type="submit" id="btn-add-shopping" className="btn btn-primary">
-            <Icon name="plus" size={16} />
-            Hinzufügen
-          </button>
-        </form>
+            <button type="submit" id="btn-add-shopping" className="btn btn-primary">
+              <Icon name="plus" size={16} />
+              Hinzufügen
+            </button>
+          </form>
+        </div>
       </section>
 
       <section className="stack-sm" aria-label="Artikelliste">

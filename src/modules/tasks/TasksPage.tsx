@@ -82,71 +82,84 @@ export function TasksPage() {
         </div>
       </header>
 
-      <section className="card" aria-label="Neue Aufgabe">
-        <form className="form-grid" onSubmit={(e) => void handleAdd(e)}>
-          <div className="field" style={{ gridColumn: '1 / -1' }}>
-            <label htmlFor="task-title">Aufgabe</label>
-            <input
-              id="task-title"
-              className="input"
-              type="text"
-              placeholder="z. B. Fenster putzen, Waschmaschine entkalken …"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
-          </div>
+      <section className="card card-framed" aria-label="Neue Aufgabe">
+        <div className="card-titlebar">
+          <h2>Aufgabe anlegen</h2>
+          <span className="muted mono" style={{ fontSize: '0.78rem' }}>
+            {openCount} offen
+          </span>
+        </div>
+        <div className="card-body">
+          <form className="form-grid" onSubmit={(e) => void handleAdd(e)}>
+            <div className="field" style={{ gridColumn: '1 / -1' }}>
+              <label htmlFor="task-title">Aufgabe</label>
+              <input
+                id="task-title"
+                className="input"
+                type="text"
+                placeholder="z. B. Fenster putzen, Waschmaschine entkalken …"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+              />
+            </div>
 
-          <div className="field">
-            <label htmlFor="task-area">Bereich</label>
-            <select
-              id="task-area"
-              className="select"
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-            >
-              {TASK_AREAS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="field">
+              <label htmlFor="task-area">Bereich</label>
+              <select
+                id="task-area"
+                className="select"
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+              >
+                {TASK_AREAS.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="field">
-            <label htmlFor="task-frequency">Turnus</label>
-            <select
-              id="task-frequency"
-              className="select"
-              value={frequency}
-              onChange={(e) => setFrequency(e.target.value as TaskFrequency)}
-            >
-              {(Object.keys(FREQUENCY_LABELS) as TaskFrequency[]).map((key) => (
-                <option key={key} value={key}>
-                  {FREQUENCY_LABELS[key]}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="field">
+              <label htmlFor="task-frequency">Turnus</label>
+              <select
+                id="task-frequency"
+                className="select"
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value as TaskFrequency)}
+              >
+                {(Object.keys(FREQUENCY_LABELS) as TaskFrequency[]).map((key) => (
+                  <option key={key} value={key}>
+                    {FREQUENCY_LABELS[key]}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="field">
-            <label htmlFor="task-due">Fällig am (optional)</label>
-            <input
-              id="task-due"
-              className="input"
-              type="date"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-            />
-          </div>
+            <div className="field">
+              <label htmlFor="task-due">Fällig am (optional)</label>
+              <input
+                id="task-due"
+                className="input"
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+              />
+            </div>
 
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end' }}>
-            <button type="submit" id="btn-add-task" className="btn btn-primary" style={{ width: '100%' }}>
-              <Icon name="plus" size={16} />
-              Aufgabe anlegen
-            </button>
-          </div>
-        </form>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end' }}>
+              <button
+                type="submit"
+                id="btn-add-task"
+                className="btn btn-primary"
+                style={{ width: '100%' }}
+              >
+                <Icon name="plus" size={16} />
+                Hinzufügen
+              </button>
+            </div>
+          </form>
+        </div>
       </section>
 
       <section className="stack-sm" aria-label="Aufgabenliste">
@@ -206,7 +219,9 @@ export function TasksPage() {
                     <span className="list-row-meta">
                       <span className="badge badge-accent">{task.area}</span>
                       <span className="badge">{FREQUENCY_LABELS[task.frequency]}</span>
-                      {task.dueDate && <span>Fällig: {formatDate(task.dueDate)}</span>}
+                      {task.dueDate && (
+                        <span className="mono">Fällig: {formatDate(task.dueDate)}</span>
+                      )}
                     </span>
                   </div>
                 </div>

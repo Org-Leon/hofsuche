@@ -10,17 +10,17 @@ Ein persönlicher, modularer **Haushaltsplaner** als **Offline-first Progressive
 - **Modulare Architektur**: Bereiche sind als eigenständige Module unter `src/modules/` gekapselt und über eine zentrale Registry (`src/modules/index.ts`) an die App-Shell angebunden.
 - **Lokale Datenhaltung**: Typisierter, reaktiver IndexedDB-Wrapper (`src/core/db.ts`) + React-Hook `useCollection()` (`src/core/useCollection.ts`).
 - **JSON-Backup**: Versionierter Voll-Export und validierter Import (Modi *Ersetzen* und *Ergänzen*) über alle registrierten Stores.
-- **Responsive App-Shell & Design-System**: Desktop-Seitenleiste, mobile Bottom-Navigation mit Safe-Area-Unterstützung sowie automatischer und manueller Hell/Dunkel-Modus (reines CSS ohne CSS-Framework-Overhead).
+- **Design-System „Sky & Tactile“ (Retro × Modern)**: Schwebende Pill-Navigation (Desktop), mobile Bottom-Bar mit Safe-Area, dynamischer Wetter-/Jahreszeiten-/Ereignis-Hintergrund inkl. **Weihnachts-Edition v1.0** (Rot & Tannengrün), Hell/Dunkel-Modus und verbindlicher Leitfaden in [`docs/DESIGN_GUIDE.md`](docs/DESIGN_GUIDE.md).
 
 ### Enthaltene Starter-Module
 
 | Modul | Beschreibung | IndexedDB-Store |
 |---|---|---|
 | **Übersicht** (`overview`) | Startseite mit Monatssaldo, offenen Einkäufen & Aufgaben sowie Beispieldaten-Import | *(aggregiert)* |
-| **Haushaltsbuch** (`finance`) | Einnahmen, Ausgaben, Fixkosten-Markierung, Monatswechsel und Kategorie-Aufschlüsselung | `transactions` |
+| **Haushaltsbuch** (`finance`) | Einnahmen, Ausgaben, Fixkosten-Markierung, Monatswechsel und segmentierte Kategorie-Balken | `transactions` |
 | **Einkaufsliste** (`shopping`) | Kategorisierte Einkaufsliste mit Mengen, Filterung und schnellem Abhaken | `shoppingItems` |
 | **Aufgaben** (`tasks`) | Haushaltsaufgaben und wiederkehrende Routinen nach Wohnbereich & Turnus | `tasks` |
-| **Einstellungen** (`settings`) | Farbschema, JSON-Export/Import, Beispieldaten, Reset und Modul-Übersicht | – |
+| **Einstellungen** (`settings`) | Himmel-Stimmung & Weihnachts-Edition, Farbschema, JSON-Export/Import, Reset und Modul-Übersicht | – |
 
 ## Lokal starten
 
@@ -43,6 +43,8 @@ npm run preview   # Produktions-Build lokal prüfen (inkl. Service Worker & Mani
 ## Aufbau
 
 ```text
+docs/
+  DESIGN_GUIDE.md     Verbindlicher Design Guide („Sky & Tactile“)
 src/
   core/
     types.ts          Datenmodelle, Store-Typen & AppModule-Schnittstelle
@@ -50,12 +52,14 @@ src/
     useCollection.ts  Reaktiver CRUD-Hook für beliebige Stores
     backup.ts         JSON-Validierung, Datei-Download & Beispieldaten
     registry.ts       Modul-Registry
+    skyScene.ts       Dynamischer Wetter-/Jahreszeiten-/Ereignis-Hintergrund
     theme.ts          System/Hell/Dunkel-Modus
     usePwa.ts         Service-Worker-, Offline- & Installations-Status
     format.ts         Deutsche Datums-, Monats- und Währungsformatierung
     __tests__/        Vitest-Tests
   components/
-    AppShell.tsx      Responsive PWA-Navigation (Sidebar + Bottom-Bar)
+    AppShell.tsx      Schwebende Pill-Navigation, App-Sheet & mobile Bottom-Bar
+    SkyBackdrop.tsx   Wolken-Kulisse & reduzierte Partikel-Effekte
     Icon.tsx          Leichtgewichtige SVG-Icons
   modules/
     index.ts          Zentrale Registrierung aller aktiven Module
@@ -63,8 +67,8 @@ src/
     finance/          Haushaltsbuch
     shopping/         Einkaufsliste
     tasks/            Aufgaben
-    settings/         Einstellungen & Backup
-  index.css           Design-System (Tokens, Dark Mode, Komponenten)
+    settings/         Einstellungen, Stimmung & Backup
+  index.css           Design-System (Tokens, Szenen, Weihnachts-Theme, Dark Mode)
 public/               PWA-Icons (SVG, PNG 192/512, Maskable, Apple Touch Icon)
 archive/hofsuche/     Archivierte ursprüngliche Hofsuche-Anwendung
 ```

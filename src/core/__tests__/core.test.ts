@@ -4,6 +4,7 @@ import { createDemoBackup, validateBackupPayload } from '../backup';
 import { HaushaltDB } from '../db';
 import { formatDate, shiftMonth } from '../format';
 import { getModuleById, registerModules } from '../registry';
+import { resolveAutoScene, SKY_SCENES } from '../skyScene';
 import type { AppModule, Transaction } from '../types';
 
 const openedDbs: HaushaltDB[] = [];
@@ -147,5 +148,13 @@ describe('Formatierungs- und Registry-Helfer', () => {
     const sorted = registerModules(mods);
     expect(sorted.map((m) => m.id)).toEqual(['a', 'b']);
     expect(getModuleById('a')?.title).toBe('A');
+  });
+
+  it('wählt die automatische Himmel-Szene passend zu Datum und Tageszeit', () => {
+    expect(resolveAutoScene(new Date(2026, 11, 24, 14, 0))).toBe('christmas');
+    expect(resolveAutoScene(new Date(2026, 9, 15, 17, 30))).toBe('autumn');
+    expect(resolveAutoScene(new Date(2026, 5, 10, 12, 0))).toBe('sunny');
+    expect(SKY_SCENES.christmas.darkSky).toBe(true);
+    expect(SKY_SCENES.sunny.darkSky).toBe(false);
   });
 });

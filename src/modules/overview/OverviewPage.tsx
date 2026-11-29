@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { createDemoBackup } from '../../core/backup';
 import { db } from '../../core/db';
-import { currentMonthIso, formatCurrency, formatMonthLabel, formatTodayLong } from '../../core/format';
+import {
+  currentMonthIso,
+  formatCurrency,
+  formatMonthLabel,
+  formatTodayLong,
+} from '../../core/format';
 import { useCollection } from '../../core/useCollection';
 import type { ModulePageProps } from '../../core/types';
 
@@ -15,7 +20,9 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
   const month = currentMonthIso();
   const monthTx = transactions.filter((t) => t.date.startsWith(month));
   const income = monthTx.filter((t) => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-  const expenses = monthTx.filter((t) => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+  const expenses = monthTx
+    .filter((t) => t.type === 'expense')
+    .reduce((sum, t) => sum + t.amount, 0);
   const balance = income - expenses;
 
   const openShopping = shoppingItems.filter((item) => !item.checked);
@@ -41,15 +48,14 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
           <div className="page-eyebrow">{formatTodayLong()}</div>
           <h1>Übersicht</h1>
           <p className="page-subtitle">
-            Alle Bereiche deines Haushalts auf einen Blick – lokal gespeichert und jederzeit offline
-            verfügbar.
+            Euer Zuhause, ruhig sortiert – lokal gespeichert und jederzeit offline verfügbar.
           </p>
         </div>
         {isCompletelyEmpty && (
           <button
             type="button"
             id="btn-load-demo-overview"
-            className="btn btn-primary"
+            className="btn btn-warm"
             disabled={seeding}
             onClick={() => void handleLoadDemo()}
           >
@@ -70,10 +76,12 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
             <span>Saldo · {formatMonthLabel(month)}</span>
             <Icon name="wallet" size={16} />
           </span>
-          <span className={`stat-value ${balance > 0 ? 'positive' : balance < 0 ? 'negative' : ''}`}>
+          <span
+            className={`stat-value ${balance > 0 ? 'positive' : balance < 0 ? 'negative' : ''}`}
+          >
             {formatCurrency(balance)}
           </span>
-          <span className="stat-meta">
+          <span className="stat-meta mono">
             +{formatCurrency(income)} · −{formatCurrency(expenses)}
           </span>
         </button>
@@ -90,8 +98,8 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
           </span>
           <span className="stat-value">{openShopping.length}</span>
           <span className="stat-meta">
-            {openShopping.length === 1 ? 'offener Artikel' : 'offene Artikel'} ({shoppingItems.length}{' '}
-            gesamt)
+            {openShopping.length === 1 ? 'offener Artikel' : 'offene Artikel'} (
+            {shoppingItems.length} gesamt)
           </span>
         </button>
 
@@ -113,8 +121,8 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
       </section>
 
       <section className="module-grid" aria-label="Aktuelle Vorschau">
-        <div className="card stack-sm">
-          <div className="row-between">
+        <div className="card card-framed">
+          <div className="card-titlebar">
             <h2>Nächste Einkäufe</h2>
             <button
               type="button"
@@ -124,25 +132,27 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
               Zur Liste
             </button>
           </div>
-          {openShopping.length === 0 ? (
-            <p className="muted">Keine offenen Artikel auf der Einkaufsliste.</p>
-          ) : (
-            <div className="list-stack">
-              {openShopping.slice(0, 4).map((item) => (
-                <div key={item.id} className="row-between" style={{ fontSize: '0.9rem' }}>
-                  <span>
-                    <strong>{item.name}</strong>
-                    {item.quantity ? <span className="muted"> · {item.quantity}</span> : null}
-                  </span>
-                  <span className="badge">{item.category}</span>
-                </div>
-              ))}
-            </div>
-          )}
+          <div className="card-body">
+            {openShopping.length === 0 ? (
+              <p className="muted">Keine offenen Artikel auf der Einkaufsliste.</p>
+            ) : (
+              <div className="list-stack">
+                {openShopping.slice(0, 4).map((item) => (
+                  <div key={item.id} className="row-between" style={{ fontSize: '0.9rem' }}>
+                    <span>
+                      <strong>{item.name}</strong>
+                      {item.quantity ? <span className="muted"> · {item.quantity}</span> : null}
+                    </span>
+                    <span className="badge">{item.category}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="card stack-sm">
-          <div className="row-between">
+        <div className="card card-framed">
+          <div className="card-titlebar">
             <h2>Offene Aufgaben</h2>
             <button
               type="button"
@@ -152,18 +162,20 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
               Zu Aufgaben
             </button>
           </div>
-          {openTasks.length === 0 ? (
-            <p className="muted">Alle Haushaltsaufgaben sind erledigt.</p>
-          ) : (
-            <div className="list-stack">
-              {openTasks.slice(0, 4).map((task) => (
-                <div key={task.id} className="row-between" style={{ fontSize: '0.9rem' }}>
-                  <span>{task.title}</span>
-                  <span className="badge badge-accent">{task.area}</span>
-                </div>
-              ))}
-            </div>
-          )}
+          <div className="card-body">
+            {openTasks.length === 0 ? (
+              <p className="muted">Alle Haushaltsaufgaben sind erledigt.</p>
+            ) : (
+              <div className="list-stack">
+                {openTasks.slice(0, 4).map((task) => (
+                  <div key={task.id} className="row-between" style={{ fontSize: '0.9rem' }}>
+                    <span>{task.title}</span>
+                    <span className="badge badge-accent">{task.area}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </div>
