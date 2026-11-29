@@ -1,7 +1,15 @@
 import { DB_SCHEMA_VERSION } from './db';
 import { createId, currentMonthIso, todayIso } from './format';
 import { STORE_NAMES } from './types';
-import type { BackupPayload, HouseholdTask, ShoppingItem, StoreName, Transaction } from './types';
+import type {
+  BackupPayload,
+  HouseholdMember,
+  HouseholdTask,
+  Responsibility,
+  ShoppingItem,
+  StoreName,
+  Transaction,
+} from './types';
 
 function isRecordObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -204,6 +212,121 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
     },
   ];
 
+  const leonId = createId();
+  const miraId = createId();
+
+  const members: HouseholdMember[] = [
+    {
+      id: leonId,
+      name: 'Leon',
+      initials: 'L',
+      tone: 'person-1',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: miraId,
+      name: 'Mira',
+      initials: 'M',
+      tone: 'person-2',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+  ];
+
+  const responsibilities: Responsibility[] = [
+    {
+      id: createId(),
+      title: 'Wocheneinkauf planen',
+      area: 'Küche',
+      ownerId: miraId,
+      mentalLoad: 5,
+      notes: 'Essensplan, Vorräte prüfen & Liste pflegen',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Steuern & Verträge',
+      area: 'Finanzen',
+      ownerId: leonId,
+      mentalLoad: 5,
+      notes: 'Fristen, Strom, Versicherungen & Steuererklärung',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Geschenke & Termine',
+      area: 'Familie',
+      ownerId: miraId,
+      mentalLoad: 4,
+      notes: 'Geburtstage, Karten & Einladungen im Blick',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Auto & Wartung',
+      area: 'Haus & Technik',
+      ownerId: leonId,
+      mentalLoad: 4,
+      notes: 'TÜV, Reifenwechsel, Inspektion',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Wäsche-Kreislauf',
+      area: 'Haushalt',
+      ownerId: miraId,
+      mentalLoad: 4,
+      notes: 'Sortieren, Waschen, Aufhängen & Zusammenlegen',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Küche & Müll',
+      area: 'Küche',
+      ownerId: leonId,
+      mentalLoad: 3,
+      notes: 'Abfuhrtage, Altglas & Spülmaschine',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Arzt-Vorsorge',
+      area: 'Gesundheit',
+      ownerId: miraId,
+      mentalLoad: 2,
+      notes: 'Kontrolltermine & Hausapotheke',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'NAS & Backups',
+      area: 'Haus & Technik',
+      ownerId: leonId,
+      mentalLoad: 2,
+      notes: 'Datensicherung & Heimnetz',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Fenster putzen',
+      area: 'Haushalt',
+      ownerId: null,
+      mentalLoad: 2,
+      notes: 'Noch offen zu verteilen',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+  ];
+
   return {
     app: 'haushaltsplaner',
     schemaVersion: DB_SCHEMA_VERSION,
@@ -212,6 +335,8 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       transactions,
       shoppingItems,
       tasks,
+      members,
+      responsibilities,
     },
   };
 }

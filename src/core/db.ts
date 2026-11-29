@@ -2,7 +2,7 @@ import { STORE_NAMES } from './types';
 import type { BackupPayload, BaseRecord, StoreName, StoreTypeMap } from './types';
 
 export const DEFAULT_DB_NAME = 'haushaltsplaner-db';
-export const DB_SCHEMA_VERSION = 1;
+export const DB_SCHEMA_VERSION = 2;
 
 type StoreListener = () => void;
 

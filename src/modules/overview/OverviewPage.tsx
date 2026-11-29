@@ -11,11 +11,14 @@ import {
 } from '../../core/format';
 import { useCollection } from '../../core/useCollection';
 import type { ModulePageProps } from '../../core/types';
+import { computeMentalLoadSummary } from '../mentalload/bubbleLayout';
 
 export function OverviewPage({ onNavigate }: ModulePageProps) {
   const { items: transactions, loading: txLoading } = useCollection('transactions');
   const { items: shoppingItems, loading: shopLoading } = useCollection('shoppingItems');
   const { items: tasks, loading: tasksLoading } = useCollection('tasks');
+  const { items: members, loading: membersLoading } = useCollection('members');
+  const { items: responsibilities, loading: respLoading } = useCollection('responsibilities');
   const [seeding, setSeeding] = useState(false);
 
   const month = currentMonthIso();
@@ -28,10 +31,15 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
 
   const openShopping = shoppingItems.filter((item) => !item.checked);
   const openTasks = tasks.filter((task) => !task.done);
+  const mentalSummary = computeMentalLoadSummary(members, responsibilities);
 
-  const isLoading = txLoading || shopLoading || tasksLoading;
+  const isLoading = txLoading || shopLoading || tasksLoading || membersLoading || respLoading;
   const isCompletelyEmpty =
-    !isLoading && transactions.length === 0 && shoppingItems.length === 0 && tasks.length === 0;
+    !isLoading &&
+    transactions.length === 0 &&
+    shoppingItems.length === 0 &&
+    tasks.length === 0 &&
+    responsibilities.length === 0;
 
   async function handleLoadDemo() {
     setSeeding(true);
@@ -123,6 +131,30 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
           <span className="stat-value">{openTasks.length}</span>
           <span className="stat-meta">
             {openTasks.length === 1 ? 'offene Aufgabe' : 'offene Aufgaben'} ({tasks.length} gesamt)
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="card card-interactive stat-card tone-1"
+          onClick={() => onNavigate('mentalload')}
+          id="overview-card-mentalload"
+        >
+          <span className="stat-label">
+            <span>Mental Load</span>
+            <span className="stat-icon-badge" aria-hidden="true">
+              <Icon name="bubbles" size={17} />
+            </span>
+          </span>
+          <span className="stat-value">{mentalSummary.totalScore} Pkt</span>
+          <span className="stat-meta mono">
+            {mentalSummary.totalScore > 0
+              ? mentalSummary.groups
+                  .filter((g) => g.totalScore > 0)
+                  .slice(0, 2)
+                  .map((g) => `${g.name} ${g.percent}%`)
+                  .join(' · ')
+              : `${responsibilities.length} Bereiche`}
           </span>
         </button>
       </section>

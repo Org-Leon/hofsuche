@@ -6,7 +6,13 @@ export interface BaseRecord {
   updatedAt: string;
 }
 
-export const STORE_NAMES = ['transactions', 'shoppingItems', 'tasks'] as const;
+export const STORE_NAMES = [
+  'transactions',
+  'shoppingItems',
+  'tasks',
+  'members',
+  'responsibilities',
+] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
 export type TransactionType = 'income' | 'expense';
@@ -38,10 +44,31 @@ export interface HouseholdTask extends BaseRecord {
   lastCompletedAt?: string;
 }
 
+export const PERSON_TONES = ['person-1', 'person-2', 'person-3', 'person-4'] as const;
+export type PersonTone = (typeof PERSON_TONES)[number];
+
+export interface HouseholdMember extends BaseRecord {
+  name: string;
+  initials: string;
+  tone: PersonTone;
+}
+
+export type MentalLoadScore = 1 | 2 | 3 | 4 | 5;
+
+export interface Responsibility extends BaseRecord {
+  title: string;
+  area: string;
+  ownerId: string | null;
+  mentalLoad: MentalLoadScore;
+  notes: string;
+}
+
 export interface StoreTypeMap {
   transactions: Transaction;
   shoppingItems: ShoppingItem;
   tasks: HouseholdTask;
+  members: HouseholdMember;
+  responsibilities: Responsibility;
 }
 
 export interface BackupPayload {
@@ -58,6 +85,7 @@ export type IconName =
   | 'wallet'
   | 'cart'
   | 'checkSquare'
+  | 'bubbles'
   | 'settings'
   | 'plus'
   | 'trash'

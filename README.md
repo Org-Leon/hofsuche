@@ -20,6 +20,7 @@ Ein persönlicher, modularer **Haushaltsplaner** als **Offline-first Progressive
 | **Haushaltsbuch** (`finance`) | Einnahmen, Ausgaben, Fixkosten-Markierung, Monatswechsel und segmentierte Kategorie-Balken | `transactions` |
 | **Einkaufsliste** (`shopping`) | Kategorisierte Einkaufsliste mit Mengen, Filterung und schnellem Abhaken | `shoppingItems` |
 | **Aufgaben** (`tasks`) | Haushaltsaufgaben und wiederkehrende Routinen nach Wohnbereich & Turnus | `tasks` |
+| **Mental Load** (`mentalload`) | Zuständigkeiten, Personen-Profile, Mental-Load-Bewertung (1–5) & animierte Bubble-Ansicht | `members`, `responsibilities` |
 | **Einstellungen** (`settings`) | Himmel-Stimmung & Weihnachts-Edition, Farbschema, JSON-Export/Import, Reset und Modul-Übersicht | – |
 
 ## Lokal starten
@@ -67,6 +68,7 @@ src/
     finance/          Haushaltsbuch
     shopping/         Einkaufsliste
     tasks/            Aufgaben
+    mentalload/       Zuständigkeiten & Mental Load (Bubble-Ansicht)
     settings/         Einstellungen, Stimmung & Backup
   index.css           Design-System (Tokens, Szenen, Weihnachts-Theme, Dark Mode)
 public/               PWA-Icons (SVG, PNG 192/512, Maskable, Apple Touch Icon)

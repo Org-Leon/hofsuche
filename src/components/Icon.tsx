@@ -34,6 +34,13 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="m8.2 12.2 2.6 2.6 5-5.3" />
     </>
   ),
+  bubbles: (
+    <>
+      <circle cx="9" cy="14" r="5" />
+      <circle cx="16.5" cy="8.5" r="3.5" />
+      <circle cx="17.5" cy="16.5" r="2.2" />
+    </>
+  ),
   settings: (
     <>
       <circle cx="12" cy="12" r="3" />

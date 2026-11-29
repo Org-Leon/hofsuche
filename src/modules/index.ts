@@ -1,5 +1,6 @@
 import { registerModules } from '../core/registry';
 import { financeModule } from './finance';
+import { mentalLoadModule } from './mentalload';
 import { overviewModule } from './overview';
 import { settingsModule } from './settings';
 import { shoppingModule } from './shopping';
@@ -19,5 +20,6 @@ export const appModules = registerModules([
   financeModule,
   shoppingModule,
   tasksModule,
+  mentalLoadModule,
   settingsModule,
 ]);

@@ -5,7 +5,8 @@ import { HaushaltDB } from '../db';
 import { formatDate, shiftMonth } from '../format';
 import { getModuleById, registerModules } from '../registry';
 import { resolveAutoScene, SKY_SCENES } from '../skyScene';
-import type { AppModule, Transaction } from '../types';
+import type { AppModule, HouseholdMember, Responsibility, Transaction } from '../types';
+import { computeBubbleLayout, computeMentalLoadSummary } from '../../modules/mentalload/bubbleLayout';
 
 const openedDbs: HaushaltDB[] = [];
 
@@ -156,5 +157,35 @@ describe('Formatierungs- und Registry-Helfer', () => {
     expect(resolveAutoScene(new Date(2026, 5, 10, 12, 0))).toBe('sunny');
     expect(SKY_SCENES.christmas.darkSky).toBe(true);
     expect(SKY_SCENES.sunny.darkSky).toBe(false);
+  });
+
+  it('berechnet Mental-Load-Anteile pro Person und packt Blasen innerhalb der Arena', () => {
+    const members: HouseholdMember[] = [
+      { id: 'm1', name: 'Leon', initials: 'L', tone: 'person-1', createdAt: '', updatedAt: '' },
+      { id: 'm2', name: 'Mira', initials: 'M', tone: 'person-2', createdAt: '', updatedAt: '' },
+    ];
+    const items: Responsibility[] = [
+      { id: 'r1', title: 'Steuern', area: 'Finanzen', ownerId: 'm1', mentalLoad: 5, notes: '', createdAt: '', updatedAt: '' },
+      { id: 'r2', title: 'Einkauf', area: 'Küche', ownerId: 'm2', mentalLoad: 3, notes: '', createdAt: '', updatedAt: '' },
+      { id: 'r3', title: 'Fenster', area: 'Haushalt', ownerId: null, mentalLoad: 2, notes: '', createdAt: '', updatedAt: '' },
+    ];
+
+    const summary = computeMentalLoadSummary(members, items);
+    expect(summary.totalScore).toBe(10);
+    expect(summary.groups.map((g) => [g.name, g.percent])).toEqual([
+      ['Leon', 50],
+      ['Mira', 30],
+      ['Offen', 20],
+    ]);
+
+    const layout = computeBubbleLayout(items, summary.groups, 480, 320);
+    expect(layout.groupBubbles).toHaveLength(3);
+    expect(layout.taskBubbles).toHaveLength(3);
+    for (const tb of layout.taskBubbles) {
+      expect(tb.x - tb.radius).toBeGreaterThanOrEqual(0);
+      expect(tb.x + tb.radius).toBeLessThanOrEqual(480);
+      expect(tb.y - tb.radius).toBeGreaterThanOrEqual(0);
+      expect(tb.y + tb.radius).toBeLessThanOrEqual(320);
+    }
   });
 });
