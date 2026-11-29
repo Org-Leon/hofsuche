@@ -12,6 +12,7 @@ export const STORE_NAMES = [
   'tasks',
   'members',
   'responsibilities',
+  'calendarEvents',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
@@ -63,12 +64,37 @@ export interface Responsibility extends BaseRecord {
   notes: string;
 }
 
+export const GIFT_STATUSES = ['Idee', 'Bestellt', 'Verpackt'] as const;
+export type GiftStatus = (typeof GIFT_STATUSES)[number];
+
+export interface GiftIdea {
+  id: string;
+  title: string;
+  status: GiftStatus;
+  price?: string;
+}
+
+export type CalendarCategory = 'shared' | 'member' | 'work' | 'house' | 'birthday';
+
+export interface CalendarEvent extends BaseRecord {
+  title: string;
+  date: string; // YYYY-MM-DD
+  allDay: boolean;
+  start?: string; // HH:MM
+  end?: string; // HH:MM
+  category: CalendarCategory;
+  memberId?: string | null;
+  note: string;
+  gifts?: GiftIdea[];
+}
+
 export interface StoreTypeMap {
   transactions: Transaction;
   shoppingItems: ShoppingItem;
   tasks: HouseholdTask;
   members: HouseholdMember;
   responsibilities: Responsibility;
+  calendarEvents: CalendarEvent;
 }
 
 export interface BackupPayload {
@@ -86,6 +112,7 @@ export type IconName =
   | 'cart'
   | 'checkSquare'
   | 'bubbles'
+  | 'calendar'
   | 'settings'
   | 'plus'
   | 'trash'

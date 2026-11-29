@@ -19,6 +19,7 @@ Ein persönlicher, modularer **Haushaltsplaner** als **Offline-first Progressive
 | **Übersicht** (`overview`) | Startseite mit Monatssaldo, offenen Einkäufen & Aufgaben sowie Beispieldaten-Import | *(aggregiert)* |
 | **Haushaltsbuch** (`finance`) | Einnahmen, Ausgaben, Fixkosten-Markierung, Monatswechsel und segmentierte Kategorie-Balken | `transactions` |
 | **Einkaufsliste** (`shopping`) | Kategorisierte Einkaufsliste mit Mengen, Filterung und schnellem Abhaken | `shoppingItems` |
+| **Kalender** (`calendar`) | Tag-, Wochen-, Monats- & Jahresansicht, Block-Drag-&-Drop, 15-Min-Resize, `.ics`-Import & Geburtstags-Geschenkideen | `calendarEvents`, `members` |
 | **Aufgaben** (`tasks`) | Haushaltsaufgaben und wiederkehrende Routinen nach Wohnbereich & Turnus | `tasks` |
 | **Mental Load** (`mentalload`) | Zuständigkeiten, Personen-Profile, Mental-Load-Bewertung (1–5) & animierte Bubble-Ansicht | `members`, `responsibilities` |
 | **Einstellungen** (`settings`) | Himmel-Stimmung & Weihnachts-Edition, Farbschema, JSON-Export/Import, Reset und Modul-Übersicht | – |

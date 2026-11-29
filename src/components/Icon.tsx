@@ -41,6 +41,16 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="17.5" cy="16.5" r="2.2" />
     </>
   ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M8 3v4" />
+      <path d="M16 3v4" />
+      <path d="M3.5 10h17" />
+      <path d="M8 14h2" />
+      <path d="M14 14h2" />
+    </>
+  ),
   settings: (
     <>
       <circle cx="12" cy="12" r="3" />

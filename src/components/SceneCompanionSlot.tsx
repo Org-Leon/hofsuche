@@ -8,6 +8,7 @@ export type CompanionSlotId =
   | 'financeHeader'
   | 'shoppingPeek'
   | 'tasksPeek'
+  | 'calendarHeader'
   | 'mentalLoadHeader'
   | 'settingsHeader';
 
@@ -17,6 +18,7 @@ const SLOT_MAP: Record<ResolvedSkyScene, Record<CompanionSlotId, CompanionId>> =
     financeHeader: 'giftBox',
     shoppingPeek: 'gingerbread',
     tasksPeek: 'xmasBell',
+    calendarHeader: 'xmasTree',
     mentalLoadHeader: 'snowman',
     settingsHeader: 'xmasCandle',
   },
@@ -25,6 +27,7 @@ const SLOT_MAP: Record<ResolvedSkyScene, Record<CompanionSlotId, CompanionId>> =
     financeHeader: 'kite',
     shoppingPeek: 'flowerPot',
     tasksPeek: 'paperPlane',
+    calendarHeader: 'kite',
     mentalLoadHeader: 'paperPlane',
     settingsHeader: 'happySun',
   },
@@ -33,6 +36,7 @@ const SLOT_MAP: Record<ResolvedSkyScene, Record<CompanionSlotId, CompanionId>> =
     financeHeader: 'umbrella',
     shoppingPeek: 'rubberDuck',
     tasksPeek: 'mushroom',
+    calendarHeader: 'rainCloud',
     mentalLoadHeader: 'rubberDuck',
     settingsHeader: 'umbrella',
   },
@@ -41,6 +45,7 @@ const SLOT_MAP: Record<ResolvedSkyScene, Record<CompanionSlotId, CompanionId>> =
     financeHeader: 'autumnLeaf',
     shoppingPeek: 'teaMug',
     tasksPeek: 'acorn',
+    calendarHeader: 'autumnLeaf',
     mentalLoadHeader: 'acorn',
     settingsHeader: 'teaMug',
   },
@@ -49,6 +54,7 @@ const SLOT_MAP: Record<ResolvedSkyScene, Record<CompanionSlotId, CompanionId>> =
     financeHeader: 'partyHat',
     shoppingPeek: 'cake',
     tasksPeek: 'starSpark',
+    calendarHeader: 'cake',
     mentalLoadHeader: 'starSpark',
     settingsHeader: 'balloons',
   },

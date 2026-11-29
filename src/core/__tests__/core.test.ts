@@ -188,4 +188,44 @@ describe('Formatierungs- und Registry-Helfer', () => {
       expect(tb.y + tb.radius).toBeLessThanOrEqual(320);
     }
   });
+
+  it('parst .ics-Termine und rastet Zeiten im 15-Minuten-Takt ein', async () => {
+    const { parseIcsEvents, snapMinutes, minutesToHHMM } = await import(
+      '../../modules/calendar/calendarUtils'
+    );
+
+    expect(minutesToHHMM(snapMinutes(9 * 60 + 22, 7 * 60, 21 * 60))).toBe('09:15');
+    expect(minutesToHHMM(snapMinutes(9 * 60 + 23, 7 * 60, 21 * 60))).toBe('09:30');
+
+    const sampleIcs = [
+      'BEGIN:VCALENDAR',
+      'BEGIN:VEVENT',
+      'SUMMARY:Sprint Planning',
+      'DTSTART:20261210T090000Z',
+      'DTEND:20261210T103000Z',
+      'LOCATION:Raum Nord',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'SUMMARY:Urlaubstag',
+      'DTSTART;VALUE=DATE:20261224',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    const parsed = parseIcsEvents(sampleIcs);
+    expect(parsed).toHaveLength(2);
+    expect(parsed[0]).toMatchObject({
+      title: 'Sprint Planning',
+      date: '2026-12-10',
+      allDay: false,
+      start: '09:00',
+      end: '10:30',
+      note: 'Ort: Raum Nord',
+    });
+    expect(parsed[1]).toMatchObject({
+      title: 'Urlaubstag',
+      date: '2026-12-24',
+      allDay: true,
+    });
+  });
 });

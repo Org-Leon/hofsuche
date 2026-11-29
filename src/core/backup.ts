@@ -3,6 +3,7 @@ import { createId, currentMonthIso, todayIso } from './format';
 import { STORE_NAMES } from './types';
 import type {
   BackupPayload,
+  CalendarEvent,
   HouseholdMember,
   HouseholdTask,
   Responsibility,
@@ -327,6 +328,108 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
     },
   ];
 
+  const offsetDate = (deltaDays: number) => {
+    const base = new Date(`${today}T12:00:00`);
+    base.setDate(base.getDate() + deltaDays);
+    const y = base.getFullYear();
+    const m = String(base.getMonth() + 1).padStart(2, '0');
+    const d = String(base.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  };
+
+  const calendarEvents: CalendarEvent[] = [
+    {
+      id: createId(),
+      title: 'Gelbe Tonne rausstellen',
+      date: today,
+      allDay: false,
+      start: '08:00',
+      end: '08:30',
+      category: 'house',
+      note: 'Alle 2 Wochen',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Fokusblock Arbeit',
+      date: today,
+      allDay: false,
+      start: '10:00',
+      end: '12:00',
+      category: 'work',
+      note: 'Keine Meetings',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Weihnachtsmarkt',
+      date: today,
+      allDay: false,
+      start: '17:30',
+      end: '20:00',
+      category: 'shared',
+      note: 'Glühwein & Plätzchen',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Zahnarzt Vorsorge',
+      date: offsetDate(1),
+      allDay: false,
+      start: '15:00',
+      end: '16:00',
+      category: 'member',
+      memberId: leonId,
+      note: 'Bonusheft mitnehmen',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Buchclub',
+      date: offsetDate(-1),
+      allDay: false,
+      start: '19:00',
+      end: '21:00',
+      category: 'member',
+      memberId: miraId,
+      note: 'Bei Hannah',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Oma Hildegard (78)',
+      date: offsetDate(3),
+      allDay: true,
+      category: 'birthday',
+      note: 'Kaffee & Kuchen ab 15 Uhr',
+      gifts: [
+        { id: createId(), title: 'Fotobuch Sommerurlaub', status: 'Bestellt', price: '34 €' },
+        { id: createId(), title: 'Kaschmir-Schal', status: 'Idee', price: '65 €' },
+      ],
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Mira (31)',
+      date: offsetDate(8),
+      allDay: true,
+      category: 'birthday',
+      note: 'Abends schick essen gehen',
+      gifts: [
+        { id: createId(), title: 'Espressokocher Emaille', status: 'Verpackt', price: '49 €' },
+        { id: createId(), title: 'Konzert-Tickets', status: 'Idee', price: '90 €' },
+      ],
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+  ];
+
   return {
     app: 'haushaltsplaner',
     schemaVersion: DB_SCHEMA_VERSION,
@@ -337,6 +440,7 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       tasks,
       members,
       responsibilities,
+      calendarEvents,
     },
   };
 }

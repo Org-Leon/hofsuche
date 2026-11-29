@@ -8,6 +8,7 @@ import {
   formatCurrency,
   formatMonthLabel,
   formatTodayLong,
+  todayIso,
 } from '../../core/format';
 import { useCollection } from '../../core/useCollection';
 import type { ModulePageProps } from '../../core/types';
@@ -19,9 +20,11 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
   const { items: tasks, loading: tasksLoading } = useCollection('tasks');
   const { items: members, loading: membersLoading } = useCollection('members');
   const { items: responsibilities, loading: respLoading } = useCollection('responsibilities');
+  const { items: calendarEvents, loading: calLoading } = useCollection('calendarEvents');
   const [seeding, setSeeding] = useState(false);
 
   const month = currentMonthIso();
+  const today = todayIso();
   const monthTx = transactions.filter((t) => t.date.startsWith(month));
   const income = monthTx.filter((t) => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
   const expenses = monthTx
@@ -32,14 +35,21 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
   const openShopping = shoppingItems.filter((item) => !item.checked);
   const openTasks = tasks.filter((task) => !task.done);
   const mentalSummary = computeMentalLoadSummary(members, responsibilities);
+  const upcomingEvents = calendarEvents
+    .filter((ev) => ev.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.start ?? '').localeCompare(b.start ?? ''));
+  const todayEventsCount = upcomingEvents.filter((ev) => ev.date === today).length;
+  const nextEvent = upcomingEvents[0] ?? null;
 
-  const isLoading = txLoading || shopLoading || tasksLoading || membersLoading || respLoading;
+  const isLoading =
+    txLoading || shopLoading || tasksLoading || membersLoading || respLoading || calLoading;
   const isCompletelyEmpty =
     !isLoading &&
     transactions.length === 0 &&
     shoppingItems.length === 0 &&
     tasks.length === 0 &&
-    responsibilities.length === 0;
+    responsibilities.length === 0 &&
+    calendarEvents.length === 0;
 
   async function handleLoadDemo() {
     setSeeding(true);
@@ -131,6 +141,26 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
           <span className="stat-value">{openTasks.length}</span>
           <span className="stat-meta">
             {openTasks.length === 1 ? 'offene Aufgabe' : 'offene Aufgaben'} ({tasks.length} gesamt)
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="card card-interactive stat-card tone-2"
+          onClick={() => onNavigate('calendar')}
+          id="overview-card-calendar"
+        >
+          <span className="stat-label">
+            <span>Kalender</span>
+            <span className="stat-icon-badge" aria-hidden="true">
+              <Icon name="calendar" size={17} />
+            </span>
+          </span>
+          <span className="stat-value">{todayEventsCount}</span>
+          <span className="stat-meta">
+            {nextEvent
+              ? `${nextEvent.category === 'birthday' ? '🎂 ' : ''}${nextEvent.title}`
+              : 'Keine anstehenden Termine'}
           </span>
         </button>
 
