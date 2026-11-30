@@ -32,6 +32,8 @@ export interface ShoppingItem extends BaseRecord {
   quantity: string;
   category: string;
   checked: boolean;
+  /** Preset-Laden-ID (z. B. 'alnatura'), eigener Ladenname oder leer */
+  store?: string;
 }
 
 export type TaskFrequency = 'once' | 'daily' | 'weekly' | 'monthly';
@@ -43,6 +45,8 @@ export interface HouseholdTask extends BaseRecord {
   dueDate: string; // YYYY-MM-DD oder leer
   done: boolean;
   lastCompletedAt?: string;
+  /** Zuständige Person aus `members`, `null`/fehlend = offen */
+  assigneeId?: string | null;
 }
 
 export const PERSON_TONES = ['person-1', 'person-2', 'person-3', 'person-4'] as const;

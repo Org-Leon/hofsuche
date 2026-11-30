@@ -5,7 +5,7 @@ export const shoppingModule: AppModule = {
   id: 'shopping',
   title: 'Einkaufsliste',
   shortTitle: 'Einkauf',
-  description: 'Kategorisierte Einkaufsliste mit Mengen und schnellem Abhaken.',
+  description: 'Kategorisierte Einkaufsliste mit Läden, Mengen und schnellem Abhaken.',
   icon: 'cart',
   order: 2,
   navGroup: 'main',

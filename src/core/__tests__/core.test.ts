@@ -189,6 +189,48 @@ describe('Formatierungs- und Registry-Helfer', () => {
     }
   });
 
+  it('erkennt Laden-Presets, eigene Läden und verknüpft Demo-Daten mit Läden & Personen', async () => {
+    const {
+      PRESET_STORES,
+      NO_STORE_KEY,
+      compareStoreKeys,
+      formatStoreLabel,
+      getPresetStore,
+      normalizeStoreValue,
+      storeKey,
+    } = await import('../../modules/shopping/stores');
+
+    expect(PRESET_STORES).toHaveLength(14);
+    expect(new Set(PRESET_STORES.map((s) => s.id)).size).toBe(14);
+    expect(getPresetStore('alnatura')?.name).toBe('Alnatura');
+    expect(getPresetStore('denns')?.name).toBe('Denns Bio');
+    expect(getPresetStore('  Rossmann ')?.id).toBe('rossmann');
+    expect(getPresetStore('OBI')?.id).toBe('obi');
+    expect(getPresetStore('Hofladen Meyer')).toBeUndefined();
+
+    expect(normalizeStoreValue('ALDI Nord')).toBe('aldi');
+    expect(normalizeStoreValue('  Hofladen Meyer ')).toBe('Hofladen Meyer');
+    expect(formatStoreLabel('kaufland')).toBe('Kaufland');
+    expect(formatStoreLabel('Hofladen Meyer')).toBe('Hofladen Meyer');
+    expect(formatStoreLabel('')).toBe('Ohne Laden');
+    expect(formatStoreLabel(undefined)).toBe('Ohne Laden');
+
+    expect(storeKey('Hofladen Meyer')).toBe(storeKey('hofladen meyer'));
+    expect(storeKey(undefined)).toBe(NO_STORE_KEY);
+    const sorted = [NO_STORE_KEY, 'zwergenladen', 'dm', 'alnatura'].sort(compareStoreKeys);
+    expect(sorted).toEqual(['alnatura', 'dm', 'zwergenladen', NO_STORE_KEY]);
+
+    const demo = createDemoBackup();
+    const shopping = (demo.stores.shoppingItems ?? []) as Array<{ store?: string }>;
+    expect(shopping.every((item) => getPresetStore(item.store))).toBe(true);
+    const memberIds = new Set((demo.stores.members ?? []).map((m) => m.id));
+    const tasks = (demo.stores.tasks ?? []) as Array<{ assigneeId?: string | null }>;
+    expect(tasks.some((t) => t.assigneeId === null)).toBe(true);
+    expect(
+      tasks.filter((t) => t.assigneeId).every((t) => memberIds.has(t.assigneeId as string)),
+    ).toBe(true);
+  });
+
   it('parst .ics-Termine und rastet Zeiten im 15-Minuten-Takt ein', async () => {
     const { parseIcsEvents, snapMinutes, minutesToHHMM } = await import(
       '../../modules/calendar/calendarUtils'

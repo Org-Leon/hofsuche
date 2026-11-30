@@ -130,44 +130,26 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
     },
   ];
 
-  const shoppingItems: ShoppingItem[] = [
-    {
-      id: createId(),
-      name: 'Hafermilch',
-      quantity: '2 Packungen',
-      category: 'Kühlregal',
-      checked: false,
-      createdAt: isoNow,
-      updatedAt: isoNow,
-    },
-    {
-      id: createId(),
-      name: 'Äpfel (regional)',
-      quantity: '1 kg',
-      category: 'Obst & Gemüse',
-      checked: false,
-      createdAt: isoNow,
-      updatedAt: isoNow,
-    },
-    {
-      id: createId(),
-      name: 'Spülmaschinentabs',
-      quantity: '1 Packung',
-      category: 'Drogerie',
-      checked: false,
-      createdAt: isoNow,
-      updatedAt: isoNow,
-    },
-    {
-      id: createId(),
-      name: 'Sauerteigbrot',
-      quantity: '1 Laib',
-      category: 'Bäckerei',
-      checked: true,
-      createdAt: isoNow,
-      updatedAt: isoNow,
-    },
+  const leonId = createId();
+  const miraId = createId();
+
+  const demoShopping: Array<Pick<ShoppingItem, 'name' | 'quantity' | 'category' | 'checked' | 'store'>> = [
+    { name: 'Hafermilch Barista', quantity: '3×', category: 'Kühlregal', checked: false, store: 'alnatura' },
+    { name: 'Dinkel-Vollkornnudeln', quantity: '500 g', category: 'Vorrat', checked: false, store: 'alnatura' },
+    { name: 'Äpfel (regional)', quantity: '1,5 kg', category: 'Obst & Gemüse', checked: false, store: 'denns' },
+    { name: 'Bergkäse am Stück', quantity: '250 g', category: 'Kühlregal', checked: false, store: 'denns' },
+    { name: 'Spülmaschinentabs', quantity: '1 Packung', category: 'Drogerie', checked: false, store: 'dm' },
+    { name: 'Kaffeebohnen Espresso', quantity: '1 kg', category: 'Vorrat', checked: false, store: 'rewe' },
+    { name: 'Passierte Tomaten', quantity: '4 Dosen', category: 'Vorrat', checked: false, store: 'aldi' },
+    { name: 'Sauerteigbrot', quantity: '1 Laib', category: 'Bäckerei', checked: true, store: 'bakery' },
   ];
+
+  const shoppingItems: ShoppingItem[] = demoShopping.map((item) => ({
+    id: createId(),
+    ...item,
+    createdAt: isoNow,
+    updatedAt: isoNow,
+  }));
 
   const tasks: HouseholdTask[] = [
     {
@@ -177,6 +159,7 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       frequency: 'weekly',
       dueDate: today,
       done: false,
+      assigneeId: miraId,
       createdAt: isoNow,
       updatedAt: isoNow,
     },
@@ -187,6 +170,7 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       frequency: 'weekly',
       dueDate: today,
       done: false,
+      assigneeId: leonId,
       createdAt: isoNow,
       updatedAt: isoNow,
     },
@@ -197,6 +181,7 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       frequency: 'monthly',
       dueDate: `${month}-28`,
       done: false,
+      assigneeId: null,
       createdAt: isoNow,
       updatedAt: isoNow,
     },
@@ -208,13 +193,11 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       dueDate: today,
       done: true,
       lastCompletedAt: isoNow,
+      assigneeId: miraId,
       createdAt: isoNow,
       updatedAt: isoNow,
     },
   ];
-
-  const leonId = createId();
-  const miraId = createId();
 
   const members: HouseholdMember[] = [
     {

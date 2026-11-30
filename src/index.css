@@ -3462,3 +3462,286 @@ code {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Einkaufsliste – Läden & Logos
+   ========================================================================== */
+
+.store-logo {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+/* Fallback-Badge für eigene Läden / ohne Laden – nur Tokens */
+.store-logo-shadow {
+  fill: var(--contour);
+}
+
+.store-logo-face {
+  fill: var(--surface-elevated);
+  stroke: var(--contour);
+}
+
+.store-logo-custom .store-logo-face {
+  fill: var(--accent-warm);
+}
+
+.store-logo-initial {
+  fill: var(--ink);
+}
+
+.store-logo-custom .store-logo-initial {
+  fill: var(--accent-warm-ink);
+}
+
+.store-logo-none .store-logo-face {
+  fill: var(--bg-subtle);
+  stroke-dasharray: 4 3;
+}
+
+.store-logo-none .store-logo-initial {
+  fill: var(--muted);
+}
+
+.store-field {
+  flex: 1 1 200px;
+}
+
+.select-with-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Native Auswahl unsichtbar über einem gestalteten Auslöser */
+.overlay-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.overlay-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem; /* verhindert iOS-Zoom */
+}
+
+.overlay-select:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.store-switch {
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.store-switch:hover {
+  border-color: var(--contour);
+  background: var(--surface-elevated);
+}
+
+.store-switch-name {
+  max-width: 9.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.store-chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.store-chip {
+  padding-left: 6px;
+}
+
+.store-chip-count {
+  min-width: 1.6em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+  opacity: 0.85;
+}
+
+.store-group-toggle {
+  margin-left: auto;
+}
+
+.store-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.store-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 2px solid var(--line-strong);
+  background: var(--bg-subtle);
+}
+
+.store-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.store-group-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   Aufgaben – Personen & Zuweisung
+   ========================================================================== */
+
+.person-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.person-chip {
+  padding-left: 5px;
+}
+
+.person-chip-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--contour);
+  color: var(--contour);
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.person-chip-count {
+  font-size: 0.72rem;
+  font-weight: 800;
+  opacity: 0.75;
+}
+
+.person-add-chip {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.person-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+}
+
+.person-add-form .input {
+  flex: 1 1 140px;
+  width: auto;
+  min-height: 38px;
+}
+
+.assignee-switch {
+  border-radius: 999px;
+}
+
+.assignee-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 3px 11px 3px 4px;
+  border-radius: 999px;
+  border: 2px solid var(--contour);
+  box-shadow: 1px 2px 0 var(--contour);
+  color: var(--contour);
+  font-size: 0.8rem;
+  font-weight: 800;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.assignee-switch:hover .assignee-pill {
+  transform: translateY(-1px);
+  box-shadow: 1px 3px 0 var(--contour);
+}
+
+.assignee-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1.5px solid var(--contour);
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.assignee-name {
+  max-width: 7.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 560px) {
+  .store-switch-name,
+  .assignee-name {
+    display: none;
+  }
+
+  .store-switch {
+    padding: 4px;
+    justify-content: center;
+  }
+
+  .assignee-pill {
+    padding: 3px;
+  }
+
+  .store-group-toggle {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-switch,
+  .assignee-pill {
+    transition: none;
+  }
+
+  .assignee-switch:hover .assignee-pill {
+    transform: none;
+  }
+}

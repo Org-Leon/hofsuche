@@ -5,10 +5,10 @@ export const tasksModule: AppModule = {
   id: 'tasks',
   title: 'Aufgaben',
   shortTitle: 'Aufgaben',
-  description: 'Haushaltsaufgaben und wiederkehrende Routinen nach Bereichen organisiert.',
+  description: 'Haushaltsaufgaben und wiederkehrende Routinen mit Personen-Zuweisung.',
   icon: 'checkSquare',
   order: 3,
   navGroup: 'main',
-  stores: ['tasks'],
+  stores: ['tasks', 'members'],
   component: TasksPage,
 };
