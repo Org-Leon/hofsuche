@@ -4,6 +4,7 @@ import { Icon } from '../../components/Icon';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import type { ShoppingItem } from '../../core/types';
 import { useCollection } from '../../core/useCollection';
+import { BioBadge } from './BioBadge';
 import { StoreLogo } from './StoreLogo';
 import {
   compareStoreKeys,
@@ -73,14 +74,23 @@ interface ShoppingRowProps {
   item: ShoppingItem;
   customStores: readonly string[];
   onToggle: () => void;
+  onToggleBio: () => void;
   onStoreChange: (store: string) => void;
   onRemove: () => void;
 }
 
-function ShoppingRow({ item, customStores, onToggle, onStoreChange, onRemove }: ShoppingRowProps) {
+function ShoppingRow({
+  item,
+  customStores,
+  onToggle,
+  onToggleBio,
+  onStoreChange,
+  onRemove,
+}: ShoppingRowProps) {
   const storeValue =
     customStores.find((s) => storeKey(s) === storeKey(item.store)) ?? normalizeStoreValue(item.store);
   const storeLabel = formatStoreLabel(item.store);
+  const isBio = Boolean(item.bio);
 
   return (
     <article className={`list-row ${item.checked ? 'is-done' : ''}`}>
@@ -96,10 +106,33 @@ function ShoppingRow({ item, customStores, onToggle, onStoreChange, onRemove }: 
           {item.checked ? '✓' : ''}
         </button>
         <div className="list-row-content">
-          <span className="list-row-title">{item.name}</span>
+          <div className="list-row-title-row">
+            <span className="list-row-title">{item.name}</span>
+            {isBio && (
+              <button
+                type="button"
+                className="bio-inline-badge"
+                title="Bio kaufen (antippen zum Entfernen)"
+                aria-label={`${item.name}: Bio-Markierung entfernen`}
+                onClick={onToggleBio}
+              >
+                <BioBadge width={32} />
+              </button>
+            )}
+          </div>
           <span className="list-row-meta">
             <span className="badge">{item.category}</span>
             {item.quantity && <span className="mono">{item.quantity}</span>}
+            {!isBio && (
+              <button
+                type="button"
+                className="bio-add-btn"
+                aria-label={`${item.name} in Bio kaufen`}
+                onClick={onToggleBio}
+              >
+                + Bio
+              </button>
+            )}
           </span>
         </div>
       </div>
@@ -132,8 +165,10 @@ export function ShoppingPage() {
   const [category, setCategory] = useState<string>(SHOPPING_CATEGORIES[0]);
   const [storeChoice, setStoreChoice] = useState('');
   const [customStoreName, setCustomStoreName] = useState('');
+  const [bio, setBio] = useState(false);
   const [filter, setFilter] = useState<ShoppingFilter>('all');
   const [storeFilter, setStoreFilter] = useState<string>('all');
+  const [bioOnly, setBioOnly] = useState(false);
   const [grouped, setGrouped] = useState(readGroupPreference);
 
   /** Eigene (nicht voreingestellte) Ladennamen, die bereits verwendet werden */
@@ -161,6 +196,7 @@ export function ShoppingPage() {
       category,
       checked: false,
       store: resolvedStore,
+      bio,
     });
 
     if (storeChoice === CUSTOM_STORE_OPTION && resolvedStore) {
@@ -170,6 +206,7 @@ export function ShoppingPage() {
     }
     setName('');
     setQuantity('');
+    if (!bioOnly) setBio(false);
   }
 
   async function handleClearChecked() {
@@ -204,8 +241,17 @@ export function ShoppingPage() {
     setStoreChoice(preset?.id ?? customStores.find((s) => storeKey(s) === next) ?? '');
   }
 
+  function handleToggleBioFilter() {
+    setBioOnly((prev) => {
+      const next = !prev;
+      if (next) setBio(true);
+      return next;
+    });
+  }
+
   const openCount = useMemo(() => items.filter((i) => !i.checked).length, [items]);
   const checkedCount = items.length - openCount;
+  const bioCount = useMemo(() => items.filter((i) => Boolean(i.bio)).length, [items]);
 
   /** Läden mit Artikeln inkl. Anzahl offener Einträge (für die Filter-Chips) */
   const storeStats = useMemo(() => {
@@ -224,6 +270,7 @@ export function ShoppingPage() {
 
   const activeStoreFilter =
     storeFilter !== 'all' && storeStats.some((s) => s.key === storeFilter) ? storeFilter : 'all';
+  const activeBioOnly = bioOnly && bioCount > 0;
 
   const visibleItems = useMemo(() => {
     const byStatus =
@@ -232,16 +279,17 @@ export function ShoppingPage() {
         : filter === 'checked'
           ? items.filter((i) => i.checked)
           : items;
-    const base =
+    const byStore =
       activeStoreFilter === 'all'
         ? byStatus
         : byStatus.filter((i) => storeKey(i.store) === activeStoreFilter);
+    const base = activeBioOnly ? byStore.filter((i) => Boolean(i.bio)) : byStore;
 
     return [...base].sort((a, b) => {
       if (a.checked !== b.checked) return a.checked ? 1 : -1;
       return a.category.localeCompare(b.category, 'de') || a.name.localeCompare(b.name, 'de');
     });
-  }, [items, filter, activeStoreFilter]);
+  }, [items, filter, activeStoreFilter, activeBioOnly]);
 
   const groups = useMemo(() => {
     const map = new Map<string, ShoppingItem[]>();
@@ -265,6 +313,7 @@ export function ShoppingPage() {
         item={item}
         customStores={customStores}
         onToggle={() => void update(item.id, { checked: !item.checked })}
+        onToggleBio={() => void update(item.id, { bio: !item.bio })}
         onStoreChange={(store) => void update(item.id, { store: normalizeStoreValue(store) })}
         onRemove={() => void remove(item.id)}
       />
@@ -375,6 +424,17 @@ export function ShoppingPage() {
               </div>
             )}
 
+            <button
+              type="button"
+              id="btn-shop-bio"
+              className="btn bio-toggle-btn"
+              aria-pressed={bio}
+              onClick={() => setBio((prev) => !prev)}
+            >
+              <BioBadge width={30} muted={!bio} />
+              <span>Bio</span>
+            </button>
+
             <button type="submit" id="btn-add-shopping" className="btn btn-primary">
               <Icon name="plus" size={16} />
               Hinzufügen
@@ -406,6 +466,18 @@ export function ShoppingPage() {
                 {label}
               </button>
             ))}
+            {bioCount > 0 && (
+              <button
+                type="button"
+                className="chip bio-filter-chip"
+                aria-pressed={activeBioOnly}
+                onClick={handleToggleBioFilter}
+              >
+                <BioBadge width={24} />
+                <span>Bio</span>
+                <span className="mono store-chip-count">{bioCount}</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -448,9 +520,11 @@ export function ShoppingPage() {
         ) : visibleItems.length === 0 ? (
           <div className="empty-state">
             <h3>
-              {activeStoreFilter === 'all'
-                ? 'Einkaufsliste ist leer'
-                : `Nichts für ${formatStoreLabel(storeStats.find((s) => s.key === activeStoreFilter)?.value)}`}
+              {activeBioOnly
+                ? 'Keine Bio-Artikel in dieser Ansicht'
+                : activeStoreFilter === 'all'
+                  ? 'Einkaufsliste ist leer'
+                  : `Nichts für ${formatStoreLabel(storeStats.find((s) => s.key === activeStoreFilter)?.value)}`}
             </h3>
           </div>
         ) : showGroups ? (

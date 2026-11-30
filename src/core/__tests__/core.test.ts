@@ -221,8 +221,10 @@ describe('Formatierungs- und Registry-Helfer', () => {
     expect(sorted).toEqual(['alnatura', 'dm', 'zwergenladen', NO_STORE_KEY]);
 
     const demo = createDemoBackup();
-    const shopping = (demo.stores.shoppingItems ?? []) as Array<{ store?: string }>;
+    const shopping = (demo.stores.shoppingItems ?? []) as Array<{ store?: string; bio?: boolean }>;
     expect(shopping.every((item) => getPresetStore(item.store))).toBe(true);
+    expect(shopping.some((item) => item.bio === true)).toBe(true);
+    expect(shopping.some((item) => !item.bio)).toBe(true);
     const memberIds = new Set((demo.stores.members ?? []).map((m) => m.id));
     const tasks = (demo.stores.tasks ?? []) as Array<{ assigneeId?: string | null }>;
     expect(tasks.some((t) => t.assigneeId === null)).toBe(true);

@@ -3745,3 +3745,97 @@ code {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Einkaufsliste – EU-Bio-Siegel
+   ========================================================================== */
+
+.bio-logo {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  transition: opacity 0.15s ease, filter 0.15s ease, transform 0.12s ease;
+}
+
+.bio-logo-muted {
+  opacity: 0.45;
+  filter: grayscale(0.65);
+}
+
+.bio-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 13px 0 9px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.bio-toggle-btn[aria-pressed='true'] {
+  background: var(--tone-2-bar);
+  color: var(--tone-2-text);
+  border-color: var(--contour);
+}
+
+.bio-filter-chip {
+  padding-left: 7px;
+}
+
+.list-row-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.bio-inline-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  margin: -2px 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+  transition: transform 0.12s ease;
+}
+
+.bio-inline-badge:hover {
+  transform: translateY(-1px) scale(1.04);
+}
+
+.bio-add-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bio-add-btn:hover {
+  border-color: var(--contour);
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-logo,
+  .bio-inline-badge,
+  .bio-add-btn {
+    transition: none;
+  }
+
+  .bio-inline-badge:hover {
+    transform: none;
+  }
+}

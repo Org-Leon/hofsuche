@@ -133,15 +133,17 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
   const leonId = createId();
   const miraId = createId();
 
-  const demoShopping: Array<Pick<ShoppingItem, 'name' | 'quantity' | 'category' | 'checked' | 'store'>> = [
-    { name: 'Hafermilch Barista', quantity: '3×', category: 'Kühlregal', checked: false, store: 'alnatura' },
-    { name: 'Dinkel-Vollkornnudeln', quantity: '500 g', category: 'Vorrat', checked: false, store: 'alnatura' },
-    { name: 'Äpfel (regional)', quantity: '1,5 kg', category: 'Obst & Gemüse', checked: false, store: 'denns' },
-    { name: 'Bergkäse am Stück', quantity: '250 g', category: 'Kühlregal', checked: false, store: 'denns' },
-    { name: 'Spülmaschinentabs', quantity: '1 Packung', category: 'Drogerie', checked: false, store: 'dm' },
-    { name: 'Kaffeebohnen Espresso', quantity: '1 kg', category: 'Vorrat', checked: false, store: 'rewe' },
-    { name: 'Passierte Tomaten', quantity: '4 Dosen', category: 'Vorrat', checked: false, store: 'aldi' },
-    { name: 'Sauerteigbrot', quantity: '1 Laib', category: 'Bäckerei', checked: true, store: 'bakery' },
+  const demoShopping: Array<
+    Pick<ShoppingItem, 'name' | 'quantity' | 'category' | 'checked' | 'store' | 'bio'>
+  > = [
+    { name: 'Hafermilch Barista', quantity: '3×', category: 'Kühlregal', checked: false, store: 'alnatura', bio: true },
+    { name: 'Dinkel-Vollkornnudeln', quantity: '500 g', category: 'Vorrat', checked: false, store: 'alnatura', bio: true },
+    { name: 'Äpfel (regional)', quantity: '1,5 kg', category: 'Obst & Gemüse', checked: false, store: 'denns', bio: true },
+    { name: 'Bergkäse am Stück', quantity: '250 g', category: 'Kühlregal', checked: false, store: 'denns', bio: true },
+    { name: 'Spülmaschinentabs', quantity: '1 Packung', category: 'Drogerie', checked: false, store: 'dm', bio: false },
+    { name: 'Kaffeebohnen Espresso', quantity: '1 kg', category: 'Vorrat', checked: false, store: 'rewe', bio: true },
+    { name: 'Passierte Tomaten', quantity: '4 Dosen', category: 'Vorrat', checked: false, store: 'aldi', bio: false },
+    { name: 'Sauerteigbrot', quantity: '1 Laib', category: 'Bäckerei', checked: true, store: 'bakery', bio: true },
   ];
 
   const shoppingItems: ShoppingItem[] = demoShopping.map((item) => ({

@@ -34,6 +34,8 @@ export interface ShoppingItem extends BaseRecord {
   checked: boolean;
   /** Preset-Laden-ID (z. B. 'alnatura'), eigener Ladenname oder leer */
   store?: string;
+  /** Artikel soll in Bio-Qualität gekauft werden (EU-Bio-Logo) */
+  bio?: boolean;
 }
 
 export type TaskFrequency = 'once' | 'daily' | 'weekly' | 'monthly';
