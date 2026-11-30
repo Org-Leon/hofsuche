@@ -2633,7 +2633,7 @@ code {
   background: var(--person-1);
 }
 .cal-tone-work {
-  background: var(--border);
+  background: var(--line-strong);
 }
 .cal-tone-house {
   background: var(--person-3);
@@ -2655,7 +2655,7 @@ code {
 .cal-view-tab {
   border: none;
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   font-size: 0.78rem;
   font-weight: 800;
   padding: 6px 11px;
@@ -2686,8 +2686,8 @@ code {
   border-radius: 999px;
   border: 2px solid var(--contour);
   box-shadow: 0 2px 0 var(--contour);
-  background: var(--bg-card);
-  color: var(--text);
+  background: var(--surface);
+  color: var(--ink);
   font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
@@ -2710,7 +2710,7 @@ code {
 }
 
 .cal-layer-chip.cal-tone-shared .cal-layer-dot { background: var(--person-1); }
-.cal-layer-chip.cal-tone-work .cal-layer-dot { background: var(--border); }
+.cal-layer-chip.cal-tone-work .cal-layer-dot { background: var(--line-strong); }
 .cal-layer-chip.cal-tone-house .cal-layer-dot { background: var(--person-3); }
 .cal-layer-chip.cal-tone-birthday .cal-layer-dot { background: var(--person-open); }
 .cal-layer-chip.tone-person-1 .cal-layer-dot { background: var(--person-1); }
@@ -2835,7 +2835,7 @@ code {
 }
 
 .cal-drop-target {
-  background: color-mix(in srgb, var(--accent) 20%, var(--bg-card)) !important;
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface)) !important;
   box-shadow: inset 0 0 0 2.5px var(--accent) !important;
 }
 
@@ -2845,14 +2845,14 @@ code {
   right: 3px;
   border: 2px dashed var(--contour);
   border-radius: 9px;
-  background: color-mix(in srgb, var(--accent) 26%, var(--bg-card));
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
   pointer-events: none;
   z-index: 20;
   display: grid;
   place-items: center;
   font-size: 0.72rem;
   font-weight: 800;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .cal-resize-handle {
@@ -2924,7 +2924,7 @@ code {
   flex-direction: column;
   gap: 3px;
   cursor: pointer;
-  background: var(--bg-card);
+  background: var(--surface);
   min-width: 0;
 }
 
@@ -2937,7 +2937,7 @@ code {
 }
 
 .cal-month-cell.is-today {
-  background: color-mix(in srgb, var(--accent-warm) 22%, var(--bg-card));
+  background: color-mix(in srgb, var(--accent-warm) 22%, var(--surface));
 }
 
 .cal-month-cell.is-selected {
@@ -2958,8 +2958,9 @@ code {
 .cal-day-num.is-today {
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--contour);
-  color: var(--bg-card);
+  background: var(--accent-warm);
+  color: var(--accent-warm-ink);
+  border: 1.5px solid var(--contour);
 }
 
 .cal-month-more {
@@ -3031,16 +3032,16 @@ code {
   padding: 10px;
   border-radius: 14px;
   border: 2px solid color-mix(in srgb, var(--contour) 26%, transparent);
-  background: var(--bg-card);
+  background: var(--surface);
 }
 
 .cal-week-day-card.is-weekend {
-  background: color-mix(in srgb, var(--bg-subtle) 75%, var(--bg-card));
+  background: color-mix(in srgb, var(--bg-subtle) 75%, var(--surface));
 }
 
 .cal-week-day-card.is-today {
   border-color: var(--contour);
-  background: color-mix(in srgb, var(--accent-warm) 18%, var(--bg-card));
+  background: color-mix(in srgb, var(--accent-warm) 18%, var(--surface));
   box-shadow: 2px 3px 0 var(--contour);
 }
 
@@ -3051,7 +3052,7 @@ code {
   border-radius: 11px;
   border: 2px solid var(--contour);
   background: var(--bg-subtle);
-  color: var(--text);
+  color: var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3093,7 +3094,7 @@ code {
 
 .cal-week-empty {
   font-size: 0.76rem;
-  color: var(--text-muted);
+  color: var(--muted);
   padding: 8px 2px;
   font-style: italic;
 }
@@ -3105,8 +3106,8 @@ code {
   border-radius: 999px;
   border: 2px solid var(--contour);
   box-shadow: 0 2px 0 var(--contour);
-  background: var(--bg-card);
-  color: var(--text);
+  background: var(--surface);
+  color: var(--ink);
   font-size: 0.95rem;
   font-weight: 800;
   cursor: pointer;
@@ -3143,14 +3144,14 @@ code {
   font-size: 0.68rem;
   font-weight: 700;
   text-align: center;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .cal-week-col-head {
   border: none;
   border-left: 2px solid color-mix(in srgb, var(--contour) 24%, transparent);
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   padding: 6px 4px;
   display: flex;
   flex-direction: column;
@@ -3170,7 +3171,7 @@ code {
 
 .cal-week-allday {
   border-bottom: 2px solid color-mix(in srgb, var(--contour) 28%, transparent);
-  background: var(--bg-card);
+  background: var(--surface);
 }
 
 .cal-week-allday-cell {
@@ -3183,16 +3184,16 @@ code {
 }
 
 .cal-week-allday-cell.is-alt {
-  background: color-mix(in srgb, var(--bg-subtle) 55%, var(--bg-card));
+  background: color-mix(in srgb, var(--bg-subtle) 55%, var(--surface));
 }
 
 .cal-week-allday-cell.is-today {
-  background: color-mix(in srgb, var(--accent-warm) 14%, var(--bg-card));
+  background: color-mix(in srgb, var(--accent-warm) 14%, var(--surface));
 }
 
 .cal-time-axis {
   position: relative;
-  background: var(--bg-card);
+  background: var(--surface);
 }
 
 .cal-time-label {
@@ -3202,26 +3203,26 @@ code {
   text-align: right;
   font-size: 0.66rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .cal-timeline-col {
   position: relative;
   border-left: 2px solid color-mix(in srgb, var(--contour) 24%, transparent);
-  background: var(--bg-card);
+  background: var(--surface);
   cursor: pointer;
 }
 
 .cal-timeline-col.is-alt {
-  background: color-mix(in srgb, var(--bg-subtle) 50%, var(--bg-card));
+  background: color-mix(in srgb, var(--bg-subtle) 50%, var(--surface));
 }
 
 .cal-timeline-col.is-weekend {
-  background: color-mix(in srgb, var(--contour) 4%, var(--bg-card));
+  background: color-mix(in srgb, var(--contour) 4%, var(--surface));
 }
 
 .cal-timeline-col.is-today {
-  background: color-mix(in srgb, var(--accent-warm) 14%, var(--bg-card));
+  background: color-mix(in srgb, var(--accent-warm) 14%, var(--surface));
 }
 
 .cal-hour-line {
@@ -3250,7 +3251,7 @@ code {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  background: var(--bg-card);
+  background: var(--surface);
 }
 
 .cal-day-grid {
@@ -3294,13 +3295,13 @@ code {
   padding: 8px;
   border-radius: 12px;
   border: 2px solid color-mix(in srgb, var(--contour) 24%, transparent);
-  background: var(--bg-card);
+  background: var(--surface);
 }
 
 .cal-year-title {
   border: none;
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   font-size: 0.78rem;
   font-weight: 800;
   padding: 0 0 6px;
@@ -3321,14 +3322,14 @@ code {
 .cal-year-wd {
   font-size: 0.62rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .cal-year-day {
   position: relative;
   border: none;
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   font-size: 0.68rem;
   height: 22px;
   border-radius: 6px;
@@ -3406,7 +3407,7 @@ code {
   border-radius: 12px;
   border: 2px solid var(--contour);
   background: var(--bg-subtle);
-  color: var(--text);
+  color: var(--ink);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -3414,7 +3415,7 @@ code {
 }
 
 .cal-bday-row.is-selected {
-  background: color-mix(in srgb, var(--person-open) 45%, var(--bg-card));
+  background: color-mix(in srgb, var(--person-open) 45%, var(--surface));
 }
 
 .cal-modal-backdrop {
@@ -3442,7 +3443,7 @@ code {
   border-radius: 999px;
   border: 2px solid var(--contour);
   background: var(--contour);
-  color: var(--bg-card);
+  color: var(--surface);
   font-size: 0.78rem;
   font-weight: 700;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
