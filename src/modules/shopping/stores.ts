@@ -17,7 +17,7 @@ export const PRESET_STORES: readonly PresetStore[] = [
     id: 'alnatura',
     name: 'Alnatura',
     group: 'Bio',
-    svg: '<rect x="3" y="4" width="38" height="37" rx="11" fill="#141B26"/><rect x="2" y="2" width="38" height="37" rx="11" fill="#1E2820" stroke="#141B26" stroke-width="2.2"/><ellipse cx="21" cy="20.5" rx="15" ry="11.5" fill="#1E2820" stroke="#98D628" stroke-width="2.2"/><path d="M15.5 21.5A5.5 5.5 0 0 1 26.5 21.5Z" fill="#98D628"/><path d="M21 10.5V14M16 11.8L17.6 15M11.6 14.8L14.5 17M26 11.8L24.4 15M30.4 14.8L27.5 17M9.2 19L13.2 19.8M32.8 19L28.8 19.8" stroke="#98D628" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 23.5Q21 19 33.5 23.5" stroke="#98D628" stroke-width="2" stroke-linecap="round"/><path d="M11 26.8Q21 22.8 31 26.8" stroke="#98D628" stroke-width="2" stroke-linecap="round"/><path d="M14.5 29.6Q21 26.8 27.5 29.6" stroke="#98D628" stroke-width="1.8" stroke-linecap="round"/>',
+    svg: '<rect x="3" y="4" width="38" height="37" rx="11" fill="#141B26"/><rect x="2" y="2" width="38" height="37" rx="11" fill="#FFFFFF" stroke="#141B26" stroke-width="2.2"/><ellipse cx="21" cy="20.5" rx="15" ry="11.5" fill="#FFFFFF" stroke="#7CB518" stroke-width="2.2"/><path d="M15.5 21.5A5.5 5.5 0 0 1 26.5 21.5Z" fill="#7CB518"/><path d="M21 10.5V14M16 11.8L17.6 15M11.6 14.8L14.5 17M26 11.8L24.4 15M30.4 14.8L27.5 17M9.2 19L13.2 19.8M32.8 19L28.8 19.8" stroke="#7CB518" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 23.5Q21 19 33.5 23.5" stroke="#7CB518" stroke-width="2" stroke-linecap="round"/><path d="M11 26.8Q21 22.8 31 26.8" stroke="#7CB518" stroke-width="2" stroke-linecap="round"/><path d="M14.5 29.6Q21 26.8 27.5 29.6" stroke="#7CB518" stroke-width="1.8" stroke-linecap="round"/>',
   },
   {
     id: 'denns',
