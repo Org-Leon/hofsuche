@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { formatDayMonth, getFirstAdvent, getTotensonntag } from '../../core/holidays';
 import { useSkyScene } from '../../core/skyScene';
@@ -369,9 +370,9 @@ export function WeatherPage() {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </div>
-              <button type="submit" className="btn btn-primary" disabled={searching}>
+              <PushableButton type="submit" disabled={searching}>
                 {searching ? 'Sucht …' : 'Suchen'}
-              </button>
+              </PushableButton>
             </form>
 
             {searchError && <div className="feedback-banner error">{searchError}</div>}

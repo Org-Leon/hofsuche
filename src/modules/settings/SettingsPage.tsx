@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { createDemoBackup, downloadJsonBackup, validateBackupPayload } from '../../core/backup';
 import { db } from '../../core/db';
@@ -208,15 +209,13 @@ export function SettingsPage() {
             <div>
               <h3>Backup exportieren</h3>
             </div>
-            <button
-              type="button"
+            <PushableButton
               id="btn-export-json"
-              className="btn btn-primary"
               onClick={() => void handleExport()}
             >
               <Icon name="download" size={16} />
               JSON exportieren
-            </button>
+            </PushableButton>
           </div>
 
           <div className="settings-row">
@@ -263,15 +262,14 @@ export function SettingsPage() {
             <div>
               <h3>Beispieldaten</h3>
             </div>
-            <button
-              type="button"
+            <PushableButton
               id="btn-load-demo-settings"
-              className="btn btn-warm"
+              tone="warm"
               onClick={() => void handleLoadDemo()}
             >
               <Icon name="sparkles" size={16} />
               Beispieldaten laden
-            </button>
+            </PushableButton>
           </div>
 
           <div className="settings-row">

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import {
   currentMonthIso,
@@ -251,10 +252,10 @@ export function FinancePage() {
                 Wiederkehrende Buchung (Fixkosten / Dauerauftrag)
               </label>
 
-              <button type="submit" id="btn-add-transaction" className="btn btn-primary">
+              <PushableButton type="submit" id="btn-add-transaction">
                 <Icon name="plus" size={16} />
                 Speichern
-              </button>
+              </PushableButton>
             </div>
           </form>
         </div>

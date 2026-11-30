@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import type { ShoppingItem } from '../../core/types';
 import { useCollection } from '../../core/useCollection';
@@ -435,10 +436,10 @@ export function ShoppingPage() {
               <span>Bio</span>
             </button>
 
-            <button type="submit" id="btn-add-shopping" className="btn btn-primary">
+            <PushableButton type="submit" id="btn-add-shopping">
               <Icon name="plus" size={16} />
               Hinzufügen
-            </button>
+            </PushableButton>
           </form>
         </div>
       </section>

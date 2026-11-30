@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { formatDate, todayIso } from '../../core/format';
 import { PERSON_TONES } from '../../core/types';
@@ -255,15 +256,10 @@ export function TasksPage() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end' }}>
-              <button
-                type="submit"
-                id="btn-add-task"
-                className="btn btn-primary"
-                style={{ width: '100%' }}
-              >
+              <PushableButton type="submit" id="btn-add-task" fullWidth>
                 <Icon name="plus" size={16} />
                 Hinzufügen
-              </button>
+              </PushableButton>
             </div>
           </form>
         </div>

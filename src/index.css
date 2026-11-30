@@ -4195,3 +4195,145 @@ code {
     display: none;
   }
 }
+
+/* ==========================================================================
+   3D Pushable Button
+   From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/evil-monkey-41
+   MIT License, Copyright (c) cssbuttons-io (cssbuttons.io)
+   ========================================================================== */
+
+.pushable-btn {
+  --pushable-bg: var(--nav-active-bg);
+  --pushable-ink: var(--nav-active-ink);
+  position: relative;
+  display: inline-block;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin-top: 4px;
+  cursor: pointer;
+  outline-offset: 4px;
+  transition: filter 250ms;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  flex-shrink: 0;
+}
+
+.pushable-btn.pushable-tone-warm {
+  --pushable-bg: var(--accent-warm);
+  --pushable-ink: var(--accent-warm-ink);
+}
+
+.pushable-btn.pushable-full {
+  display: block;
+  width: 100%;
+}
+
+.pushable-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background: hsl(0deg 0% 0% / 0.25);
+  will-change: transform;
+  transform: translateY(2px);
+  transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.pushable-edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--pushable-bg) 42%, #000) 0%,
+    color-mix(in srgb, var(--pushable-bg) 68%, #000) 8%,
+    color-mix(in srgb, var(--pushable-bg) 68%, #000) 92%,
+    color-mix(in srgb, var(--pushable-bg) 42%, #000) 100%
+  );
+}
+
+.pushable-front {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 22px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: var(--pushable-ink);
+  background: var(--pushable-bg);
+  will-change: transform;
+  transform: translateY(-4px);
+  transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.pushable-btn.pushable-sm .pushable-front {
+  min-height: 36px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  gap: 6px;
+}
+
+.pushable-btn:hover:not(:disabled) {
+  filter: brightness(110%);
+}
+
+.pushable-btn:hover:not(:disabled) .pushable-front {
+  transform: translateY(-6px);
+  transition: transform 250ms cubic-bezier(0.3, 0.7, 0.4, 1.5);
+}
+
+.pushable-btn:active:not(:disabled) .pushable-front {
+  transform: translateY(-2px);
+  transition: transform 34ms;
+}
+
+.pushable-btn:hover:not(:disabled) .pushable-shadow {
+  transform: translateY(4px);
+  transition: transform 250ms cubic-bezier(0.3, 0.7, 0.4, 1.5);
+}
+
+.pushable-btn:active:not(:disabled) .pushable-shadow {
+  transform: translateY(1px);
+  transition: transform 34ms;
+}
+
+.pushable-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pushable-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pushable-btn,
+  .pushable-shadow,
+  .pushable-front {
+    transition: none;
+  }
+
+  .pushable-btn:hover:not(:disabled) .pushable-front,
+  .pushable-btn:active:not(:disabled) .pushable-front {
+    transform: translateY(-4px);
+  }
+
+  .pushable-btn:hover:not(:disabled) .pushable-shadow,
+  .pushable-btn:active:not(:disabled) .pushable-shadow {
+    transform: translateY(2px);
+  }
+}

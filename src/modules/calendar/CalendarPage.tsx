@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { createId, todayIso } from '../../core/format';
 import { GIFT_STATUSES } from '../../core/types';
@@ -695,14 +696,13 @@ export function CalendarPage() {
             hidden
             onChange={(e) => void handleIcsImport(e)}
           />
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
+          <PushableButton
+            size="sm"
             onClick={() => openCreateModal({ date: selectedDate })}
           >
             <Icon name="plus" size={15} />
             Termin
-          </button>
+          </PushableButton>
         </div>
       </header>
 
@@ -1415,9 +1415,9 @@ export function CalendarPage() {
                       />
                     </div>
 
-                    <button type="submit" className="btn btn-primary btn-sm">
+                    <PushableButton type="submit" size="sm">
                       Speichern
-                    </button>
+                    </PushableButton>
                   </form>
 
                   {/* Verknüpfte Geschenkideen bei Geburtstagen */}
@@ -1699,9 +1699,9 @@ export function CalendarPage() {
                 >
                   Abbrechen
                 </button>
-                <button type="submit" className="btn btn-primary btn-sm">
+                <PushableButton type="submit" size="sm">
                   Termin anlegen
-                </button>
+                </PushableButton>
               </div>
             </form>
           </div>

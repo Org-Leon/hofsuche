@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '../../components/Icon';
+import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { createDemoBackup } from '../../core/backup';
 import { db } from '../../core/db';
@@ -74,16 +75,15 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
           <SceneCompanionSlot slot="overviewHeader" size="md" />
         </div>
         {isCompletelyEmpty && (
-          <button
-            type="button"
+          <PushableButton
             id="btn-load-demo-overview"
-            className="btn btn-warm"
+            tone="warm"
             disabled={seeding}
             onClick={() => void handleLoadDemo()}
           >
             <Icon name="sparkles" size={16} />
             {seeding ? 'Lade Beispiele …' : 'Beispieldaten laden'}
-          </button>
+          </PushableButton>
         )}
       </header>
 

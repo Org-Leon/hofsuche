@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
+import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { PERSON_TONES } from '../../core/types';
 import type { MentalLoadScore, PersonTone } from '../../core/types';
@@ -150,16 +151,15 @@ export function MentalLoadPage() {
           <SceneCompanionSlot slot="mentalLoadHeader" size="md" />
         </div>
 
-        <button
-          type="button"
+        <PushableButton
           id="btn-toggle-bubble-merge"
-          className="btn btn-warm"
+          tone="warm"
           disabled={responsibilities.length === 0}
           onClick={() => setMerged((m) => !m)}
         >
           <Icon name="bubbles" size={16} />
           {merged ? 'Einzelblasen zeigen' : 'Pro Person bündeln'}
-        </button>
+        </PushableButton>
       </header>
 
       {/* Interaktive Bubble-Bühne */}
@@ -330,10 +330,10 @@ export function MentalLoadPage() {
                 required
               />
             </div>
-            <button type="submit" id="btn-add-member" className="btn btn-primary">
+            <PushableButton type="submit" id="btn-add-member">
               <Icon name="plus" size={16} />
               Hinzufügen
-            </button>
+            </PushableButton>
           </form>
         </div>
       </section>
@@ -432,10 +432,10 @@ export function MentalLoadPage() {
                   </button>
                 ))}
               </div>
-              <button type="submit" id="btn-add-responsibility" className="btn btn-primary">
+              <PushableButton type="submit" id="btn-add-responsibility">
                 <Icon name="plus" size={16} />
                 Speichern
-              </button>
+              </PushableButton>
             </div>
           </form>
         </div>
