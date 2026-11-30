@@ -9,6 +9,7 @@ export const financeModule: AppModule = {
   icon: 'wallet',
   order: 1,
   navGroup: 'main',
+  navSection: 'finance',
   stores: ['transactions'],
   component: FinancePage,
 };

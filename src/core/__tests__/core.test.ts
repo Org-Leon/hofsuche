@@ -151,6 +151,29 @@ describe('Formatierungs- und Registry-Helfer', () => {
     expect(getModuleById('a')?.title).toBe('A');
   });
 
+  it('bündelt alle Hauptmodule in genau 5 feste Navigationsbereiche', async () => {
+    const { buildNavGroups, findNavSectionForModule, NAV_SECTIONS } = await import(
+      '../navigation'
+    );
+    const { appModules } = await import('../../modules');
+
+    expect(NAV_SECTIONS).toHaveLength(5);
+    const groups = buildNavGroups(appModules);
+    expect(groups.map((g) => g.id)).toEqual(['start', 'shopping', 'tasks', 'calendar', 'finance']);
+
+    expect(groups.find((g) => g.id === 'start')?.modules.map((m) => m.id)).toEqual([
+      'overview',
+      'weather',
+    ]);
+    expect(groups.find((g) => g.id === 'tasks')?.modules.map((m) => m.id)).toEqual([
+      'tasks',
+      'mentalload',
+    ]);
+    expect(findNavSectionForModule(groups, 'weather')?.id).toBe('start');
+    expect(findNavSectionForModule(groups, 'mentalload')?.id).toBe('tasks');
+    expect(findNavSectionForModule(groups, 'settings')).toBeNull();
+  });
+
   it('wählt die automatische Himmel-Szene nach Feiertagen (inkl. nach Totensonntag), Geburtstagen & Live-Wetter', async () => {
     const {
       getEasterSunday,

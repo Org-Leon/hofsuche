@@ -9,5 +9,6 @@ export const weatherModule: AppModule = {
   icon: 'cloudSun',
   order: 6,
   navGroup: 'main',
+  navSection: 'start',
   component: WeatherPage,
 };

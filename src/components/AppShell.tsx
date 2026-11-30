@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import type { ReactNode } from 'react';
+import { buildNavGroups, findNavSectionForModule } from '../core/navigation';
 import { SKY_SCENE_IDS } from '../core/skyScene';
 import type { SkyScenePreference, SkySceneState } from '../core/skyScene';
 import type { AppModule } from '../core/types';
@@ -30,10 +32,26 @@ export function AppShell({
   liveTemp = null,
   children,
 }: AppShellProps) {
+  const navGroups = useMemo(() => buildNavGroups(modules), [modules]);
+  const activeSection = useMemo(
+    () => findNavSectionForModule(navGroups, activeModuleId),
+    [navGroups, activeModuleId],
+  );
+  const settingsModule = useMemo(
+    () => modules.find((mod) => mod.id === 'settings') ?? null,
+    [modules],
+  );
+
   function handleCycleScene() {
     const idx = CYCLE_ORDER.indexOf(sky.preference);
     const next = CYCLE_ORDER[(idx + 1) % CYCLE_ORDER.length];
     sky.setPreference(next);
+  }
+
+  function handleSelectSection(defaultModuleId: string, sectionId: string) {
+    const group = navGroups.find((g) => g.id === sectionId);
+    const fallbackId = group?.modules[0]?.id ?? defaultModuleId;
+    onSelectModule(group?.modules.some((m) => m.id === defaultModuleId) ? defaultModuleId : fallbackId);
   }
 
   const lcdTitle =
@@ -66,24 +84,27 @@ export function AppShell({
               </span>
             </button>
 
-            {/* Zentrale schwebende Pill-Navigation (Desktop & Tablet) */}
+            {/* Zentrale schwebende 5er-Pill-Navigation (Desktop & Tablet) */}
             <nav className="pill-nav" aria-label="Hauptnavigation">
-              {modules.map((mod) => (
-                <button
-                  key={mod.id}
-                  type="button"
-                  id={`nav-desktop-${mod.id}`}
-                  className="pill-nav-btn"
-                  aria-current={activeModuleId === mod.id ? 'page' : undefined}
-                  onClick={() => onSelectModule(mod.id)}
-                >
-                  <Icon name={mod.icon} size={16} />
-                  <span>{mod.shortTitle}</span>
-                </button>
-              ))}
+              {navGroups.map((group) => {
+                const isActive = activeSection?.id === group.id;
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    id={`nav-desktop-${group.id}`}
+                    className="pill-nav-btn"
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => handleSelectSection(group.defaultModuleId, group.id)}
+                  >
+                    <Icon name={group.icon} size={16} />
+                    <span>{group.label}</span>
+                  </button>
+                );
+              })}
             </nav>
 
-            {/* Rechts: Retro-LCD Status- & Stimmungs-Kapsel + Install */}
+            {/* Rechts: Stimmung, Wetter-Schnellzugriff, Einstellungen & Install */}
             <div className="header-actions">
               <button
                 type="button"
@@ -94,13 +115,7 @@ export function AppShell({
                 onClick={handleCycleScene}
               >
                 <span aria-hidden="true">{sky.meta.emoji}</span>
-                <span>{sky.meta.shortLabel}</span>
-                {liveTemp !== null && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>{formatTemperature(liveTemp)}</span>
-                  </>
-                )}
+                <span className="retro-lcd-label">{sky.meta.shortLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span
                   className="status-dot"
@@ -108,6 +123,35 @@ export function AppShell({
                   title={pwa.isOnline ? 'Online' : 'Offline-Modus'}
                 />
               </button>
+
+              {liveTemp !== null && (
+                <button
+                  type="button"
+                  id="btn-lcd-weather"
+                  className="retro-lcd retro-lcd-weather"
+                  aria-current={activeModuleId === 'weather' ? 'page' : undefined}
+                  aria-label={`Aktuelles Wetter ${formatTemperature(liveTemp)} – Wetter öffnen`}
+                  title="Wetter öffnen"
+                  onClick={() => onSelectModule('weather')}
+                >
+                  <Icon name="cloudSun" size={14} />
+                  <span>{formatTemperature(liveTemp)}</span>
+                </button>
+              )}
+
+              {settingsModule && (
+                <button
+                  type="button"
+                  id="btn-nav-settings"
+                  className="header-icon-btn"
+                  aria-current={activeModuleId === settingsModule.id ? 'page' : undefined}
+                  aria-label={settingsModule.title}
+                  title={settingsModule.title}
+                  onClick={() => onSelectModule(settingsModule.id)}
+                >
+                  <Icon name="settings" size={17} />
+                </button>
+              )}
 
               {pwa.canInstall && (
                 <button
@@ -175,30 +219,55 @@ export function AppShell({
                 </div>
               )}
 
+              {/* Bereichs-Umschalter bei gebündelten Tabs (z. B. Übersicht | Wetter, Aufgaben | Mental Load) */}
+              {activeSection && activeSection.modules.length > 1 && (
+                <nav
+                  className="section-subnav"
+                  aria-label={`Bereiche in ${activeSection.label}`}
+                >
+                  {activeSection.modules.map((mod) => (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      id={`subnav-${mod.id}`}
+                      className="section-subnav-btn"
+                      aria-current={activeModuleId === mod.id ? 'page' : undefined}
+                      onClick={() => onSelectModule(mod.id)}
+                    >
+                      <Icon name={mod.icon} size={15} />
+                      <span>{mod.shortTitle}</span>
+                    </button>
+                  ))}
+                </nav>
+              )}
+
               {children}
             </main>
 
             <AmbientLedge scene={sky.resolved} position="bottom" calm={sky.calmBackdrop} />
           </div>
         </div>
-
-        {/* Mobile schwebende Bottom-Navigation */}
-        <nav className="bottombar" aria-label="Mobile Navigation">
-          {modules.map((mod) => (
-            <button
-              key={mod.id}
-              type="button"
-              id={`nav-mobile-${mod.id}`}
-              className="bottombar-btn"
-              aria-current={activeModuleId === mod.id ? 'page' : undefined}
-              onClick={() => onSelectModule(mod.id)}
-            >
-              <Icon name={mod.icon} size={19} />
-              <span>{mod.shortTitle}</span>
-            </button>
-          ))}
-        </nav>
       </div>
+
+      {/* Mobile schwebende 5er-Bottom-Navigation auf Top-Level (kein Stacking-Context-Clip) */}
+      <nav className="bottombar" aria-label="Mobile Navigation">
+        {navGroups.map((group) => {
+          const isActive = activeSection?.id === group.id;
+          return (
+            <button
+              key={group.id}
+              type="button"
+              id={`nav-mobile-${group.id}`}
+              className="bottombar-btn"
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => handleSelectSection(group.defaultModuleId, group.id)}
+            >
+              <Icon name={group.icon} size={19} />
+              <span>{group.label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </>
   );
 }

@@ -9,6 +9,7 @@ export const tasksModule: AppModule = {
   icon: 'checkSquare',
   order: 3,
   navGroup: 'main',
+  navSection: 'tasks',
   stores: ['tasks', 'members'],
   component: TasksPage,
 };

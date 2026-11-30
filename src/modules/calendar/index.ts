@@ -9,6 +9,7 @@ export const calendarModule: AppModule = {
   icon: 'calendar',
   order: 3,
   navGroup: 'main',
+  navSection: 'calendar',
   stores: ['calendarEvents', 'members'],
   component: CalendarPage,
 };

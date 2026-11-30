@@ -130,6 +130,9 @@ export type IconName =
   | 'sparkles'
   | 'cloudSun';
 
+export const NAV_SECTION_IDS = ['start', 'shopping', 'tasks', 'calendar', 'finance'] as const;
+export type NavSectionId = (typeof NAV_SECTION_IDS)[number];
+
 export interface ModulePageProps {
   onNavigate: (moduleId: string) => void;
 }
@@ -142,6 +145,8 @@ export interface AppModule {
   icon: IconName;
   order: number;
   navGroup: 'main' | 'system';
+  /** Zuordnung zu einem der 5 festen Haupt-Tabs; System-Module (z. B. Einstellungen) bleiben leer */
+  navSection?: NavSectionId;
   stores?: readonly StoreName[];
   component: ComponentType<ModulePageProps>;
 }

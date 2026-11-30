@@ -818,30 +818,65 @@ code {
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .retro-lcd {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-height: 36px;
-  padding: 4px 13px;
+  padding: 4px 11px;
   border-radius: 12px;
   background: var(--lcd-bg);
   border: 1.5px solid var(--lcd-border);
   box-shadow: inset 0 2px 4px rgba(15, 35, 25, 0.12), 0 3px 0 var(--lcd-border);
   color: var(--lcd-ink);
   font-family: var(--f-mono);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.12s ease;
+  white-space: nowrap;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .retro-lcd:hover {
   transform: translateY(-1px);
+}
+
+.retro-lcd-weather[aria-current='page'] {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-ink);
+  border-color: var(--contour);
+  box-shadow: 0 3px 0 var(--contour);
+}
+
+.header-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+  border: 2px solid var(--contour);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--contour);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.header-icon-btn:hover {
+  transform: translateY(-1px);
+  background: var(--bg-subtle);
+}
+
+.header-icon-btn[aria-current='page'] {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-ink);
 }
 
 .app-sheet {
@@ -857,28 +892,66 @@ code {
   gap: 20px;
 }
 
+/* Bereichs-Umschalter bei gebündelten Tabs (z. B. Übersicht | Wetter, Aufgaben | Mental Load) */
+.section-subnav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 2px solid var(--contour);
+  background: var(--bg-subtle);
+  box-shadow: 2px 3px 0 var(--contour);
+}
+
+.section-subnav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.section-subnav-btn:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.section-subnav-btn[aria-current='page'] {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-ink);
+  border-color: var(--contour);
+  box-shadow: 0 2px 0 var(--contour);
+}
+
+/* Feste 5er-Mobile-Bottom-Bar (Top-Level, kein horizontales Scrollen, kein Shadow-Clip) */
 .bottombar {
   position: fixed;
-  left: 10px;
-  right: 10px;
+  left: max(10px, env(safe-area-inset-left, 0px));
+  right: max(10px, env(safe-area-inset-right, 0px));
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  z-index: 30;
+  max-width: 520px;
+  margin: 0 auto;
+  z-index: 40;
   background: var(--surface-elevated);
   border: 2px solid var(--contour);
   border-radius: 20px;
   box-shadow: 0 4px 0 var(--contour), 0 12px 24px -8px rgba(15, 35, 58, 0.28);
   padding: 6px;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(58px, 1fr);
-  gap: 5px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.bottombar::-webkit-scrollbar {
-  display: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
 }
 
 .bottombar-btn {
@@ -886,17 +959,26 @@ code {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 50px;
-  padding: 5px 4px;
+  gap: 3px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 5px 2px;
   border: 2px solid transparent;
   border-radius: 13px;
   background: transparent;
   color: var(--ink-secondary);
-  font-size: 0.74rem;
-  font-weight: 700;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.1;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.bottombar-btn span {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .bottombar-btn:hover {
@@ -910,6 +992,12 @@ code {
   border-color: var(--contour);
   box-shadow: 0 3px 0 var(--contour);
   transform: translateY(-2px);
+}
+
+@media (max-width: 420px) {
+  .retro-lcd-label {
+    display: none;
+  }
 }
 
 @media (min-width: 780px) {
@@ -926,7 +1014,6 @@ code {
     background: var(--surface-elevated);
     border: 2px solid var(--contour);
     box-shadow: 3px 4px 0 var(--contour);
-    overflow-x: auto;
     max-width: 100%;
   }
 
@@ -961,6 +1048,11 @@ code {
     border-color: var(--contour);
     box-shadow: 0 3px 0 var(--contour);
     transform: translateY(-2px);
+  }
+
+  .section-subnav {
+    align-self: flex-start;
+    grid-auto-columns: minmax(140px, auto);
   }
 
   .app-sheet {
