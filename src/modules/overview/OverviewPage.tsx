@@ -11,10 +11,13 @@ import {
   todayIso,
 } from '../../core/format';
 import { useCollection } from '../../core/useCollection';
+import { formatTemperature, formatWeatherCondition, useWeather } from '../../core/weather';
 import type { ModulePageProps } from '../../core/types';
 import { computeMentalLoadSummary } from '../mentalload/bubbleLayout';
+import { WeatherIcon } from '../weather/WeatherIcon';
 
 export function OverviewPage({ onNavigate }: ModulePageProps) {
+  const weather = useWeather();
   const { items: transactions, loading: txLoading } = useCollection('transactions');
   const { items: shoppingItems, loading: shopLoading } = useCollection('shoppingItems');
   const { items: tasks, loading: tasksLoading } = useCollection('tasks');
@@ -185,6 +188,55 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
                   .map((g) => `${g.name} ${g.percent}%`)
                   .join(' · ')
               : `${responsibilities.length} Bereiche`}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="card card-interactive stat-card tone-2"
+          onClick={() => onNavigate('weather')}
+          id="overview-card-weather"
+        >
+          <span className="stat-label">
+            <span>Wetter · {weather.location.name}</span>
+            {weather.snapshot ? (
+              <WeatherIcon icon={weather.snapshot.current.icon} size={28} />
+            ) : (
+              <span className="stat-icon-badge" aria-hidden="true">
+                <Icon name="cloudSun" size={17} />
+              </span>
+            )}
+          </span>
+          <span className="stat-value">
+            {weather.snapshot
+              ? `${formatTemperature(weather.snapshot.current.temperature, 1)}C`
+              : weather.loading
+                ? '…'
+                : '–'}
+          </span>
+          <span className="stat-meta">
+            {weather.snapshot ? (
+              <>
+                {formatWeatherCondition(
+                  weather.snapshot.current.icon,
+                  weather.snapshot.current.condition,
+                )}
+                {weather.snapshot.daily[0] && (
+                  <span className="mono">
+                    {' '}
+                    · {formatTemperature(weather.snapshot.daily[0].tempMin)}/
+                    {formatTemperature(weather.snapshot.daily[0].tempMax)}
+                  </span>
+                )}
+                {weather.snapshot.alerts.length > 0 && (
+                  <span className="badge badge-danger" style={{ marginLeft: 6 }}>
+                    {weather.snapshot.alerts.length} Warnung
+                  </span>
+                )}
+              </>
+            ) : (
+              'DWD-Daten laden'
+            )}
           </span>
         </button>
       </section>

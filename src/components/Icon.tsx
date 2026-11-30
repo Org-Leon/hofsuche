@@ -98,6 +98,15 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M19 16.5 19.9 19 22 19.9l-2.1.9L19 23l-.9-2.2-2.1-.9 2.1-.9Z" />
     </>
   ),
+  cloudSun: (
+    <>
+      <path d="M12 3v2" />
+      <path d="m5.6 5.6 1.4 1.4" />
+      <path d="M18.4 5.6 17 7" />
+      <path d="M16 12a4 4 0 0 0-7.5-1.9" />
+      <path d="M7.5 19h9a3.5 3.5 0 0 0 .4-6.98 4.5 4.5 0 0 0-8.6-1.1A3.5 3.5 0 0 0 7.5 19Z" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 19 }: IconProps) {

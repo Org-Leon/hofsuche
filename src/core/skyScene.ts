@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { detectDateOccasion } from './holidays';
+import { formatTemperature, formatWeatherCondition } from './weather';
+import type { CurrentWeather } from './weather';
 
 export const SKY_SCENE_IDS = ['sunny', 'rain', 'autumn', 'christmas', 'birthday'] as const;
 export type ResolvedSkyScene = (typeof SKY_SCENE_IDS)[number];
@@ -68,11 +71,24 @@ export const SKY_SCENES: Record<ResolvedSkyScene, SkySceneMeta> = {
   },
 };
 
+export interface AutoSceneContext {
+  weather?: CurrentWeather | null;
+  birthdayTitles?: readonly string[];
+}
+
+export interface AutoSceneResolution {
+  scene: ResolvedSkyScene;
+  reason: string;
+  /** Optionaler Partikel-Override (z. B. echter Schneefall im Januar ohne Weihnachts-Farben) */
+  fxOverride?: SkySceneMeta['fx'];
+}
+
 const SCENE_STORAGE_KEY = 'haushaltsplaner.skyScene';
 const CALM_STORAGE_KEY = 'haushaltsplaner.calmBackdrop';
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
+let sharedAutoContext: AutoSceneContext = {};
 
 function emitChange(): void {
   for (const listener of listeners) {
@@ -80,20 +96,77 @@ function emitChange(): void {
   }
 }
 
-export function resolveAutoScene(now: Date = new Date()): ResolvedSkyScene {
-  const month = now.getMonth() + 1; // 1-12
-  const day = now.getDate();
-  const hour = now.getHours();
+/** Aktualisiert den gemeinsamen Kontext (Live-Wetter & heutige Geburtstage) für die Himmel-Automatik */
+export function updateSkyAutoContext(next: AutoSceneContext): void {
+  const prevWeatherKey = `${sharedAutoContext.weather?.timestamp ?? ''}|${sharedAutoContext.weather?.icon ?? ''}`;
+  const nextWeatherKey = `${next.weather?.timestamp ?? ''}|${next.weather?.icon ?? ''}`;
+  const prevBdays = (sharedAutoContext.birthdayTitles ?? []).join('|');
+  const nextBdays = (next.birthdayTitles ?? []).join('|');
+  if (prevWeatherKey === nextWeatherKey && prevBdays === nextBdays) return;
 
-  // Weihnachts-Edition v1.0 im Dezember bis einschließlich 2. Weihnachtstag
-  if (month === 12 && day <= 26) {
-    return 'christmas';
+  sharedAutoContext = {
+    weather: next.weather ?? null,
+    birthdayTitles: next.birthdayTitles ?? [],
+  };
+  emitChange();
+}
+
+/**
+ * Ermittelt Szene, Begründung und optionalen Partikel-Override für die Automatik:
+ * 1. Geburtstage heute (aus Kalender)
+ * 2. Advents-/Weihnachtszeit (ab Tag nach Totensonntag bis 26.12.)
+ * 3. Festtage (Silvester, Neujahr, Ostern)
+ * 4. Live-Wetter (Bright Sky / DWD)
+ * 5. Jahres- & Tageszeit-Fallback
+ */
+export function resolveAutoSceneInfo(
+  now: Date = new Date(),
+  context: AutoSceneContext = {},
+): AutoSceneResolution {
+  const occasion = detectDateOccasion(now, context.birthdayTitles);
+  if (occasion) {
+    return { scene: occasion.scene, reason: occasion.label };
   }
+
+  const month = now.getMonth() + 1; // 1–12
+  const hour = now.getHours();
+  const weather = context.weather ?? null;
+
+  if (weather) {
+    const condLabel = formatWeatherCondition(weather.icon, weather.condition);
+    const tempLabel = formatTemperature(weather.temperature);
+    const liveSummary = `Live-Wetter: ${tempLabel} · ${condLabel}`;
+
+    if (weather.icon === 'snow') {
+      return { scene: 'rain', reason: liveSummary, fxOverride: 'snow' };
+    }
+    if (
+      weather.icon === 'rain' ||
+      weather.icon === 'sleet' ||
+      weather.icon === 'hail' ||
+      weather.icon === 'thunderstorm' ||
+      weather.icon === 'fog'
+    ) {
+      return { scene: 'rain', reason: liveSummary };
+    }
+    if ((month >= 9 && month <= 11 && hour >= 16) || (hour >= 18 && hour <= 21)) {
+      return { scene: 'autumn', reason: `${liveSummary} · Abend` };
+    }
+    return { scene: 'sunny', reason: liveSummary };
+  }
+
   // Herbst-Abendrot in der Dämmerung (Herbstmonate oder später Nachmittag/Abend)
   if ((month >= 9 && month <= 11 && hour >= 16) || (hour >= 18 && hour <= 21)) {
-    return 'autumn';
+    return { scene: 'autumn', reason: 'Tageszeit · Abendrot' };
   }
-  return 'sunny';
+  return { scene: 'sunny', reason: 'Tageszeit · Klarer Himmel' };
+}
+
+export function resolveAutoScene(
+  now: Date = new Date(),
+  context: AutoSceneContext = {},
+): ResolvedSkyScene {
+  return resolveAutoSceneInfo(now, context).scene;
 }
 
 export function readStoredScenePreference(): SkyScenePreference {
@@ -105,7 +178,8 @@ export function readStoredScenePreference(): SkyScenePreference {
   } catch {
     // ignorieren falls localStorage gesperrt ist
   }
-  return 'sunny';
+  // Standardmäßig aktiv: richtet sich nach Feiertagen (ab nach Totensonntag Weihnachten) & Live-Wetter
+  return 'auto';
 }
 
 export function readStoredCalmBackdrop(): boolean {
@@ -122,19 +196,29 @@ export function applySceneToDocument(resolved: ResolvedSkyScene): void {
   root.setAttribute('data-scene', resolved);
 }
 
-export function useSkyScene(): {
+export interface SkySceneState {
   preference: SkyScenePreference;
   resolved: ResolvedSkyScene;
   meta: SkySceneMeta;
+  autoReason: string;
   calmBackdrop: boolean;
   setPreference: (next: SkyScenePreference) => void;
   setCalmBackdrop: (calm: boolean) => void;
-} {
+}
+
+export function useSkyScene(): SkySceneState {
   const [preference, setPreferenceState] = useState<SkyScenePreference>(readStoredScenePreference);
   const [calmBackdrop, setCalmState] = useState<boolean>(readStoredCalmBackdrop);
+  const [autoContext, setAutoContext] = useState<AutoSceneContext>(sharedAutoContext);
+  const [now, setNow] = useState<Date>(() => new Date());
 
-  const resolved: ResolvedSkyScene = preference === 'auto' ? resolveAutoScene() : preference;
-  const meta = SKY_SCENES[resolved];
+  const autoInfo = resolveAutoSceneInfo(now, autoContext);
+  const resolved: ResolvedSkyScene = preference === 'auto' ? autoInfo.scene : preference;
+  const baseMeta = SKY_SCENES[resolved];
+  const meta: SkySceneMeta =
+    preference === 'auto' && autoInfo.fxOverride
+      ? { ...baseMeta, fx: autoInfo.fxOverride }
+      : baseMeta;
 
   useEffect(() => {
     applySceneToDocument(resolved);
@@ -144,10 +228,14 @@ export function useSkyScene(): {
     const sync = () => {
       setPreferenceState(readStoredScenePreference());
       setCalmState(readStoredCalmBackdrop());
+      setAutoContext(sharedAutoContext);
+      setNow(new Date());
     };
     listeners.add(sync);
+    const timer = window.setInterval(() => setNow(new Date()), 15 * 60 * 1000);
     return () => {
       listeners.delete(sync);
+      window.clearInterval(timer);
     };
   }, []);
 
@@ -157,7 +245,7 @@ export function useSkyScene(): {
     } catch {
       // ignorieren
     }
-    const nextResolved = next === 'auto' ? resolveAutoScene() : next;
+    const nextResolved = next === 'auto' ? resolveAutoScene(new Date(), sharedAutoContext) : next;
     applySceneToDocument(nextResolved);
     setPreferenceState(next);
     emitChange();
@@ -177,6 +265,7 @@ export function useSkyScene(): {
     preference,
     resolved,
     meta,
+    autoReason: autoInfo.reason,
     calmBackdrop,
     setPreference,
     setCalmBackdrop,

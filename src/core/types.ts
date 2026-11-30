@@ -127,7 +127,8 @@ export type IconName =
   | 'chevronLeft'
   | 'chevronRight'
   | 'refresh'
-  | 'sparkles';
+  | 'sparkles'
+  | 'cloudSun';
 
 export interface ModulePageProps {
   onNavigate: (moduleId: string) => void;

@@ -125,6 +125,11 @@ export function SettingsPage() {
           <div className="settings-row">
             <div style={{ flex: '1 1 200px' }}>
               <h3>Szene &amp; Edition</h3>
+              {sky.preference === 'auto' && (
+                <div className="muted" style={{ fontSize: '0.82rem', marginTop: 2 }}>
+                  Aktiv: {sky.autoReason}
+                </div>
+              )}
             </div>
             <div className="scene-switcher" role="group" aria-label="Himmel-Szene wählen">
               <button

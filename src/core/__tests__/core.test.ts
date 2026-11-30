@@ -151,10 +151,110 @@ describe('Formatierungs- und Registry-Helfer', () => {
     expect(getModuleById('a')?.title).toBe('A');
   });
 
-  it('wählt die automatische Himmel-Szene passend zu Datum und Tageszeit', () => {
+  it('wählt die automatische Himmel-Szene nach Feiertagen (inkl. nach Totensonntag), Geburtstagen & Live-Wetter', async () => {
+    const {
+      getEasterSunday,
+      getFirstAdvent,
+      getTotensonntag,
+      isChristmasSeason,
+    } = await import('../holidays');
+    const { resolveAutoSceneInfo } = await import('../skyScene');
+    const { aggregateDailyForecast } = await import('../weather');
+
+    // 2026: Totensonntag = 22.11., 1. Advent = 29.11., Ostersonntag = 05.04.
+    const totensonntag2026 = getTotensonntag(2026);
+    expect([totensonntag2026.getMonth() + 1, totensonntag2026.getDate()]).toEqual([11, 22]);
+    const advent2026 = getFirstAdvent(2026);
+    expect([advent2026.getMonth() + 1, advent2026.getDate()]).toEqual([11, 29]);
+    const easter2026 = getEasterSunday(2026);
+    expect([easter2026.getMonth() + 1, easter2026.getDate()]).toEqual([4, 5]);
+
+    // Exakte Grenze Totensonntag -> Weihnachtszeit
+    expect(isChristmasSeason(new Date(2026, 10, 22, 14, 0))).toBe(false); // Totensonntag selbst
+    expect(isChristmasSeason(new Date(2026, 10, 23, 9, 0))).toBe(true); // Montag nach Totensonntag
+    expect(isChristmasSeason(new Date(2026, 10, 30, 12, 0))).toBe(true); // 30.11.2026 -> Weihnachten aktiv!
+    expect(isChristmasSeason(new Date(2026, 11, 26, 20, 0))).toBe(true); // 2. Weihnachtstag
+    expect(isChristmasSeason(new Date(2026, 11, 27, 10, 0))).toBe(false);
+
+    expect(resolveAutoScene(new Date(2026, 10, 30, 14, 0))).toBe('christmas');
     expect(resolveAutoScene(new Date(2026, 11, 24, 14, 0))).toBe('christmas');
+    expect(resolveAutoScene(new Date(2026, 11, 31, 14, 0))).toBe('birthday'); // Silvester
+    expect(resolveAutoScene(new Date(2026, 3, 5, 12, 0))).toBe('birthday'); // Ostersonntag
     expect(resolveAutoScene(new Date(2026, 9, 15, 17, 30))).toBe('autumn');
     expect(resolveAutoScene(new Date(2026, 5, 10, 12, 0))).toBe('sunny');
+
+    // Geburtstag aus Kalender überschreibt reguläre Szene
+    const bday = resolveAutoSceneInfo(new Date(2026, 5, 10, 12, 0), {
+      birthdayTitles: ['Oma Helga'],
+    });
+    expect(bday.scene).toBe('birthday');
+    expect(bday.reason).toContain('Oma Helga');
+
+    // Live-Wetter steuert Himmel außerhalb von Feiertagen
+    const rainy = resolveAutoSceneInfo(new Date(2026, 5, 10, 12, 0), {
+      weather: {
+        timestamp: '2026-06-10T12:00:00Z',
+        temperature: 14.2,
+        relativeHumidity: 88,
+        windSpeed: 18,
+        windDirection: 220,
+        cloudCover: 95,
+        precipitation: 2.1,
+        condition: 'rain',
+        icon: 'rain',
+        stationName: 'Hamburg',
+      },
+    });
+    expect(rainy.scene).toBe('rain');
+
+    const snowyJan = resolveAutoSceneInfo(new Date(2026, 0, 18, 12, 0), {
+      weather: {
+        timestamp: '2026-01-18T12:00:00Z',
+        temperature: -1.5,
+        relativeHumidity: 90,
+        windSpeed: 12,
+        windDirection: 45,
+        cloudCover: 100,
+        precipitation: 1.4,
+        condition: 'snow',
+        icon: 'snow',
+        stationName: 'Hamburg',
+      },
+    });
+    expect(snowyJan.scene).toBe('rain');
+    expect(snowyJan.fxOverride).toBe('snow');
+
+    // Tages-Aggregation verdichtet Stundendaten korrekt
+    const daily = aggregateDailyForecast([
+      {
+        timestamp: '2026-06-10T08:00:00+02:00',
+        temperature: 12,
+        precipitation: 0.4,
+        precipitationProbability: 30,
+        windSpeed: 10,
+        relativeHumidity: 70,
+        cloudCover: 50,
+        condition: 'rain',
+        icon: 'rain',
+      },
+      {
+        timestamp: '2026-06-10T15:00:00+02:00',
+        temperature: 21,
+        precipitation: 0.6,
+        precipitationProbability: 60,
+        windSpeed: 14,
+        relativeHumidity: 55,
+        cloudCover: 30,
+        condition: 'dry',
+        icon: 'partly-cloudy-day',
+      },
+    ]);
+    expect(daily).toHaveLength(1);
+    expect(daily[0].tempMin).toBe(12);
+    expect(daily[0].tempMax).toBe(21);
+    expect(daily[0].precipitationSum).toBe(1);
+    expect(daily[0].precipitationProbabilityMax).toBe(60);
+
     expect(SKY_SCENES.christmas.darkSky).toBe(true);
     expect(SKY_SCENES.sunny.darkSky).toBe(false);
   });

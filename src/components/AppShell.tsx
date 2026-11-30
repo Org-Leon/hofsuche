@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { SKY_SCENE_IDS } from '../core/skyScene';
-import type { ResolvedSkyScene, SkySceneMeta, SkyScenePreference } from '../core/skyScene';
+import type { SkyScenePreference, SkySceneState } from '../core/skyScene';
 import type { AppModule } from '../core/types';
 import type { PwaState } from '../core/usePwa';
+import { formatTemperature } from '../core/weather';
 import { AmbientLedge } from './AmbientLedge';
 import { ChristmasGarland } from './ChristmasGarland';
 import { Icon } from './Icon';
@@ -13,15 +14,12 @@ interface AppShellProps {
   activeModuleId: string;
   onSelectModule: (id: string) => void;
   pwa: PwaState;
-  sky: {
-    preference: SkyScenePreference;
-    resolved: ResolvedSkyScene;
-    meta: SkySceneMeta;
-    calmBackdrop: boolean;
-    setPreference: (next: SkyScenePreference) => void;
-  };
+  sky: SkySceneState;
+  liveTemp?: number | null;
   children: ReactNode;
 }
+
+const CYCLE_ORDER: readonly SkyScenePreference[] = ['auto', ...SKY_SCENE_IDS];
 
 export function AppShell({
   modules,
@@ -29,13 +27,19 @@ export function AppShell({
   onSelectModule,
   pwa,
   sky,
+  liveTemp = null,
   children,
 }: AppShellProps) {
   function handleCycleScene() {
-    const idx = SKY_SCENE_IDS.indexOf(sky.resolved);
-    const next = SKY_SCENE_IDS[(idx + 1) % SKY_SCENE_IDS.length];
+    const idx = CYCLE_ORDER.indexOf(sky.preference);
+    const next = CYCLE_ORDER[(idx + 1) % CYCLE_ORDER.length];
     sky.setPreference(next);
   }
+
+  const lcdTitle =
+    sky.preference === 'auto'
+      ? `Automatisch (${sky.autoReason}) – klicken zum Wechseln`
+      : `Szene: ${sky.meta.label} – klicken zum Wechseln`;
 
   return (
     <>
@@ -85,12 +89,18 @@ export function AppShell({
                 type="button"
                 id="btn-lcd-scene"
                 className="retro-lcd"
-                title="Hintergrund-Stimmung wechseln (weitere Optionen in Einstellungen)"
-                aria-label={`Aktive Stimmung: ${sky.meta.label}. Klicken zum Wechseln.`}
+                title={lcdTitle}
+                aria-label={lcdTitle}
                 onClick={handleCycleScene}
               >
                 <span aria-hidden="true">{sky.meta.emoji}</span>
                 <span>{sky.meta.shortLabel}</span>
+                {liveTemp !== null && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatTemperature(liveTemp)}</span>
+                  </>
+                )}
                 <span aria-hidden="true">·</span>
                 <span
                   className="status-dot"

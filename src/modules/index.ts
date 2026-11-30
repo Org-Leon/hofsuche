@@ -6,6 +6,7 @@ import { overviewModule } from './overview';
 import { settingsModule } from './settings';
 import { shoppingModule } from './shopping';
 import { tasksModule } from './tasks';
+import { weatherModule } from './weather';
 
 /**
  * Zentrale Modul-Registrierung des Haushaltsplaners.
@@ -23,5 +24,6 @@ export const appModules = registerModules([
   calendarModule,
   tasksModule,
   mentalLoadModule,
+  weatherModule,
   settingsModule,
 ]);
