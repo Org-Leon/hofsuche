@@ -14,12 +14,14 @@ import {
 import { useCollection } from '../../core/useCollection';
 import { formatTemperature, formatWeatherCondition, useWeather } from '../../core/weather';
 import type { ModulePageProps } from '../../core/types';
+import { computeMonthlyBudgetOverview } from '../budgets/budgetMath';
 import { computeMentalLoadSummary } from '../mentalload/bubbleLayout';
 import { WeatherIcon } from '../weather/WeatherIcon';
 
 export function OverviewPage({ onNavigate }: ModulePageProps) {
   const weather = useWeather();
   const { items: transactions, loading: txLoading } = useCollection('transactions');
+  const { items: budgets, loading: budgetsLoading } = useCollection('budgets');
   const { items: shoppingItems, loading: shopLoading } = useCollection('shoppingItems');
   const { items: tasks, loading: tasksLoading } = useCollection('tasks');
   const { items: members, loading: membersLoading } = useCollection('members');
@@ -35,6 +37,7 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
     .filter((t) => t.type === 'expense')
     .reduce((sum, t) => sum + t.amount, 0);
   const balance = income - expenses;
+  const budgetSummary = computeMonthlyBudgetOverview(budgets, transactions, month);
 
   const openShopping = shoppingItems.filter((item) => !item.checked);
   const openTasks = tasks.filter((task) => !task.done);
@@ -46,10 +49,17 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
   const nextEvent = upcomingEvents[0] ?? null;
 
   const isLoading =
-    txLoading || shopLoading || tasksLoading || membersLoading || respLoading || calLoading;
+    txLoading ||
+    budgetsLoading ||
+    shopLoading ||
+    tasksLoading ||
+    membersLoading ||
+    respLoading ||
+    calLoading;
   const isCompletelyEmpty =
     !isLoading &&
     transactions.length === 0 &&
+    budgets.length === 0 &&
     shoppingItems.length === 0 &&
     tasks.length === 0 &&
     responsibilities.length === 0 &&
@@ -107,6 +117,16 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
           </span>
           <span className="stat-meta mono">
             +{formatCurrency(income)} · −{formatCurrency(expenses)}
+            {budgetSummary.items.length > 0 && (
+              <>
+                {' · '}
+                {budgetSummary.overCount > 0 ? (
+                  <span className="badge badge-danger">{budgetSummary.overCount} über Limit</span>
+                ) : (
+                  `Budgets ${budgetSummary.overallPercent} %`
+                )}
+              </>
+            )}
           </span>
         </button>
 

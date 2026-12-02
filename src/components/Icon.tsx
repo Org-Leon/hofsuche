@@ -107,6 +107,13 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M7.5 19h9a3.5 3.5 0 0 0 .4-6.98 4.5 4.5 0 0 0-8.6-1.1A3.5 3.5 0 0 0 7.5 19Z" />
     </>
   ),
+  piggyBank: (
+    <>
+      <path d="M19 10c0-3.2-3.1-5.5-7-5.5S5 6.8 5 10c0 1.7.8 3.2 2.2 4.2L7 19h3l.8-2h2.4L14 19h3l-.2-4.4c1.3-.7 2.2-1.8 2.2-3.1h1.5a1 1 0 0 0 1-1v-1a1 1 0 0 0-1-1H19Z" />
+      <path d="M10 8h4" />
+      <circle cx="15.5" cy="10.5" r="0.8" fill="currentColor" stroke="none" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 19 }: IconProps) {

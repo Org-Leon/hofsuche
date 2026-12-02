@@ -3,6 +3,7 @@ import { createId, currentMonthIso, todayIso } from './format';
 import { STORE_NAMES } from './types';
 import type {
   BackupPayload,
+  BudgetPot,
   CalendarEvent,
   HouseholdMember,
   HouseholdTask,
@@ -415,6 +416,71 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
     },
   ];
 
+  const budgets: BudgetPot[] = [
+    {
+      id: createId(),
+      title: 'Lebensmittel',
+      kind: 'monthly',
+      category: 'Lebensmittel',
+      limit: 450,
+      saved: 0,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Wohnen',
+      kind: 'monthly',
+      category: 'Wohnen',
+      limit: 950,
+      saved: 0,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Mobilität',
+      kind: 'monthly',
+      category: 'Mobilität',
+      limit: 80,
+      saved: 0,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Freizeit',
+      kind: 'monthly',
+      category: 'Freizeit',
+      limit: 160,
+      saved: 0,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Sommerurlaub',
+      kind: 'project',
+      category: 'Sparziel',
+      limit: 1800,
+      saved: 850,
+      targetDate: `${now.getFullYear() + 1}-07-01`,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      title: 'Geschenke-Topf',
+      kind: 'project',
+      category: 'Sparziel',
+      limit: 300,
+      saved: 210,
+      targetDate: `${now.getFullYear()}-12-20`,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+  ];
+
   return {
     app: 'haushaltsplaner',
     schemaVersion: DB_SCHEMA_VERSION,
@@ -426,6 +492,7 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       members,
       responsibilities,
       calendarEvents,
+      budgets,
     },
   };
 }

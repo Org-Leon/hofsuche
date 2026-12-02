@@ -169,9 +169,112 @@ describe('Formatierungs- und Registry-Helfer', () => {
       'tasks',
       'mentalload',
     ]);
+    expect(groups.find((g) => g.id === 'finance')?.modules.map((m) => m.id)).toEqual([
+      'finance',
+      'budgets',
+    ]);
     expect(findNavSectionForModule(groups, 'weather')?.id).toBe('start');
     expect(findNavSectionForModule(groups, 'mentalload')?.id).toBe('tasks');
+    expect(findNavSectionForModule(groups, 'budgets')?.id).toBe('finance');
     expect(findNavSectionForModule(groups, 'settings')).toBeNull();
+  });
+
+  it('berechnet Monatsbudgets gegen Haushaltsbuch-Ausgaben, unbudgetierte Kategorien und Spartöpfe', async () => {
+    const { computeMonthlyBudgetOverview, computeProjectBudgetStatus } = await import(
+      '../../modules/budgets/budgetMath'
+    );
+    const nowIso = '2026-12-02T10:00:00.000Z';
+    const budgets = [
+      {
+        id: 'b1',
+        title: 'Lebensmittel',
+        kind: 'monthly' as const,
+        category: 'Lebensmittel',
+        limit: 400,
+        saved: 0,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      {
+        id: 'b2',
+        title: 'Freizeit',
+        kind: 'monthly' as const,
+        category: 'Freizeit',
+        limit: 100,
+        saved: 0,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      {
+        id: 'p1',
+        title: 'Urlaub',
+        kind: 'project' as const,
+        category: 'Sparziel',
+        limit: 1000,
+        saved: 350,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+    ];
+    const txs: Transaction[] = [
+      {
+        id: 't1',
+        type: 'expense',
+        title: 'Wocheneinkauf',
+        amount: 340,
+        category: 'Lebensmittel',
+        date: '2026-12-01',
+        recurring: false,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      {
+        id: 't2',
+        type: 'expense',
+        title: 'Konzert',
+        amount: 125,
+        category: 'Freizeit',
+        date: '2026-12-02',
+        recurring: false,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      {
+        id: 't3',
+        type: 'expense',
+        title: 'Bahn',
+        amount: 58,
+        category: 'Mobilität',
+        date: '2026-12-02',
+        recurring: true,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+      {
+        id: 't4',
+        type: 'expense',
+        title: 'Alter Monat',
+        amount: 999,
+        category: 'Lebensmittel',
+        date: '2026-11-15',
+        recurring: false,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      },
+    ];
+
+    const overview = computeMonthlyBudgetOverview(budgets, txs, '2026-12');
+    expect(overview.totalLimit).toBe(500);
+    expect(overview.totalSpent).toBe(465);
+    expect(overview.totalRemaining).toBe(35);
+    expect(overview.overCount).toBe(1);
+    expect(overview.warnCount).toBe(1);
+    expect(overview.unbudgeted).toEqual([{ category: 'Mobilität', spent: 58, txCount: 1 }]);
+
+    const proj = computeProjectBudgetStatus(budgets[2]);
+    expect(proj.percent).toBe(35);
+    expect(proj.remaining).toBe(650);
+    expect(proj.reached).toBe(false);
   });
 
   it('wählt die automatische Himmel-Szene nach Feiertagen (inkl. nach Totensonntag), Geburtstagen & Live-Wetter', async () => {

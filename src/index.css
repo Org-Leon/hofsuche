@@ -4337,3 +4337,167 @@ code {
     transform: translateY(2px);
   }
 }
+
+/* ==========================================================================
+   Budgetplaner (Monatsbudgets & Spartöpfe)
+   ========================================================================== */
+
+.progress-fill.vu-ok {
+  background-color: var(--ok);
+}
+
+.progress-fill.vu-warn {
+  background-color: var(--warn);
+}
+
+.progress-fill.vu-danger {
+  background-color: var(--danger);
+}
+
+.budget-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.budget-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--contour);
+  background: var(--surface);
+  box-shadow: 2px 3px 0 var(--contour);
+}
+
+.budget-item.is-over {
+  border-color: var(--danger);
+}
+
+.budget-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.budget-item-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.budget-item-title-wrap strong {
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.budget-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.budget-inline-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.budget-inline-edit .input {
+  width: 96px;
+  min-height: 34px;
+  padding: 0 8px;
+  font-size: 0.85rem;
+}
+
+.budget-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.budget-item-meta .positive {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.budget-item-meta .negative {
+  color: var(--danger);
+  font-weight: 800;
+}
+
+.budget-unbudgeted {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1.5px dashed var(--line-strong);
+  background: var(--bg-subtle);
+}
+
+.budget-unbudgeted-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.budget-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.budget-project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 2px solid var(--contour);
+  background: var(--surface);
+  box-shadow: 2px 3px 0 var(--contour);
+}
+
+.budget-project-amounts {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.budget-project-amounts strong {
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.budget-project-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1.5px solid var(--line);
+}
+
+.budget-delta-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.budget-delta-form .input {
+  flex: 1 1 90px;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 0.84rem;
+}

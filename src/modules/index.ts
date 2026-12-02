@@ -1,4 +1,5 @@
 import { registerModules } from '../core/registry';
+import { budgetsModule } from './budgets';
 import { calendarModule } from './calendar';
 import { financeModule } from './finance';
 import { mentalLoadModule } from './mentalload';
@@ -20,6 +21,7 @@ import { weatherModule } from './weather';
 export const appModules = registerModules([
   overviewModule,
   financeModule,
+  budgetsModule,
   shoppingModule,
   calendarModule,
   tasksModule,

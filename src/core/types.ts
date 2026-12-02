@@ -13,6 +13,7 @@ export const STORE_NAMES = [
   'members',
   'responsibilities',
   'calendarEvents',
+  'budgets',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
@@ -25,6 +26,21 @@ export interface Transaction extends BaseRecord {
   category: string;
   date: string; // YYYY-MM-DD
   recurring: boolean;
+}
+
+export type BudgetKind = 'monthly' | 'project';
+
+export interface BudgetPot extends BaseRecord {
+  title: string;
+  kind: BudgetKind;
+  /** Bei Monatsbudgets: verknüpfte Ausgaben-Kategorie aus dem Haushaltsbuch */
+  category: string;
+  /** Monatslimit (monthly) oder Zielbetrag (project) in Euro */
+  limit: number;
+  /** Bei Spar-/Projekttöpfen: bisher angesparter Betrag in Euro */
+  saved: number;
+  /** Optionales Zieldatum (YYYY-MM-DD) für Projekttöpfe */
+  targetDate?: string;
 }
 
 export interface ShoppingItem extends BaseRecord {
@@ -101,6 +117,7 @@ export interface StoreTypeMap {
   members: HouseholdMember;
   responsibilities: Responsibility;
   calendarEvents: CalendarEvent;
+  budgets: BudgetPot;
 }
 
 export interface BackupPayload {
@@ -128,7 +145,8 @@ export type IconName =
   | 'chevronRight'
   | 'refresh'
   | 'sparkles'
-  | 'cloudSun';
+  | 'cloudSun'
+  | 'piggyBank';
 
 export const NAV_SECTION_IDS = ['start', 'shopping', 'tasks', 'calendar', 'finance'] as const;
 export type NavSectionId = (typeof NAV_SECTION_IDS)[number];
