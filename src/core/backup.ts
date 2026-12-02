@@ -5,6 +5,7 @@ import type {
   BackupPayload,
   BudgetPot,
   CalendarEvent,
+  ChessGameRecord,
   HouseholdMember,
   HouseholdTask,
   Responsibility,
@@ -481,6 +482,30 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
     },
   ];
 
+  const chessGames: ChessGameRecord[] = [
+    {
+      id: createId(),
+      title: 'Wohnzimmer-Brett',
+      mode: 'local',
+      whiteName: 'Leon',
+      blackName: 'Mira',
+      // Stellung nach 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5
+      fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4',
+      moves: [
+        { from: 52, to: 36, san: 'e4', playedAt: isoNow },
+        { from: 12, to: 28, san: 'e5', playedAt: isoNow },
+        { from: 62, to: 45, san: 'Nf3', playedAt: isoNow },
+        { from: 1, to: 18, san: 'Nc6', playedAt: isoNow },
+        { from: 61, to: 34, san: 'Bc4', playedAt: isoNow },
+        { from: 5, to: 26, san: 'Bc5', playedAt: isoNow },
+      ],
+      lastMoveAt: isoNow,
+      note: 'Dein Zug beim nächsten Kaffee ☕',
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+  ];
+
   return {
     app: 'haushaltsplaner',
     schemaVersion: DB_SCHEMA_VERSION,
@@ -493,6 +518,7 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       responsibilities,
       calendarEvents,
       budgets,
+      chessGames,
     },
   };
 }

@@ -164,6 +164,7 @@ describe('Formatierungs- und Registry-Helfer', () => {
     expect(groups.find((g) => g.id === 'start')?.modules.map((m) => m.id)).toEqual([
       'overview',
       'weather',
+      'chess',
     ]);
     expect(groups.find((g) => g.id === 'tasks')?.modules.map((m) => m.id)).toEqual([
       'tasks',
@@ -174,9 +175,84 @@ describe('Formatierungs- und Registry-Helfer', () => {
       'budgets',
     ]);
     expect(findNavSectionForModule(groups, 'weather')?.id).toBe('start');
+    expect(findNavSectionForModule(groups, 'chess')?.id).toBe('start');
     expect(findNavSectionForModule(groups, 'mentalload')?.id).toBe('tasks');
     expect(findNavSectionForModule(groups, 'budgets')?.id).toBe('finance');
     expect(findNavSectionForModule(groups, 'settings')).toBeNull();
+  });
+
+  it('beherrscht Schachregeln (Schäfermatt, Rochade, En Passant, Umwandlung, PGN & KI)', async () => {
+    const {
+      INITIAL_FEN,
+      applyMove,
+      chooseAiMove,
+      coordToSquare,
+      formatMoveSan,
+      formatPgn,
+      getGameStatus,
+      getLegalMoves,
+      parseFen,
+      toFen,
+    } = await import('../../modules/chess/chessEngine');
+
+    // 1. Grundstellung: genau 20 legale Eröffnungszüge
+    let state = parseFen(INITIAL_FEN);
+    expect(getLegalMoves(state)).toHaveLength(20);
+    expect(toFen(state)).toBe(INITIAL_FEN);
+
+    // 2. Schäfermatt (1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7#)
+    const play = (fromCoord: string, toCoord: string) => {
+      const from = coordToSquare(fromCoord);
+      const to = coordToSquare(toCoord);
+      const legal = getLegalMoves(state);
+      const move = legal.find((m) => m.from === from && m.to === to);
+      expect(move).toBeDefined();
+      const san = formatMoveSan(state, move!, legal);
+      state = applyMove(state, move!);
+      return san;
+    };
+
+    expect(play('e2', 'e4')).toBe('e4');
+    expect(play('e7', 'e5')).toBe('e5');
+    expect(play('d1', 'h5')).toBe('Qh5');
+    expect(play('b8', 'c6')).toBe('Nc6');
+    expect(play('f1', 'c4')).toBe('Bc4');
+    expect(play('g8', 'f6')).toBe('Nf6');
+    expect(play('h5', 'f7')).toBe('Qxf7#');
+    expect(getGameStatus(state)).toEqual({ kind: 'checkmate', winner: 'w' });
+
+    // 3. Kurze Rochade (O-O)
+    const castleState = parseFen('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
+    const castleLegal = getLegalMoves(castleState);
+    const shortCastle = castleLegal.find((m) => m.isCastle === 'K');
+    expect(shortCastle).toBeDefined();
+    expect(formatMoveSan(castleState, shortCastle!, castleLegal)).toBe('O-O');
+    const afterCastle = applyMove(castleState, shortCastle!);
+    expect(afterCastle.board[coordToSquare('g1')!]?.type).toBe('k');
+    expect(afterCastle.board[coordToSquare('f1')!]?.type).toBe('r');
+
+    // 4. En Passant
+    const epState = parseFen('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1');
+    const epLegal = getLegalMoves(epState);
+    const epMove = epLegal.find((m) => m.isEnPassant);
+    expect(epMove).toBeDefined();
+    const afterEp = applyMove(epState, epMove!);
+    expect(afterEp.board[coordToSquare('d5')!]).toBeNull();
+    expect(afterEp.board[coordToSquare('d6')!]?.type).toBe('p');
+
+    // 5. PGN-Export & Offline-KI findet legalen Zug
+    const pgn = formatPgn(
+      [
+        { from: 52, to: 36, san: 'e4', playedAt: '2026-12-02T10:00:00Z' },
+        { from: 12, to: 28, san: 'e5', playedAt: '2026-12-02T10:01:00Z' },
+      ],
+      'Leon',
+      'Mira',
+    );
+    expect(pgn).toContain('1. e4 e5');
+
+    const aiMove = chooseAiMove(parseFen(INITIAL_FEN), 'easy');
+    expect(aiMove).not.toBeNull();
   });
 
   it('berechnet Monatsbudgets gegen Haushaltsbuch-Ausgaben, unbudgetierte Kategorien und Spartöpfe', async () => {

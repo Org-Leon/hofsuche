@@ -14,6 +14,7 @@ export const STORE_NAMES = [
   'responsibilities',
   'calendarEvents',
   'budgets',
+  'chessGames',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
@@ -110,6 +111,28 @@ export interface CalendarEvent extends BaseRecord {
   gifts?: GiftIdea[];
 }
 
+export type ChessMode = 'local' | 'ai-easy' | 'ai-medium';
+export type ChessPromotionPiece = 'q' | 'r' | 'b' | 'n';
+
+export interface ChessMoveRecord {
+  from: number;
+  to: number;
+  san: string;
+  promotion?: ChessPromotionPiece;
+  playedAt: string;
+}
+
+export interface ChessGameRecord extends BaseRecord {
+  title: string;
+  mode: ChessMode;
+  whiteName: string;
+  blackName: string;
+  fen: string;
+  moves: ChessMoveRecord[];
+  lastMoveAt: string;
+  note?: string;
+}
+
 export interface StoreTypeMap {
   transactions: Transaction;
   shoppingItems: ShoppingItem;
@@ -118,6 +141,7 @@ export interface StoreTypeMap {
   responsibilities: Responsibility;
   calendarEvents: CalendarEvent;
   budgets: BudgetPot;
+  chessGames: ChessGameRecord;
 }
 
 export interface BackupPayload {
@@ -146,7 +170,8 @@ export type IconName =
   | 'refresh'
   | 'sparkles'
   | 'cloudSun'
-  | 'piggyBank';
+  | 'piggyBank'
+  | 'chess';
 
 export const NAV_SECTION_IDS = ['start', 'shopping', 'tasks', 'calendar', 'finance'] as const;
 export type NavSectionId = (typeof NAV_SECTION_IDS)[number];

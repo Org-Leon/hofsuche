@@ -114,6 +114,13 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="15.5" cy="10.5" r="0.8" fill="currentColor" stroke="none" />
     </>
   ),
+  chess: (
+    <>
+      <path d="M7 20h10" />
+      <path d="M8.5 17h7l-.9-6h-5.2l-.9 6Z" />
+      <path d="M8 11h8V6h-2v2h-1.2V6h-1.6v2H10V6H8v5Z" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 19 }: IconProps) {
