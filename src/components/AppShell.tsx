@@ -1,11 +1,13 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import type { AccountHookState } from '../core/account';
 import { buildNavGroups, findNavSectionForModule } from '../core/navigation';
 import { SKY_SCENE_IDS } from '../core/skyScene';
 import type { SkyScenePreference, SkySceneState } from '../core/skyScene';
 import type { AppModule } from '../core/types';
 import type { PwaState } from '../core/usePwa';
 import { formatTemperature } from '../core/weather';
+import { AccountModal } from './AccountModal';
 import { AmbientLedge } from './AmbientLedge';
 import { ChristmasGarland } from './ChristmasGarland';
 import { Icon } from './Icon';
@@ -17,6 +19,7 @@ interface AppShellProps {
   onSelectModule: (id: string) => void;
   pwa: PwaState;
   sky: SkySceneState;
+  account: AccountHookState;
   liveTemp?: number | null;
   children: ReactNode;
 }
@@ -29,9 +32,11 @@ export function AppShell({
   onSelectModule,
   pwa,
   sky,
+  account,
   liveTemp = null,
   children,
 }: AppShellProps) {
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
   const navGroups = useMemo(() => buildNavGroups(modules), [modules]);
   const activeSection = useMemo(
     () => findNavSectionForModule(navGroups, activeModuleId),
@@ -138,6 +143,25 @@ export function AppShell({
                   <span>{formatTemperature(liveTemp)}</span>
                 </button>
               )}
+
+              <button
+                type="button"
+                id="btn-account-switcher"
+                className={`header-avatar-btn mono tone-${account.activeAccount?.tone ?? 'person-open'}`}
+                title={
+                  account.activeAccount
+                    ? `Konto: ${account.activeAccount.name} (${account.activeAccount.email}) – wechseln`
+                    : 'Als Gast – Konto anmelden'
+                }
+                aria-label={
+                  account.activeAccount
+                    ? `Aktives Konto ${account.activeAccount.name} wechseln`
+                    : 'Konto anmelden'
+                }
+                onClick={() => setAccountModalOpen(true)}
+              >
+                {account.activeAccount ? account.activeAccount.initials : <Icon name="user" size={16} />}
+              </button>
 
               {settingsModule && (
                 <button
@@ -268,6 +292,12 @@ export function AppShell({
           );
         })}
       </nav>
+
+      <AccountModal
+        open={accountModalOpen || account.signedOut}
+        account={account}
+        onClose={() => setAccountModalOpen(false)}
+      />
     </>
   );
 }

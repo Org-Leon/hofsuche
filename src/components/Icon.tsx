@@ -121,6 +121,12 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M8 11h8V6h-2v2h-1.2V6h-1.6v2H10V6H8v5Z" />
     </>
   ),
+  user: (
+    <>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 19 }: IconProps) {

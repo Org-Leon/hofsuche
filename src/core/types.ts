@@ -171,7 +171,8 @@ export type IconName =
   | 'sparkles'
   | 'cloudSun'
   | 'piggyBank'
-  | 'chess';
+  | 'chess'
+  | 'user';
 
 export const NAV_SECTION_IDS = ['start', 'shopping', 'tasks', 'calendar', 'finance'] as const;
 export type NavSectionId = (typeof NAV_SECTION_IDS)[number];

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
+import { useAccount } from '../../core/account';
 import { formatDate, todayIso } from '../../core/format';
 import { PERSON_TONES } from '../../core/types';
 import type { HouseholdMember, PersonTone, TaskFrequency } from '../../core/types';
@@ -49,6 +50,7 @@ function AssigneePill({ member, size = 'md' }: AssigneePillProps) {
 }
 
 export function TasksPage() {
+  const { activeAccount } = useAccount();
   const { items, loading, add, update, remove } = useCollection('tasks');
   const { items: members, add: addMember } = useCollection('members');
   const [title, setTitle] = useState('');
@@ -312,6 +314,7 @@ export function TasksPage() {
                 {m.initials}
               </span>
               {m.name}
+              {activeAccount?.memberId === m.id ? ' (Ich)' : ''}
               <span className="mono person-chip-count">{openByPerson.get(m.id) ?? 0}</span>
             </button>
           ))}

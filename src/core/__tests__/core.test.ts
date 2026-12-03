@@ -255,6 +255,50 @@ describe('Formatierungs- und Registry-Helfer', () => {
     expect(aiMove).not.toBeNull();
   });
 
+  it('verwaltet Mock-Accounts inkl. Anmeldung bestehender und neuer E-Mail-Konten', async () => {
+    const { buildInitials, buildMockEmail, resolveMockSignIn } = await import('../account');
+
+    expect(buildInitials('Leon Weber')).toBe('LW');
+    expect(buildInitials('Mira')).toBe('M');
+    expect(buildMockEmail('Jörg Müller')).toBe('joerg.mueller@haushalt.local');
+
+    const baseState = {
+      accounts: [
+        {
+          id: 'acc-1',
+          name: 'Leon',
+          initials: 'L',
+          email: 'leon@haushalt.local',
+          role: 'admin' as const,
+          tone: 'person-1' as const,
+          createdAt: '2026-12-01T10:00:00Z',
+          lastLoginAt: '2026-12-01T10:00:00Z',
+        },
+      ],
+      activeAccountId: null,
+      signedOut: true,
+    };
+
+    // Bestehendes Konto per E-Mail anmelden
+    const existingRes = resolveMockSignIn(baseState, '  LEON@haushalt.local ', '2026-12-03T12:00:00Z');
+    expect(existingRes.created).toBe(false);
+    expect(existingRes.account.id).toBe('acc-1');
+    expect(existingRes.nextState.activeAccountId).toBe('acc-1');
+    expect(existingRes.nextState.signedOut).toBe(false);
+
+    // Unbekannte E-Mail legt automatisch ein neues lokales Mock-Konto an
+    const newRes = resolveMockSignIn(
+      existingRes.nextState,
+      'hannah.klein@example.de',
+      '2026-12-03T12:05:00Z',
+    );
+    expect(newRes.created).toBe(true);
+    expect(newRes.account.name).toBe('Hannah Klein');
+    expect(newRes.account.initials).toBe('HK');
+    expect(newRes.nextState.accounts).toHaveLength(2);
+    expect(newRes.nextState.activeAccountId).toBe(newRes.account.id);
+  });
+
   it('berechnet Monatsbudgets gegen Haushaltsbuch-Ausgaben, unbudgetierte Kategorien und Spartöpfe', async () => {
     const { computeMonthlyBudgetOverview, computeProjectBudgetStatus } = await import(
       '../../modules/budgets/budgetMath'

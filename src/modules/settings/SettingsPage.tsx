@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
+import { useAccount } from '../../core/account';
 import { createDemoBackup, downloadJsonBackup, validateBackupPayload } from '../../core/backup';
 import { db } from '../../core/db';
 import { getRegisteredModules } from '../../core/registry';
@@ -19,6 +20,7 @@ interface Feedback {
 export function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const sky = useSkyScene();
+  const account = useAccount();
   const [importMode, setImportMode] = useState<'replace' | 'merge'>('replace');
   const [confirmClear, setConfirmClear] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -114,6 +116,104 @@ export function SettingsPage() {
           {feedback.text}
         </div>
       )}
+
+      <section className="card card-framed tone-2" aria-label="Konto und Haushalt">
+        <div className="card-titlebar">
+          <h2>Konto &amp; Haushalt</h2>
+          <span className="badge badge-tone-2 mono">Mock · Lokal</span>
+        </div>
+        <div className="card-body stack-sm">
+          <div className="settings-row">
+            <div className="account-settings-current">
+              <span
+                className={`account-avatar mono tone-${account.activeAccount?.tone ?? 'person-open'}`}
+                aria-hidden="true"
+              >
+                {account.activeAccount ? account.activeAccount.initials : '?'}
+              </span>
+              <div>
+                <h3>{account.activeAccount ? account.activeAccount.name : 'Gast-Modus'}</h3>
+                <div className="muted mono" style={{ fontSize: '0.8rem' }}>
+                  {account.activeAccount
+                    ? `${account.activeAccount.email} · ${account.activeAccount.role === 'admin' ? 'Admin' : 'Mitglied'}`
+                    : 'Nicht angemeldet'}
+                </div>
+              </div>
+            </div>
+            <div className="toolbar">
+              {account.activeAccount ? (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => account.signOut()}
+                >
+                  Abmelden (Mock)
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => account.switchAccount(account.accounts[0]?.id ?? '')}
+                >
+                  Anmelden
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="account-list">
+            {account.accounts.map((acc) => {
+              const isActive = account.activeAccount?.id === acc.id;
+              return (
+                <div key={acc.id} className="list-row">
+                  <div className="list-row-main">
+                    <span className={`account-avatar mono tone-${acc.tone}`} aria-hidden="true">
+                      {acc.initials}
+                    </span>
+                    <div className="list-row-content">
+                      <span className="list-row-title">
+                        {acc.name}{' '}
+                        {isActive && <span className="badge badge-ok">Aktiv</span>}
+                      </span>
+                      <span className="list-row-meta mono">{acc.email}</span>
+                    </div>
+                  </div>
+                  <div className="list-row-end">
+                    <button
+                      type="button"
+                      className="chip"
+                      onClick={() =>
+                        account.updateAccountRole(acc.id, acc.role === 'admin' ? 'member' : 'admin')
+                      }
+                    >
+                      {acc.role === 'admin' ? 'Admin' : 'Mitglied'}
+                    </button>
+                    {!isActive && (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => account.switchAccount(acc.id)}
+                      >
+                        Wechseln
+                      </button>
+                    )}
+                    {account.accounts.length > 1 && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-icon"
+                        aria-label={`${acc.name} entfernen`}
+                        onClick={() => account.removeAccount(acc.id)}
+                      >
+                        <Icon name="trash" size={15} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       <section className="card card-framed tone-1" aria-label="Hintergrund und Stimmung">
         <div className="card-titlebar">

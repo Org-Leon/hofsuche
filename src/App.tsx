@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppShell } from './components/AppShell';
+import { syncAccountsWithMembers, useAccount } from './core/account';
 import { getModuleById } from './core/registry';
 import { updateSkyAutoContext, useSkyScene } from './core/skyScene';
 import { useTheme } from './core/theme';
@@ -17,10 +18,16 @@ function readHashModuleId(): string {
 }
 
 export function App() {
-  // Initialisiert gespeichertes Farbschema, Live-Wetter und dynamische Himmel-Szene direkt beim Start
+  // Initialisiert gespeichertes Farbschema, Live-Wetter, Mock-Konto und dynamische Himmel-Szene
   useTheme();
   const weather = useWeather();
+  const account = useAccount();
   const { items: calendarEvents } = useCollection('calendarEvents');
+  const { items: members } = useCollection('members');
+
+  useEffect(() => {
+    syncAccountsWithMembers(members);
+  }, [members]);
 
   // Geburtstage aus dem Kalender für den heutigen Tag (Monat-Tag-Vergleich, jahresunabhängig)
   const [todayMmDd] = useState(() => {
@@ -81,6 +88,7 @@ export function App() {
       onSelectModule={navigate}
       pwa={pwa}
       sky={sky}
+      account={account}
       liveTemp={weather.snapshot?.current.temperature ?? null}
     >
       <ActiveComponent onNavigate={navigate} />

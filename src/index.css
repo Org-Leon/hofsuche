@@ -4840,3 +4840,166 @@ code {
   font-weight: 800;
   color: var(--ink);
 }
+
+/* ==========================================================================
+   Mock-Accounts (Kopfzeilen-Avatar, Switcher-Modal & Einstellungen)
+   ========================================================================== */
+
+.header-avatar-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid var(--contour);
+  color: var(--contour);
+  font-size: 0.82rem;
+  font-weight: 900;
+  box-shadow: 0 3px 0 var(--contour);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.header-avatar-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--contour);
+}
+
+.account-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 27, 38, 0.52);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.account-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+.account-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.account-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 2px solid var(--contour);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 2px 3px 0 var(--contour);
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.account-card:hover {
+  transform: translateY(-1px);
+  background: var(--bg-subtle);
+}
+
+.account-card.is-active {
+  background: var(--surface-elevated);
+  outline: 2.5px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.account-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 2px solid var(--contour);
+  color: var(--contour);
+  display: grid;
+  place-items: center;
+  font-size: 0.88rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.account-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.account-card-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.94rem;
+}
+
+.account-card-email {
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 6px;
+  border-top: 1.5px solid var(--line);
+}
+
+.account-settings-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-tone-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+}
+
+.account-tone-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2px solid var(--contour);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.account-tone-swatch.is-selected {
+  box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 5px var(--contour);
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-avatar-btn,
+  .account-card,
+  .account-tone-swatch {
+    transition: none;
+  }
+}

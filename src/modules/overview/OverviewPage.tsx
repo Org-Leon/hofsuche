@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
+import { useAccount } from '../../core/account';
 import { createDemoBackup } from '../../core/backup';
 import { db } from '../../core/db';
 import {
@@ -20,6 +21,7 @@ import { WeatherIcon } from '../weather/WeatherIcon';
 
 export function OverviewPage({ onNavigate }: ModulePageProps) {
   const weather = useWeather();
+  const { activeAccount } = useAccount();
   const { items: transactions, loading: txLoading } = useCollection('transactions');
   const { items: budgets, loading: budgetsLoading } = useCollection('budgets');
   const { items: shoppingItems, loading: shopLoading } = useCollection('shoppingItems');
@@ -41,6 +43,9 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
 
   const openShopping = shoppingItems.filter((item) => !item.checked);
   const openTasks = tasks.filter((task) => !task.done);
+  const myOpenTasksCount = activeAccount?.memberId
+    ? openTasks.filter((task) => task.assigneeId === activeAccount.memberId).length
+    : 0;
   const mentalSummary = computeMentalLoadSummary(members, responsibilities);
   const upcomingEvents = calendarEvents
     .filter((ev) => ev.date >= today)
@@ -80,7 +85,7 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
         <div className="page-title-row">
           <div>
             <div className="page-eyebrow">{formatTodayLong()}</div>
-            <h1>Übersicht</h1>
+            <h1>{activeAccount ? `Hallo, ${activeAccount.name}` : 'Übersicht'}</h1>
           </div>
           <SceneCompanionSlot slot="overviewHeader" size="md" />
         </div>
@@ -163,7 +168,8 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
           </span>
           <span className="stat-value">{openTasks.length}</span>
           <span className="stat-meta">
-            {openTasks.length === 1 ? 'offene Aufgabe' : 'offene Aufgaben'} ({tasks.length} gesamt)
+            {openTasks.length === 1 ? 'offene Aufgabe' : 'offene Aufgaben'}
+            {myOpenTasksCount > 0 ? ` · ${myOpenTasksCount} für dich` : ` (${tasks.length} gesamt)`}
           </span>
         </button>
 
