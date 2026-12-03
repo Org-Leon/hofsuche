@@ -299,6 +299,58 @@ describe('Formatierungs- und Registry-Helfer', () => {
     expect(newRes.nextState.activeAccountId).toBe(newRes.account.id);
   });
 
+  it('speichert Benachrichtigungen, dedupliziert per dedupeKey und markiert sie als gelesen', async () => {
+    const {
+      clearReadNotifications,
+      formatRelativeTime,
+      markAllNotificationsRead,
+      pushNotification,
+    } = await import('../notifications');
+
+    const db = createTestDb('notifications');
+
+    const first = await pushNotification(
+      {
+        moduleId: 'budgets',
+        title: 'Budget überschritten',
+        detail: 'Wohnen über Limit',
+        severity: 'warn',
+        actorName: 'Leon',
+        dedupeKey: 'budget-over:wohnen:2026-12',
+      },
+      db,
+    );
+    expect(first).not.toBeNull();
+    expect(first?.read).toBe(false);
+
+    // Doppelte Meldung mit gleichem dedupeKey wird ignoriert
+    const duplicate = await pushNotification(
+      {
+        moduleId: 'budgets',
+        title: 'Budget überschritten',
+        detail: 'Wohnen über Limit',
+        severity: 'warn',
+        dedupeKey: 'budget-over:wohnen:2026-12',
+      },
+      db,
+    );
+    expect(duplicate).toBeNull();
+    expect(await db.getAll('notifications')).toHaveLength(1);
+
+    await markAllNotificationsRead(db);
+    const afterRead = await db.getAll('notifications');
+    expect(afterRead[0].read).toBe(true);
+
+    await clearReadNotifications(db);
+    expect(await db.getAll('notifications')).toHaveLength(0);
+
+    const nowMs = Date.parse('2026-12-03T14:00:00.000Z');
+    expect(formatRelativeTime('2026-12-03T13:59:40.000Z', nowMs)).toBe('gerade eben');
+    expect(formatRelativeTime('2026-12-03T13:45:00.000Z', nowMs)).toBe('vor 15 Min.');
+    expect(formatRelativeTime('2026-12-03T11:00:00.000Z', nowMs)).toBe('vor 3 Std.');
+    expect(formatRelativeTime('2026-12-02T11:00:00.000Z', nowMs)).toBe('gestern');
+  });
+
   it('berechnet Monatsbudgets gegen Haushaltsbuch-Ausgaben, unbudgetierte Kategorien und Spartöpfe', async () => {
     const { computeMonthlyBudgetOverview, computeProjectBudgetStatus } = await import(
       '../../modules/budgets/budgetMath'

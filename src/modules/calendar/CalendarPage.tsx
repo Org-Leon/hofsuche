@@ -3,7 +3,8 @@ import type { ChangeEvent, FormEvent, PointerEvent as ReactPointerEvent } from '
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
-import { createId, todayIso } from '../../core/format';
+import { createId, formatDate, todayIso } from '../../core/format';
+import { pushNotification } from '../../core/notifications';
 import { GIFT_STATUSES } from '../../core/types';
 import type { CalendarEvent, GiftIdea } from '../../core/types';
 import { useCollection } from '../../core/useCollection';
@@ -559,6 +560,15 @@ export function CalendarPage() {
     setSelectedEventId(created.id);
     setCreateDraft((prev) => ({ ...prev, open: false }));
     showToast(`✓ „${created.title}“ angelegt`);
+    void pushNotification({
+      moduleId: 'calendar',
+      title:
+        created.category === 'birthday'
+          ? `Geburtstag eingetragen: ${created.title}`
+          : `Neuer Termin: ${created.title}`,
+      detail: `${formatDate(created.date)}${created.start ? ` · ${created.start} Uhr` : ' · Ganztägig'}`,
+      severity: 'info',
+    });
   }
 
   async function handleEditSubmit(evt: FormEvent<HTMLFormElement>) {
@@ -640,6 +650,12 @@ export function CalendarPage() {
       });
     }
     showToast(`✓ ${parsed.length} ${parsed.length === 1 ? 'Termin' : 'Termine'} importiert`);
+    void pushNotification({
+      moduleId: 'calendar',
+      title: `.ics-Import abgeschlossen`,
+      detail: `${parsed.length} ${parsed.length === 1 ? 'Termin' : 'Termine'} in den Kalender übernommen.`,
+      severity: 'ok',
+    });
   }
 
   // Monats-Gitter (42 Tage ab Montag)

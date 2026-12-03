@@ -6,6 +6,7 @@ import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { useAccount } from '../../core/account';
 import { createDemoBackup, downloadJsonBackup, validateBackupPayload } from '../../core/backup';
 import { db } from '../../core/db';
+import { pushNotification } from '../../core/notifications';
 import { getRegisteredModules } from '../../core/registry';
 import { SKY_SCENES, SKY_SCENE_IDS, useSkyScene } from '../../core/skyScene';
 import type { SkyScenePreference } from '../../core/skyScene';
@@ -50,11 +51,16 @@ export function SettingsPage() {
       const parsed: unknown = JSON.parse(text);
       const validated = validateBackupPayload(parsed);
       const count = await db.importAll(validated, importMode);
+      const modeText = importMode === 'replace' ? 'wiederhergestellt' : 'zusammengeführt';
       setFeedback({
         tone: 'ok',
-        text: `Import abgeschlossen: ${count} Einträge wurden ${
-          importMode === 'replace' ? 'wiederhergestellt' : 'zusammengeführt'
-        }.`,
+        text: `Import abgeschlossen: ${count} Einträge wurden ${modeText}.`,
+      });
+      void pushNotification({
+        moduleId: 'settings',
+        title: 'Backup importiert',
+        detail: `${count} Einträge wurden ${modeText}.`,
+        severity: 'ok',
       });
     } catch (err) {
       setFeedback({

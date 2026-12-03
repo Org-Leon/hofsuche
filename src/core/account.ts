@@ -107,6 +107,12 @@ function writeStoredState(state: StoredAccountState): void {
 let sharedState: StoredAccountState = readStoredState();
 const listeners = new Set<() => void>();
 
+/** Liefert den Namen des aktuell angemeldeten Mock-Kontos (oder undefined im Gast-Modus) */
+export function getActiveAccountName(): string | undefined {
+  if (!sharedState.activeAccountId) return undefined;
+  return sharedState.accounts.find((a) => a.id === sharedState.activeAccountId)?.name;
+}
+
 function commitState(next: StoredAccountState): void {
   sharedState = next;
   writeStoredState(next);

@@ -2,6 +2,7 @@ import { DB_SCHEMA_VERSION } from './db';
 import { createId, currentMonthIso, todayIso } from './format';
 import { STORE_NAMES } from './types';
 import type {
+  AppNotification,
   BackupPayload,
   BudgetPot,
   CalendarEvent,
@@ -506,6 +507,43 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
     },
   ];
 
+  const notifications: AppNotification[] = [
+    {
+      id: createId(),
+      moduleId: 'budgets',
+      title: 'Budget „Wohnen“ überschritten',
+      detail: '1.038,50 € von 950,00 € verbraucht (+88,50 € über Limit)',
+      severity: 'warn',
+      actorName: 'Haushaltsbuch',
+      read: false,
+      dedupeKey: `demo-budget-wohnen:${month}`,
+      createdAt: new Date(now.getTime() - 18 * 60 * 1000).toISOString(),
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      moduleId: 'chess',
+      title: 'Schach: Mira spielte Bc5',
+      detail: 'Leon ist jetzt am Zug · „Dein Zug beim nächsten Kaffee ☕“',
+      severity: 'info',
+      actorName: 'Mira',
+      read: false,
+      createdAt: new Date(now.getTime() - 75 * 60 * 1000).toISOString(),
+      updatedAt: isoNow,
+    },
+    {
+      id: createId(),
+      moduleId: 'tasks',
+      title: 'Aufgabe erledigt: Blumen gießen',
+      detail: 'Wohnzimmer · Wöchentlich',
+      severity: 'ok',
+      actorName: 'Mira',
+      read: true,
+      createdAt: new Date(now.getTime() - 5 * 60 * 60 * 1000).toISOString(),
+      updatedAt: isoNow,
+    },
+  ];
+
   return {
     app: 'haushaltsplaner',
     schemaVersion: DB_SCHEMA_VERSION,
@@ -519,6 +557,7 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       calendarEvents,
       budgets,
       chessGames,
+      notifications,
     },
   };
 }

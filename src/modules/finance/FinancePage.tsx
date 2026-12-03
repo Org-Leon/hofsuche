@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
+import { db } from '../../core/db';
 import {
   currentMonthIso,
   formatCurrency,
@@ -11,8 +12,10 @@ import {
   shiftMonth,
   todayIso,
 } from '../../core/format';
+import { pushNotification } from '../../core/notifications';
 import { useCollection } from '../../core/useCollection';
 import type { TransactionType } from '../../core/types';
+import { computeMonthlyBudgetStatus } from '../budgets/budgetMath';
 
 const EXPENSE_CATEGORIES = [
   'Wohnen',
@@ -57,14 +60,45 @@ export function FinancePage() {
     const parsedAmount = Number(amountInput.replace(',', '.'));
     if (!title.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) return;
 
-    await add({
+    const cleanAmount = Math.round(parsedAmount * 100) / 100;
+    const cleanDate = date || todayIso();
+    const created = await add({
       type,
       title: title.trim(),
-      amount: Math.round(parsedAmount * 100) / 100,
+      amount: cleanAmount,
       category,
-      date: date || todayIso(),
+      date: cleanDate,
       recurring,
     });
+
+    if (recurring) {
+      void pushNotification({
+        moduleId: 'finance',
+        title: `Neue Fixkosten: ${created.title}`,
+        detail: `${formatCurrency(cleanAmount)} · ${category} (wiederkehrend)`,
+        severity: 'info',
+      });
+    }
+
+    // Automatische Warnung, falls durch diese Ausgabe ein Monatsbudget überschritten wird
+    if (type === 'expense') {
+      const txMonth = cleanDate.slice(0, 7);
+      const allBudgets = await db.getAll('budgets');
+      const matching = allBudgets.filter((b) => b.kind === 'monthly' && b.category === category);
+      const updatedTxList = [...items, created];
+      for (const pot of matching) {
+        const status = computeMonthlyBudgetStatus(pot, updatedTxList, txMonth);
+        if (status.state === 'over') {
+          void pushNotification({
+            moduleId: 'budgets',
+            title: `Budget „${pot.title}“ überschritten`,
+            detail: `${formatCurrency(status.spent)} von ${formatCurrency(pot.limit)} (${formatMonthLabel(txMonth)})`,
+            severity: 'warn',
+            dedupeKey: `budget-over:${pot.id}:${txMonth}`,
+          });
+        }
+      }
+    }
 
     setTitle('');
     setAmountInput('');

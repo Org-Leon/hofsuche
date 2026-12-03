@@ -4,13 +4,14 @@ import type { AccountHookState } from '../core/account';
 import { buildNavGroups, findNavSectionForModule } from '../core/navigation';
 import { SKY_SCENE_IDS } from '../core/skyScene';
 import type { SkyScenePreference, SkySceneState } from '../core/skyScene';
-import type { AppModule } from '../core/types';
+import type { AppModule, AppNotification } from '../core/types';
 import type { PwaState } from '../core/usePwa';
 import { formatTemperature } from '../core/weather';
 import { AccountModal } from './AccountModal';
 import { AmbientLedge } from './AmbientLedge';
 import { ChristmasGarland } from './ChristmasGarland';
 import { Icon } from './Icon';
+import { NotificationModal } from './NotificationModal';
 import { SkyBackdrop } from './SkyBackdrop';
 
 interface AppShellProps {
@@ -20,6 +21,9 @@ interface AppShellProps {
   pwa: PwaState;
   sky: SkySceneState;
   account: AccountHookState;
+  notifications: readonly AppNotification[];
+  onReadNotification: (id: string) => void;
+  onRemoveNotification: (id: string) => void;
   liveTemp?: number | null;
   children: ReactNode;
 }
@@ -33,10 +37,18 @@ export function AppShell({
   pwa,
   sky,
   account,
+  notifications,
+  onReadNotification,
+  onRemoveNotification,
   liveTemp = null,
   children,
 }: AppShellProps) {
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [notifModalOpen, setNotifModalOpen] = useState(false);
+  const unreadNotifCount = useMemo(
+    () => notifications.filter((n) => !n.read).length,
+    [notifications],
+  );
   const navGroups = useMemo(() => buildNavGroups(modules), [modules]);
   const activeSection = useMemo(
     () => findNavSectionForModule(navGroups, activeModuleId),
@@ -143,6 +155,30 @@ export function AppShell({
                   <span>{formatTemperature(liveTemp)}</span>
                 </button>
               )}
+
+              <button
+                type="button"
+                id="btn-notifications"
+                className="header-icon-btn notif-bell-btn"
+                aria-label={
+                  unreadNotifCount > 0
+                    ? `Mitteilungen (${unreadNotifCount} ungelesen)`
+                    : 'Mitteilungen öffnen'
+                }
+                title={
+                  unreadNotifCount > 0
+                    ? `${unreadNotifCount} ungelesene Mitteilungen`
+                    : 'Mitteilungen'
+                }
+                onClick={() => setNotifModalOpen(true)}
+              >
+                <Icon name="bell" size={17} />
+                {unreadNotifCount > 0 && (
+                  <span className="notif-badge mono" aria-hidden="true">
+                    {unreadNotifCount > 9 ? '9+' : unreadNotifCount}
+                  </span>
+                )}
+              </button>
 
               <button
                 type="button"
@@ -297,6 +333,18 @@ export function AppShell({
         open={accountModalOpen || account.signedOut}
         account={account}
         onClose={() => setAccountModalOpen(false)}
+      />
+
+      <NotificationModal
+        open={notifModalOpen}
+        notifications={notifications}
+        onClose={() => setNotifModalOpen(false)}
+        onSelectNotification={(item) => {
+          if (!item.read) onReadNotification(item.id);
+          setNotifModalOpen(false);
+          onSelectModule(item.moduleId);
+        }}
+        onRemoveNotification={onRemoveNotification}
       />
     </>
   );

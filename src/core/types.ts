@@ -15,6 +15,7 @@ export const STORE_NAMES = [
   'calendarEvents',
   'budgets',
   'chessGames',
+  'notifications',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
@@ -133,6 +134,21 @@ export interface ChessGameRecord extends BaseRecord {
   note?: string;
 }
 
+export type NotificationSeverity = 'info' | 'ok' | 'warn';
+
+export interface AppNotification extends BaseRecord {
+  /** Zielmodul für 1-Klick-Navigation (z. B. 'tasks', 'budgets', 'chess', 'weather') */
+  moduleId: string;
+  title: string;
+  detail: string;
+  severity: NotificationSeverity;
+  /** Name des auslösenden Kontos (Mock-Account), falls vorhanden */
+  actorName?: string;
+  read: boolean;
+  /** Optionaler Schlüssel gegen doppelte Hinweise (z. B. Budgetlimit oder DWD-Warnung) */
+  dedupeKey?: string;
+}
+
 export interface StoreTypeMap {
   transactions: Transaction;
   shoppingItems: ShoppingItem;
@@ -142,6 +158,7 @@ export interface StoreTypeMap {
   calendarEvents: CalendarEvent;
   budgets: BudgetPot;
   chessGames: ChessGameRecord;
+  notifications: AppNotification;
 }
 
 export interface BackupPayload {
@@ -172,7 +189,8 @@ export type IconName =
   | 'cloudSun'
   | 'piggyBank'
   | 'chess'
-  | 'user';
+  | 'user'
+  | 'bell';
 
 export const NAV_SECTION_IDS = ['start', 'shopping', 'tasks', 'calendar', 'finance'] as const;
 export type NavSectionId = (typeof NAV_SECTION_IDS)[number];

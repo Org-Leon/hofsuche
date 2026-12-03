@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
+import { pushNotification } from '../../core/notifications';
 import type { ShoppingItem } from '../../core/types';
 import { useCollection } from '../../core/useCollection';
 import { BioBadge } from './BioBadge';
@@ -214,6 +215,14 @@ export function ShoppingPage() {
     const checkedItems = items.filter((item) => item.checked);
     for (const item of checkedItems) {
       await remove(item.id);
+    }
+    if (checkedItems.length > 0) {
+      void pushNotification({
+        moduleId: 'shopping',
+        title: `Einkauf abgeschlossen (${checkedItems.length})`,
+        detail: `${checkedItems.length} erledigte ${checkedItems.length === 1 ? 'Artikel' : 'Artikel'} von der Liste entfernt.`,
+        severity: 'ok',
+      });
     }
   }
 

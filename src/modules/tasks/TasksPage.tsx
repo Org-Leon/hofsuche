@@ -5,6 +5,7 @@ import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { useAccount } from '../../core/account';
 import { formatDate, todayIso } from '../../core/format';
+import { pushNotification } from '../../core/notifications';
 import { PERSON_TONES } from '../../core/types';
 import type { HouseholdMember, PersonTone, TaskFrequency } from '../../core/types';
 import { useCollection } from '../../core/useCollection';
@@ -74,8 +75,10 @@ export function TasksPage() {
     event.preventDefault();
     if (!title.trim()) return;
 
+    const cleanTitle = title.trim();
+    const targetMember = resolveAssignee(assigneeId);
     await add({
-      title: title.trim(),
+      title: cleanTitle,
       area,
       frequency,
       dueDate,
@@ -83,14 +86,32 @@ export function TasksPage() {
       assigneeId: assigneeId || null,
     });
 
+    if (targetMember) {
+      void pushNotification({
+        moduleId: 'tasks',
+        title: `Neue Aufgabe für ${targetMember.name}`,
+        detail: `${cleanTitle} (${area})`,
+        severity: 'info',
+      });
+    }
+
     setTitle('');
   }
 
   async function handleToggle(id: string, currentlyDone: boolean) {
+    const task = items.find((t) => t.id === id);
     await update(id, {
       done: !currentlyDone,
       lastCompletedAt: !currentlyDone ? new Date().toISOString() : undefined,
     });
+    if (!currentlyDone && task) {
+      void pushNotification({
+        moduleId: 'tasks',
+        title: `Aufgabe erledigt: ${task.title}`,
+        detail: `${task.area} · ${FREQUENCY_LABELS[task.frequency]}`,
+        severity: 'ok',
+      });
+    }
   }
 
   async function handleAddMember(event: FormEvent) {

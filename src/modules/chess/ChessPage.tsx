@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
+import { pushNotification } from '../../core/notifications';
 import type {
   ChessGameRecord,
   ChessMode,
@@ -181,6 +182,28 @@ export function ChessPage() {
       moves: [...activeGame.moves, moveRec],
       lastMoveAt: nowIso,
     });
+
+    const nextStatus = getGameStatus(nextState);
+    const moverName = state.turn === 'w' ? activeGame.whiteName : activeGame.blackName;
+    const nextPlayerName = state.turn === 'w' ? activeGame.blackName : activeGame.whiteName;
+
+    if (nextStatus.kind === 'checkmate') {
+      void pushNotification({
+        moduleId: 'chess',
+        title: `Schachmatt! ${moverName} gewinnt`,
+        detail: `Entscheidender Zug: ${san}`,
+        severity: 'ok',
+        actorName: moverName,
+      });
+    } else if (activeGame.mode === 'local') {
+      void pushNotification({
+        moduleId: 'chess',
+        title: `Schach: ${moverName} spielte ${san}`,
+        detail: `${nextPlayerName} ist jetzt am Zug.`,
+        severity: 'info',
+        actorName: moverName,
+      });
+    }
   }
 
   function handleSquareClick(sq: number) {

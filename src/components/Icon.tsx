@@ -127,6 +127,12 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
     </>
   ),
+  bell: (
+    <>
+      <path d="M6.5 16.5h11l-1.3-2.2V10a4.2 4.2 0 1 0-8.4 0v4.3l-1.3 2.2Z" />
+      <path d="M10 19a2 2 0 0 0 4 0" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 19 }: IconProps) {

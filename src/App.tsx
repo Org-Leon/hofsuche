@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import { syncAccountsWithMembers, useAccount } from './core/account';
+import { pushNotification } from './core/notifications';
 import { getModuleById } from './core/registry';
 import { updateSkyAutoContext, useSkyScene } from './core/skyScene';
 import { useTheme } from './core/theme';
@@ -24,6 +25,11 @@ export function App() {
   const account = useAccount();
   const { items: calendarEvents } = useCollection('calendarEvents');
   const { items: members } = useCollection('members');
+  const {
+    items: notifications,
+    update: updateNotification,
+    remove: removeNotification,
+  } = useCollection('notifications');
 
   useEffect(() => {
     syncAccountsWithMembers(members);
@@ -50,6 +56,21 @@ export function App() {
       birthdayTitles: todayBirthdayTitles,
     });
   }, [weatherSnapshot, todayBirthdayTitles]);
+
+  // Amtliche DWD-Wetterwarnungen automatisch (dedupliziert) als wichtige Mitteilung vermerken
+  useEffect(() => {
+    if (!weatherSnapshot || weatherSnapshot.alerts.length === 0) return;
+    for (const alert of weatherSnapshot.alerts) {
+      void pushNotification({
+        moduleId: 'weather',
+        title: `DWD-Warnung: ${alert.event}`,
+        detail: `${weatherSnapshot.location.name} · ${alert.headline}`,
+        severity: 'warn',
+        actorName: 'DWD Wetter',
+        dedupeKey: `dwd-alert:${alert.id}`,
+      });
+    }
+  }, [weatherSnapshot]);
 
   const sky = useSkyScene();
   const pwa = usePwa();
@@ -89,6 +110,9 @@ export function App() {
       pwa={pwa}
       sky={sky}
       account={account}
+      notifications={notifications}
+      onReadNotification={(id) => void updateNotification(id, { read: true })}
+      onRemoveNotification={(id) => void removeNotification(id)}
       liveTemp={weather.snapshot?.current.temperature ?? null}
     >
       <ActiveComponent onNavigate={navigate} />

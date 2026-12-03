@@ -10,6 +10,7 @@ import {
   formatMonthLabel,
   shiftMonth,
 } from '../../core/format';
+import { pushNotification } from '../../core/notifications';
 import type { BudgetKind, BudgetPot, ModulePageProps } from '../../core/types';
 import { useCollection } from '../../core/useCollection';
 import {
@@ -112,8 +113,17 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
 
   async function saveEditLimit(id: string) {
     const nextLimit = parseEuro(editingLimitValue);
+    const targetPot = budgets.find((b) => b.id === id);
     if (Number.isFinite(nextLimit) && nextLimit > 0) {
       await update(id, { limit: nextLimit });
+      if (targetPot && nextLimit !== targetPot.limit) {
+        void pushNotification({
+          moduleId: 'budgets',
+          title: `Budgetlimit geändert: ${targetPot.title}`,
+          detail: `Neues Monatslimit: ${formatCurrency(nextLimit)} (vorher ${formatCurrency(targetPot.limit)})`,
+          severity: 'info',
+        });
+      }
     }
     setEditingLimitId(null);
     setEditingLimitValue('');
@@ -123,6 +133,15 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
     if (!Number.isFinite(delta) || delta === 0) return;
     const nextSaved = Math.max(0, Math.round((pot.saved + delta) * 100) / 100);
     await update(pot.id, { saved: nextSaved });
+    if (pot.saved < pot.limit && nextSaved >= pot.limit && pot.limit > 0) {
+      void pushNotification({
+        moduleId: 'budgets',
+        title: `Sparziel erreicht: ${pot.title}`,
+        detail: `${formatCurrency(nextSaved)} von ${formatCurrency(pot.limit)} angespart.`,
+        severity: 'ok',
+        dedupeKey: `project-reached:${pot.id}`,
+      });
+    }
   }
 
   async function handleCustomDeltaSubmit(event: FormEvent, pot: BudgetPot) {
