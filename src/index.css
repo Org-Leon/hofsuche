@@ -352,80 +352,9 @@
 
 /* ==========================================================================
    Dark Mode (Lebendiger Nachthimmel + farbige dunkle Kacheln)
+   data-theme="dark" wird sowohl bei „Dunkel“ als auch bei „System“ (OS Dark)
+   explizit über src/core/theme.ts gesetzt — kein Konflikt mit Szenen-Kaskade.
    ========================================================================== */
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --sky-gradient: linear-gradient(180deg, #0b1829 0%, #142c47 48%, #1e4266 85%, #112336 100%);
-    --hero-ink: #f2f7fc;
-    --hero-muted: rgba(220, 234, 248, 0.85);
-
-    --bg: #0f1a27;
-    --bg-subtle: #182738;
-    --surface-sheet: rgba(18, 29, 43, 0.9);
-    --surface-sheet-border: rgba(100, 152, 206, 0.38);
-    --surface: #172536;
-    --surface-elevated: #1e3045;
-    --surface-titlebar: #1e3248;
-    --titlebar-stripe: rgba(255, 255, 255, 0.07);
-
-    --ink: #eef5fc;
-    --ink-secondary: #bfd2e6;
-    --muted: #8ea5be;
-    --line: #2a4059;
-    --line-strong: #426184;
-    --contour: #08101a;
-
-    --brand-bg: #2780c9;
-    --brand-ink: #ffffff;
-    --brand-border: #76c8ff;
-
-    --nav-active-bg: #38a3eb;
-    --nav-active-ink: #081320;
-
-    --accent: #5cb8f5;
-    --accent-hover: #7cc7f8;
-    --accent-soft: #1a3752;
-    --accent-ink: #081320;
-
-    --lcd-bg: linear-gradient(180deg, #2c3520 0%, #232c19 100%);
-    --lcd-border: #b8a346;
-    --lcd-ink: #f7e699;
-
-    --ok: #5cd497;
-    --ok-soft: #163829;
-    --danger: #f27e7e;
-    --danger-soft: #3d1e23;
-    --warn: #f0b55a;
-    --warn-soft: #3a2d18;
-
-    --tone-1-bg: linear-gradient(160deg, #16324d 0%, #172536 100%);
-    --tone-1-bar: #1b3b5a;
-    --tone-1-border: #326492;
-    --tone-1-solid: #38a3eb;
-    --tone-1-ink: #081320;
-    --tone-1-text: #8cd1ff;
-
-    --tone-2-bg: linear-gradient(160deg, #3b3016 0%, #1d2532 100%);
-    --tone-2-bar: #443719;
-    --tone-2-border: #80682d;
-    --tone-2-solid: #f4c138;
-    --tone-2-ink: #141b26;
-    --tone-2-text: #ffe085;
-
-    --tone-3-bg: linear-gradient(160deg, #3e221d 0%, #1d2432 100%);
-    --tone-3-bar: #4a2822;
-    --tone-3-border: #8c4a3d;
-    --tone-3-solid: #f07d52;
-    --tone-3-ink: #141b26;
-    --tone-3-text: #ffb79c;
-
-    --shadow-sheet: 0 26px 64px -12px rgba(0, 0, 0, 0.62);
-    --shadow-card: 0 3px 0 rgba(0, 0, 0, 0.35);
-
-    color-scheme: dark;
-  }
-}
 
 :root[data-theme='dark'] {
   --sky-gradient: linear-gradient(180deg, #0b1829 0%, #142c47 48%, #1e4266 85%, #112336 100%);
@@ -436,6 +365,7 @@
   --bg-subtle: #182738;
   --surface-sheet: rgba(18, 29, 43, 0.9);
   --surface-sheet-border: rgba(100, 152, 206, 0.38);
+  --surface-sheet-trim: #38a3eb;
   --surface: #172536;
   --surface-elevated: #1e3045;
   --surface-titlebar: #1e3248;
@@ -459,6 +389,10 @@
   --accent-hover: #7cc7f8;
   --accent-soft: #1a3752;
   --accent-ink: #081320;
+
+  --accent-warm: #ffd447;
+  --accent-warm-hover: #f5c326;
+  --accent-warm-ink: #141b26;
 
   --lcd-bg: linear-gradient(180deg, #2c3520 0%, #232c19 100%);
   --lcd-border: #b8a346;
@@ -498,49 +432,240 @@
   color-scheme: dark;
 }
 
-/* Weihnachten im Dark Mode: Tannengrün, Weihnachtsrot & Warmgold */
+/* 🌧️ Regen im Dark Mode: Tiefes Sturm-Aquamarin, Schieferblau & Regenmantel-Gold */
+:root[data-theme='dark'][data-scene='rain'] {
+  --sky-gradient: linear-gradient(180deg, #0d1d29 0%, #163244 48%, #214961 84%, #132836 100%);
+  --bg: #0f1e29;
+  --bg-subtle: #172c3a;
+  --surface-sheet: rgba(15, 30, 41, 0.91);
+  --surface-sheet-border: rgba(94, 179, 198, 0.42);
+  --surface-sheet-trim: #2e9bb0;
+  --surface: #152836;
+  --surface-elevated: #1c3445;
+  --surface-titlebar: #1a3344;
+  --line: #28475c;
+  --line-strong: #3e6c8a;
+  --contour: #071219;
+
+  --brand-bg: #1e6b85;
+  --brand-border: #7ad0e0;
+  --nav-active-bg: #2993a8;
+  --nav-active-ink: #ffffff;
+  --accent: #5ec7d9;
+  --accent-hover: #7fd6e5;
+  --accent-soft: #173a47;
+  --accent-ink: #071920;
+  --accent-warm: #f7c744;
+  --accent-warm-hover: #f2b728;
+  --accent-warm-ink: #141b26;
+
+  --lcd-bg: linear-gradient(180deg, #16333c 0%, #10262d 100%);
+  --lcd-border: #68c5d6;
+  --lcd-ink: #c9f2fa;
+
+  --tone-1-bg: linear-gradient(160deg, #14363d 0%, #152836 100%);
+  --tone-1-bar: #1a444d;
+  --tone-1-border: #2f7b8a;
+  --tone-1-solid: #28a6bc;
+  --tone-1-ink: #ffffff;
+  --tone-1-text: #8ce5f2;
+
+  --tone-2-bg: linear-gradient(160deg, #1a2d4d 0%, #152638 100%);
+  --tone-2-bar: #223961;
+  --tone-2-border: #436eb5;
+  --tone-2-solid: #5588e0;
+  --tone-2-ink: #ffffff;
+  --tone-2-text: #a8c7ff;
+
+  --tone-3-bg: linear-gradient(160deg, #2d2247 0%, #1b2236 100%);
+  --tone-3-bar: #392b59;
+  --tone-3-border: #6c53a8;
+  --tone-3-solid: #8b6ee0;
+  --tone-3-ink: #ffffff;
+  --tone-3-text: #cabaff;
+}
+
+/* 🌅 Herbst im Dark Mode: Warme Abenddämmerung, Terrakotta & Bernstein */
+:root[data-theme='dark'][data-scene='autumn'] {
+  --sky-gradient: linear-gradient(180deg, #1a1829 0%, #3d212b 45%, #5c2e24 82%, #241614 100%);
+  --bg: #1d1412;
+  --bg-subtle: #2b1d19;
+  --surface-sheet: rgba(31, 21, 18, 0.92);
+  --surface-sheet-border: rgba(229, 152, 118, 0.44);
+  --surface-sheet-trim: #d45a32;
+  --surface: #271a16;
+  --surface-elevated: #33221d;
+  --surface-titlebar: #34211b;
+  --titlebar-stripe: rgba(255, 224, 190, 0.06);
+  --ink: #fbf2ea;
+  --ink-secondary: #dec6b4;
+  --muted: #b09380;
+  --line: #4a3128;
+  --line-strong: #6e4a3d;
+  --contour: #120a08;
+
+  --brand-bg: #b84a28;
+  --brand-border: #f0b56c;
+  --nav-active-bg: #d45a32;
+  --nav-active-ink: #ffffff;
+  --accent: #f08a5d;
+  --accent-hover: #f5a17a;
+  --accent-soft: #42241b;
+  --accent-ink: #1a0d09;
+  --accent-warm: #f2b43b;
+  --accent-warm-hover: #e5a325;
+  --accent-warm-ink: #1d1412;
+
+  --lcd-bg: linear-gradient(180deg, #3f2d14 0%, #2e200e 100%);
+  --lcd-border: #e5b75a;
+  --lcd-ink: #ffe5a8;
+
+  --tone-1-bg: linear-gradient(160deg, #402e14 0%, #271b16 100%);
+  --tone-1-bar: #4f3918;
+  --tone-1-border: #99722c;
+  --tone-1-solid: #e59e24;
+  --tone-1-ink: #1d1412;
+  --tone-1-text: #ffd98a;
+
+  --tone-2-bg: linear-gradient(160deg, #452119 0%, #271a16 100%);
+  --tone-2-bar: #54281f;
+  --tone-2-border: #a34d38;
+  --tone-2-solid: #e06840;
+  --tone-2-ink: #ffffff;
+  --tone-2-text: #ffb99e;
+
+  --tone-3-bg: linear-gradient(160deg, #3d1c2e 0%, #261a20 100%);
+  --tone-3-bar: #4d2239;
+  --tone-3-border: #94436e;
+  --tone-3-solid: #c75b93;
+  --tone-3-ink: #ffffff;
+  --tone-3-text: #f5b3d5;
+}
+
+/* 🎄 Weihnachten im Dark Mode: Tannengrün, Weihnachtsrot & Warmgold */
 :root[data-theme='dark'][data-scene='christmas'] {
-  --sky-gradient: linear-gradient(180deg, #081a14 0%, #103327 52%, #194a39 100%);
-  --surface-sheet: rgba(15, 31, 25, 0.92);
-  --surface-sheet-border: rgba(217, 174, 76, 0.55);
+  --sky-gradient: linear-gradient(180deg, #071712 0%, #0e2e23 50%, #174535 100%);
+  --hero-ink: #f7faf7;
+  --hero-muted: rgba(255, 248, 224, 0.88);
+
+  --bg: #0b1e17;
+  --bg-subtle: #143025;
+  --surface-sheet: rgba(13, 29, 23, 0.92);
+  --surface-sheet-border: rgba(217, 174, 76, 0.52);
   --surface-sheet-trim: #c42d34;
-  --surface: #142a21;
-  --surface-elevated: #1c382d;
-  --surface-titlebar: #1a382c;
-  --line: #284b3e;
-  --line-strong: #3d6f5c;
+  --surface: #122820;
+  --surface-elevated: #1a372c;
+  --surface-titlebar: #18362a;
+  --titlebar-stripe: rgba(255, 238, 194, 0.06);
+
+  --ink: #f2f8f4;
+  --ink-secondary: #c5ddd0;
+  --muted: #93b3a3;
+  --line: #274a3c;
+  --line-strong: #3d6e5a;
+  --contour: #06120d;
+
   --brand-bg: #175c41;
+  --brand-ink: #fffdf8;
   --brand-border: #d9ae4c;
+  --brand-accent: #ffd859;
+
   --nav-active-bg: #c42d34;
   --nav-active-ink: #ffffff;
-  --accent: #69c297;
-  --accent-soft: #1a3f2f;
-  --accent-warm: #c42d34;
-  --accent-warm-ink: #fffdf8;
-  --lcd-bg: linear-gradient(180deg, #42191c 0%, #331316 100%);
-  --lcd-border: #d9ae4c;
-  --lcd-ink: #ffd8d9;
 
-  --tone-1-bg: linear-gradient(160deg, #163d2d 0%, #142a21 100%);
+  --accent: #69c297;
+  --accent-hover: #83d1ac;
+  --accent-soft: #1a3f2f;
+  --accent-ink: #081a13;
+
+  --accent-warm: #c42d34;
+  --accent-warm-hover: #d83b43;
+  --accent-warm-ink: #fffdf8;
+
+  --lcd-bg: linear-gradient(180deg, #42191c 0%, #301215 100%);
+  --lcd-border: #d9ae4c;
+  --lcd-ink: #ffe0e1;
+
+  --ok: #65d69f;
+  --ok-soft: #143929;
+  --danger: #f57a80;
+  --danger-soft: #3e191e;
+  --warn: #f0be59;
+  --warn-soft: #3b2d14;
+
+  --tone-1-bg: linear-gradient(160deg, #163d2d 0%, #122820 100%);
   --tone-1-bar: #1b4a37;
   --tone-1-border: #367d5f;
   --tone-1-solid: #2fa071;
   --tone-1-ink: #ffffff;
   --tone-1-text: #8de6bc;
 
-  --tone-2-bg: linear-gradient(160deg, #421b1e 0%, #1d2623 100%);
+  --tone-2-bg: linear-gradient(160deg, #421b1e 0%, #1b2421 100%);
   --tone-2-bar: #522125;
   --tone-2-border: #9c3b41;
   --tone-2-solid: #d9434a;
   --tone-2-ink: #ffffff;
   --tone-2-text: #ffa8ac;
 
-  --tone-3-bg: linear-gradient(160deg, #403214 0%, #1c2821 100%);
+  --tone-3-bg: linear-gradient(160deg, #403214 0%, #1a2720 100%);
   --tone-3-bar: #4f3d19;
   --tone-3-border: #967731;
   --tone-3-solid: #e3ad36;
   --tone-3-ink: #13291e;
   --tone-3-text: #ffe094;
+}
+
+/* 🎉 Geburtstag / Festtag im Dark Mode: Nacht-Türkis, Konfetti-Pink & Festgold */
+:root[data-theme='dark'][data-scene='birthday'] {
+  --sky-gradient: linear-gradient(180deg, #0d1d2e 0%, #15354a 48%, #2a2448 86%, #141c2b 100%);
+  --bg: #101b29;
+  --bg-subtle: #18293b;
+  --surface-sheet: rgba(17, 29, 43, 0.91);
+  --surface-sheet-border: rgba(232, 76, 124, 0.45);
+  --surface-sheet-trim: #e84c7c;
+  --surface: #162638;
+  --surface-elevated: #1e3247;
+  --surface-titlebar: #222d44;
+  --line: #2d425c;
+  --line-strong: #46658a;
+  --contour: #08101a;
+
+  --brand-bg: #e84c7c;
+  --brand-border: #ffd447;
+  --nav-active-bg: #16a696;
+  --nav-active-ink: #ffffff;
+  --accent: #4dd4c2;
+  --accent-hover: #70e0d1;
+  --accent-soft: #153c3b;
+  --accent-ink: #071d1b;
+  --accent-warm: #ffd447;
+  --accent-warm-hover: #f5c326;
+  --accent-warm-ink: #141b26;
+
+  --lcd-bg: linear-gradient(180deg, #451c30 0%, #331323 100%);
+  --lcd-border: #f08cb0;
+  --lcd-ink: #ffd4e5;
+
+  --tone-1-bg: linear-gradient(160deg, #133b38 0%, #162638 100%);
+  --tone-1-bar: #194a46;
+  --tone-1-border: #2f8c82;
+  --tone-1-solid: #1db5a3;
+  --tone-1-ink: #ffffff;
+  --tone-1-text: #85f0e2;
+
+  --tone-2-bg: linear-gradient(160deg, #451a2e 0%, #1c2436 100%);
+  --tone-2-bar: #542038;
+  --tone-2-border: #a63d6a;
+  --tone-2-solid: #e84c7c;
+  --tone-2-ink: #ffffff;
+  --tone-2-text: #ffb3cb;
+
+  --tone-3-bg: linear-gradient(160deg, #403414 0%, #1b2533 100%);
+  --tone-3-bar: #4f4019;
+  --tone-3-border: #997d2e;
+  --tone-3-solid: #f0be26;
+  --tone-3-ink: #141b26;
+  --tone-3-text: #ffe58f;
 }
 
 /* ==========================================================================

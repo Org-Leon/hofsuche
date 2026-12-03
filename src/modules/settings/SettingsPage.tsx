@@ -19,7 +19,7 @@ interface Feedback {
 }
 
 export function SettingsPage() {
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const sky = useSkyScene();
   const account = useAccount();
   const [importMode, setImportMode] = useState<'replace' | 'merge'>('replace');
@@ -282,6 +282,11 @@ export function SettingsPage() {
           <div className="settings-row">
             <div>
               <h3>Farbschema</h3>
+              {theme === 'system' && (
+                <div className="muted" style={{ fontSize: '0.82rem', marginTop: 2 }}>
+                  Aktiv: {resolvedTheme === 'dark' ? 'Dunkel (System)' : 'Hell (System)'}
+                </div>
+              )}
             </div>
             <div className="segmented" role="group" aria-label="Farbschema wählen">
               {(

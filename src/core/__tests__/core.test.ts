@@ -670,4 +670,13 @@ describe('Formatierungs- und Registry-Helfer', () => {
       allDay: true,
     });
   });
+
+  it('löst das Farbschema System immer explizit in light oder dark auf', async () => {
+    const { resolveThemeMode } = await import('../theme');
+
+    expect(resolveThemeMode('system', true)).toBe('dark');
+    expect(resolveThemeMode('system', false)).toBe('light');
+    expect(resolveThemeMode('light', true)).toBe('light');
+    expect(resolveThemeMode('dark', false)).toBe('dark');
+  });
 });
