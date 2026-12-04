@@ -218,9 +218,9 @@ export function MentalLoadPage() {
                   <strong>{selectedItem.title}</strong>{' '}
                   <span className="badge badge-tone-1">{selectedItem.area}</span>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-danger btn-sm"
+                <PushableButton
+                  size="sm"
+                  tone="danger"
                   onClick={() => {
                     void removeResponsibility(selectedItem.id);
                     setSelectedId(null);
@@ -228,7 +228,7 @@ export function MentalLoadPage() {
                 >
                   <Icon name="trash" size={14} />
                   Entfernen
-                </button>
+                </PushableButton>
               </div>
 
               <div className="ml-inspector-controls">

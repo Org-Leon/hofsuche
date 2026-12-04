@@ -12,6 +12,7 @@ import { AmbientLedge } from './AmbientLedge';
 import { ChristmasGarland } from './ChristmasGarland';
 import { Icon } from './Icon';
 import { NotificationModal } from './NotificationModal';
+import { PushableButton } from './PushableButton';
 import { SkyBackdrop } from './SkyBackdrop';
 
 interface AppShellProps {
@@ -214,15 +215,14 @@ export function AppShell({
               )}
 
               {pwa.canInstall && (
-                <button
-                  type="button"
+                <PushableButton
                   id="btn-install-header"
-                  className="btn btn-primary btn-sm"
+                  size="sm"
                   onClick={() => void pwa.installApp()}
                 >
                   <Icon name="download" size={15} />
                   <span>App</span>
-                </button>
+                </PushableButton>
               )}
             </div>
           </header>
@@ -247,14 +247,13 @@ export function AppShell({
                 <div className="pwa-banner" role="status">
                   <span>Eine neue Version des Haushaltsplaners ist verfügbar.</span>
                   <div className="toolbar">
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
+                    <PushableButton
+                      size="sm"
                       onClick={() => void pwa.applyUpdate()}
                     >
                       <Icon name="refresh" size={15} />
                       Jetzt aktualisieren
-                    </button>
+                    </PushableButton>
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"

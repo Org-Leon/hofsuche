@@ -891,13 +891,12 @@ export function CalendarPage() {
                 <div className="row-between">
                   <strong className="mono">{formatDateDE(selectedDate)}</strong>
                   <div className="toolbar">
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
+                    <PushableButton
+                      size="sm"
                       onClick={() => openCreateModal({ date: selectedDate })}
                     >
                       + Termin
-                    </button>
+                    </PushableButton>
                     <button
                       type="button"
                       className="btn btn-sm"
@@ -1328,9 +1327,10 @@ export function CalendarPage() {
             <div className="card-titlebar">
               <h2>{selectedEvent ? 'Termin bearbeiten' : formatDateDE(selectedDate)}</h2>
               {selectedEvent && (
-                <button
-                  type="button"
-                  className="btn btn-danger btn-sm"
+                <PushableButton
+                  size="sm"
+                  tone="danger"
+                  aria-label={`${selectedEvent.title} löschen`}
                   onClick={() => {
                     void removeEvent(selectedEvent.id);
                     setSelectedEventId(null);
@@ -1338,7 +1338,7 @@ export function CalendarPage() {
                   }}
                 >
                   <Icon name="trash" size={14} />
-                </button>
+                </PushableButton>
               )}
             </div>
 
@@ -1475,9 +1475,9 @@ export function CalendarPage() {
                           onChange={(e) => setNewGiftTitle(e.target.value)}
                           placeholder="Neue Geschenkidee …"
                         />
-                        <button type="submit" className="btn btn-primary btn-sm">
+                        <PushableButton type="submit" size="sm" aria-label="Geschenkidee hinzufügen">
                           +
-                        </button>
+                        </PushableButton>
                       </form>
                     </div>
                   )}
@@ -1503,14 +1503,14 @@ export function CalendarPage() {
                       </button>
                     ))
                   )}
-                  <button
-                    type="button"
-                    className="btn btn-sm"
+                  <PushableButton
+                    size="sm"
+                    fullWidth
                     onClick={() => openCreateModal({ date: selectedDate })}
                   >
                     <Icon name="plus" size={14} />
                     Termin am {formatDateDE(selectedDate).slice(0, 5)}
-                  </button>
+                  </PushableButton>
                 </div>
               )}
             </div>
@@ -1520,15 +1520,15 @@ export function CalendarPage() {
           <section className="card card-framed tone-1" aria-label="Geburtstage und Geschenkideen">
             <div className="card-titlebar">
               <h2>🎂 Geburtstage & Geschenke</h2>
-              <button
-                type="button"
-                className="btn btn-sm"
+              <PushableButton
+                size="sm"
+                aria-label="Geburtstag hinzufügen"
                 onClick={() =>
                   openCreateModal({ date: selectedDate, layerId: 'birthday', allDay: true })
                 }
               >
                 +
-              </button>
+              </PushableButton>
             </div>
             <div className="card-body stack-xs">
               {birthdayEvents.length === 0 ? (

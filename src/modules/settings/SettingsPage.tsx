@@ -156,13 +156,12 @@ export function SettingsPage() {
                   Abmelden (Mock)
                 </button>
               ) : (
-                <button
-                  type="button"
-                  className="btn btn-sm"
+                <PushableButton
+                  size="sm"
                   onClick={() => account.switchAccount(account.accounts[0]?.id ?? '')}
                 >
                   Anmelden
-                </button>
+                </PushableButton>
               )}
             </div>
           </div>
@@ -357,15 +356,14 @@ export function SettingsPage() {
                 className="sr-only"
                 onChange={(e) => void handleFileChange(e)}
               />
-              <button
-                type="button"
+              <PushableButton
                 id="btn-import-json"
-                className="btn"
+                size="sm"
                 onClick={() => fileInputRef.current?.click()}
               >
                 <Icon name="upload" size={16} />
                 Datei wählen
-              </button>
+              </PushableButton>
             </div>
           </div>
 
@@ -397,15 +395,15 @@ export function SettingsPage() {
                   Abbrechen
                 </button>
               )}
-              <button
-                type="button"
+              <PushableButton
                 id="btn-clear-all"
-                className="btn btn-danger"
+                tone="danger"
+                size="sm"
                 onClick={() => void handleClearAll()}
               >
                 <Icon name="trash" size={16} />
                 {confirmClear ? 'Wirklich alles löschen' : 'Alle Daten löschen'}
-              </button>
+              </PushableButton>
             </div>
           </div>
         </div>

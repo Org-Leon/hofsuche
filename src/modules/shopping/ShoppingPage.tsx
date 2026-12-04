@@ -341,15 +341,15 @@ export function ShoppingPage() {
           <SceneCompanionSlot slot="shoppingPeek" size="md" />
         </div>
         {checkedCount > 0 && (
-          <button
-            type="button"
+          <PushableButton
             id="btn-clear-checked-shopping"
-            className="btn btn-sm"
+            size="sm"
+            tone="danger"
             onClick={() => void handleClearChecked()}
           >
             <Icon name="trash" size={15} />
             {checkedCount} erledigte entfernen
-          </button>
+          </PushableButton>
         )}
       </header>
 

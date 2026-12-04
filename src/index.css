@@ -51,6 +51,7 @@
   --ok: #18864f;
   --ok-soft: #d6f5e5;
   --danger: #d13b3b;
+  --danger-solid: #d13b3b;
   --danger-soft: #ffe2e2;
   --warn: #b5670b;
   --warn-soft: #ffefcc;
@@ -266,6 +267,7 @@
   --ok: #176b48;
   --ok-soft: #daf2e6;
   --danger: #be282e;
+  --danger-solid: #be282e;
   --danger-soft: #fde2e3;
 
   --tone-1-bg: linear-gradient(160deg, #d8f1e3 0%, #f5fcf8 100%);
@@ -401,6 +403,7 @@
   --ok: #5cd497;
   --ok-soft: #163829;
   --danger: #f27e7e;
+  --danger-solid: #c9363c;
   --danger-soft: #3d1e23;
   --warn: #f0b55a;
   --warn-soft: #3a2d18;
@@ -589,6 +592,7 @@
   --ok: #65d69f;
   --ok-soft: #143929;
   --danger: #f57a80;
+  --danger-solid: #c42d34;
   --danger-soft: #3e191e;
   --warn: #f0be59;
   --warn-soft: #3b2d14;
@@ -4348,6 +4352,11 @@ code {
 .pushable-btn.pushable-tone-warm {
   --pushable-bg: var(--accent-warm);
   --pushable-ink: var(--accent-warm-ink);
+}
+
+.pushable-btn.pushable-tone-danger {
+  --pushable-bg: var(--danger-solid, #c9363c);
+  --pushable-ink: #ffffff;
 }
 
 .pushable-btn.pushable-full {

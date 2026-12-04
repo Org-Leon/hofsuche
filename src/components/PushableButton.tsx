@@ -4,8 +4,8 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
 export interface PushableButtonProps extends ComponentPropsWithoutRef<'button'> {
-  /** Farb-Token-Variante: Standard-Akzent (Himmelblau / Weihnachtsrot) oder Warm-Akzent */
-  tone?: 'accent' | 'warm';
+  /** Farb-Token-Variante: Standard-Akzent (Himmelblau / Weihnachtsrot), Warm-Akzent oder Gefahr (Rot) */
+  tone?: 'accent' | 'warm' | 'danger';
   /** Kompakte oder reguläre Größe */
   size?: 'md' | 'sm';
   /** Nimmt volle verfügbare Breite ein (z. B. in Grid-Formularen) */

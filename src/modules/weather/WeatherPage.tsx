@@ -132,16 +132,15 @@ export function WeatherPage() {
           </div>
           <SceneCompanionSlot slot="overviewHeader" size="md" />
         </div>
-        <button
-          type="button"
+        <PushableButton
           id="btn-refresh-weather"
-          className="btn btn-sm"
+          size="sm"
           disabled={weather.loading}
           onClick={() => void weather.refresh(true)}
         >
           <Icon name="refresh" size={15} />
           {weather.loading ? 'Lädt …' : 'Aktualisieren'}
-        </button>
+        </PushableButton>
       </header>
 
       {weather.error && (
@@ -440,14 +439,13 @@ export function WeatherPage() {
             </div>
 
             {sky.preference !== 'auto' && (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
+              <PushableButton
+                size="sm"
                 onClick={() => sky.setPreference('auto')}
               >
                 <Icon name="sparkles" size={15} />
                 Wieder auf Automatisch schalten
-              </button>
+              </PushableButton>
             )}
           </div>
         </div>

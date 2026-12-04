@@ -367,10 +367,10 @@ export function TasksPage() {
                 autoFocus
                 required
               />
-              <button type="submit" className="btn btn-primary btn-sm">
+              <PushableButton type="submit" size="sm">
                 <Icon name="plus" size={14} />
                 Hinzufügen
-              </button>
+              </PushableButton>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"

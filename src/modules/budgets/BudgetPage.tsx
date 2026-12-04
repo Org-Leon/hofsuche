@@ -316,9 +316,9 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
                               onChange={(e) => setEditingLimitValue(e.target.value)}
                               autoFocus
                             />
-                            <button type="submit" className="btn btn-sm">
+                            <PushableButton type="submit" size="sm">
                               OK
-                            </button>
+                            </PushableButton>
                             <button
                               type="button"
                               className="btn btn-ghost btn-sm"
@@ -485,9 +485,9 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
                           }))
                         }
                       />
-                      <button type="submit" className="btn btn-sm">
+                      <PushableButton type="submit" size="sm">
                         Buchen
-                      </button>
+                      </PushableButton>
                     </form>
                   </div>
                 </article>
