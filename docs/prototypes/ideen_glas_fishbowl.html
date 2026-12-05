@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ideen-Glas (Fishbowl) — Echtes Papier-Entknüllen über dem Glas</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Szenen-Tokens strikt auf .preview-stage gescoped (kein :root-Override) */
+    .preview-stage {
+      --stage-sky: linear-gradient(180deg, #0b261d 0%, #144535 45%, #1f5f49 78%, #cde3d9 100%);
+      --stage-sheet: rgba(255, 252, 245, 0.94);
+      --stage-trim: #be282e;
+      --stage-surface: #fffdf8;
+      --stage-subtle: #eef5f0;
+      --stage-titlebar: #e5f3ea;
+      --stage-stripe: rgba(20, 84, 58, 0.12);
+      --stage-ink: #13291e;
+      --stage-muted: #4b6558;
+      --stage-line: #c4dccd;
+      --stage-contour: #13291e;
+      --stage-primary: #be282e;
+      --stage-primary-ink: #ffffff;
+      --stage-accent: #175c41;
+      --stage-warm: #e6b43c;
+      --stage-lcd-bg: linear-gradient(180deg, #fde8e8 0%, #fad1d3 100%);
+      --stage-lcd-ink: #7d1519;
+      --glass-tint-top: rgba(224, 247, 242, 0.34);
+      --glass-tint-bot: rgba(162, 214, 198, 0.28);
+      --glass-rim: rgba(255, 255, 255, 0.72);
+      --glass-coaster: #d9ae4c;
+      --glass-coaster-edge: #9d7722;
+      --slip-date: #ffd9de;
+      --slip-cook: #ffecbe;
+      --slip-trip: #d0f2e4;
+      --slip-home: #dfecff;
+      --slip-surprise: #f0e1ff;
+      background: var(--stage-sky);
+      color: var(--stage-ink);
+      transition: background 0.35s ease;
+    }
+
+    .preview-stage[data-scene='sky'] {
+      --stage-sky: linear-gradient(180deg, #2b9be0 0%, #64bef0 44%, #bde4fa 82%, #e6f5fe 100%);
+      --stage-sheet: rgba(251, 254, 255, 0.92);
+      --stage-trim: #2b9be0;
+      --stage-surface: #ffffff;
+      --stage-subtle: #edf6fd;
+      --stage-titlebar: #e3f3ff;
+      --stage-stripe: rgba(24, 92, 152, 0.1);
+      --stage-ink: #141b26;
+      --stage-muted: #50657d;
+      --stage-line: #c9ddf0;
+      --stage-contour: #141b26;
+      --stage-primary: #1b83d6;
+      --stage-primary-ink: #ffffff;
+      --stage-accent: #1b83d6;
+      --stage-warm: #ffd447;
+      --stage-lcd-bg: linear-gradient(180deg, #fff6cc 0%, #ffe999 100%);
+      --stage-lcd-ink: #141b26;
+      --glass-tint-top: rgba(235, 249, 255, 0.42);
+      --glass-tint-bot: rgba(164, 215, 248, 0.3);
+      --glass-rim: rgba(255, 255, 255, 0.8);
+      --glass-coaster: #f2be54;
+      --glass-coaster-edge: #b38022;
+    }
+
+    .preview-stage[data-scene='dark'] {
+      --stage-sky: linear-gradient(180deg, #071712 0%, #0e2e23 50%, #174535 100%);
+      --stage-sheet: rgba(13, 29, 23, 0.94);
+      --stage-trim: #c42d34;
+      --stage-surface: #122820;
+      --stage-subtle: #18362a;
+      --stage-titlebar: #1a3b2e;
+      --stage-stripe: rgba(255, 238, 194, 0.06);
+      --stage-ink: #f2f8f4;
+      --stage-muted: #93b3a3;
+      --stage-line: #274a3c;
+      --stage-contour: #06120d;
+      --stage-primary: #c42d34;
+      --stage-primary-ink: #ffffff;
+      --stage-accent: #69c297;
+      --stage-warm: #e3ad36;
+      --stage-lcd-bg: linear-gradient(180deg, #42191c 0%, #301215 100%);
+      --stage-lcd-ink: #ffe0e1;
+      --glass-tint-top: rgba(152, 224, 202, 0.18);
+      --glass-tint-bot: rgba(84, 158, 134, 0.22);
+      --glass-rim: rgba(226, 252, 242, 0.36);
+      --glass-coaster: #c49739;
+      --glass-coaster-edge: #735415;
+    }
+
+    .tactile-sheet {
+      background: var(--stage-sheet);
+      border: 2px solid var(--stage-contour);
+      border-radius: 26px;
+      box-shadow: 0 6px 0 var(--stage-contour), 0 24px 48px -12px rgba(8, 25, 20, 0.38), inset 0 5px 0 var(--stage-trim);
+    }
+
+    .tactile-card {
+      background: var(--stage-surface);
+      border: 2px solid var(--stage-contour);
+      border-radius: 18px;
+      box-shadow: 3px 4px 0 var(--stage-contour);
+      overflow: hidden;
+    }
+
+    .retro-titlebar {
+      background: repeating-linear-gradient(
+        0deg,
+        var(--stage-titlebar) 0px,
+        var(--stage-titlebar) 2px,
+        var(--stage-stripe) 2px,
+        var(--stage-stripe) 4px
+      );
+      border-bottom: 2px solid var(--stage-contour);
+    }
+
+    .retro-lcd {
+      background: var(--stage-lcd-bg);
+      color: var(--stage-lcd-ink);
+      border: 1.5px solid var(--stage-contour);
+      box-shadow: inset 0 2px 4px rgba(15, 35, 25, 0.14), 0 2px 0 var(--stage-contour);
+      border-radius: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tactile-chip {
+      border: 2px solid var(--stage-contour);
+      background: var(--stage-surface);
+      color: var(--stage-ink);
+      border-radius: 10px;
+      box-shadow: 0 2px 0 var(--stage-contour);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .tactile-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 var(--stage-contour);
+    }
+
+    .tactile-chip:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--stage-contour);
+    }
+
+    .tactile-chip[aria-pressed='true'] {
+      background: var(--stage-primary);
+      color: var(--stage-primary-ink);
+    }
+
+    .tactile-input {
+      background: var(--stage-subtle);
+      color: var(--stage-ink);
+      border: 2px solid var(--stage-contour);
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .tactile-input:focus {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--stage-warm) 65%, transparent);
+    }
+
+    /* 3D Pushable Button */
+    .pushable-btn {
+      --p-bg: var(--stage-primary);
+      --p-ink: var(--stage-primary-ink);
+      position: relative;
+      display: inline-block;
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin-top: 4px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .pushable-btn.tone-accent {
+      --p-bg: var(--stage-accent);
+      --p-ink: #ffffff;
+    }
+
+    .pushable-shadow {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+      transform: translateY(2px);
+      transition: transform 500ms cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+
+    .pushable-edge {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(
+        to left,
+        color-mix(in srgb, var(--p-bg) 42%, #000) 0%,
+        color-mix(in srgb, var(--p-bg) 68%, #000) 8%,
+        color-mix(in srgb, var(--p-bg) 68%, #000) 92%,
+        color-mix(in srgb, var(--p-bg) 42%, #000) 100%
+      );
+    }
+
+    .pushable-front {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      position: relative;
+      width: 100%;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      line-height: 1.15;
+      color: var(--p-ink);
+      background: var(--p-bg);
+      transform: translateY(-4px);
+      transition: transform 500ms cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+
+    .pushable-btn.pushable-sm .pushable-front {
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    .pushable-btn.pushable-sm .pushable-edge,
+    .pushable-btn.pushable-sm .pushable-shadow {
+      border-radius: 10px;
+    }
+
+    .pushable-btn:hover:not(:disabled) {
+      filter: brightness(108%);
+    }
+
+    .pushable-btn:hover:not(:disabled) .pushable-front {
+      transform: translateY(-6px);
+      transition: transform 220ms cubic-bezier(0.3, 0.7, 0.4, 1.5);
+    }
+
+    .pushable-btn:active:not(:disabled) .pushable-front {
+      transform: translateY(-2px);
+      transition: transform 34ms;
+    }
+
+    .pushable-btn:hover:not(:disabled) .pushable-shadow {
+      transform: translateY(4px);
+    }
+
+    .pushable-btn:active:not(:disabled) .pushable-shadow {
+      transform: translateY(1px);
+    }
+
+    .pushable-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Schwebende Mini-Aktionsleiste (ohne Fensterrahmen!) direkt unter dem entknüllten Papier-Zettel */
+    .note-actions-dock {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+      animation: dockFade 0.22s ease both;
+    }
+
+    @keyframes dockFade {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pushable-front,
+      .pushable-shadow,
+      .note-actions-dock {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="stage" class="preview-stage min-h-screen p-3 sm:p-6" data-scene="christmas">
+    <div class="max-w-5xl mx-auto space-y-4">
+      <!-- Kopfleiste -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+        <div class="flex items-center gap-2">
+          <span class="retro-lcd px-3 py-1.5 font-mono">🏺 IDEEN-GLAS · 60 FPS</span>
+          <span id="lcd-stats" class="retro-lcd px-3 py-1.5 font-mono">10 Zettel · 60 FPS</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Vorschau-Szene">
+          <button type="button" class="tactile-chip px-2.5 py-1.5 text-xs font-bold" data-scene-btn="christmas" aria-pressed="true">🎄 Weihnachten</button>
+          <button type="button" class="tactile-chip px-2.5 py-1.5 text-xs font-bold" data-scene-btn="sky" aria-pressed="false">☀️ Cirrus Sky</button>
+          <button type="button" class="tactile-chip px-2.5 py-1.5 text-xs font-bold" data-scene-btn="dark" aria-pressed="false">🌙 Dunkel</button>
+        </div>
+      </div>
+
+      <!-- Hauptfläche -->
+      <main class="tactile-sheet p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--stage-muted)">Gemeinsam · Zufalls-Glas</div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--stage-ink)">Ideen-Glas</h1>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Wetter-Filter">
+            <button type="button" class="tactile-chip px-3 py-1.5 text-xs font-bold" data-weather-btn="all" aria-pressed="true">✨ Alle</button>
+            <button type="button" class="tactile-chip px-3 py-1.5 text-xs font-bold" data-weather-btn="indoor" aria-pressed="false">🌧️ Drinnen</button>
+            <button type="button" class="tactile-chip px-3 py-1.5 text-xs font-bold" data-weather-btn="outdoor" aria-pressed="false">☀️ Draußen</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Linke Spalte: 60-FPS Fishbowl + echter sich entknüllender Papier-Zettel direkt auf der Canvas -->
+          <section class="lg:col-span-7 tactile-card">
+            <div class="retro-titlebar px-4 py-2.5 flex items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold">Fishbowl</h2>
+              <span id="matching-badge" class="font-mono text-xs font-bold" style="color: var(--stage-muted)">10 passend</span>
+            </div>
+
+            <div class="p-3 sm:p-4 space-y-3">
+              <div
+                id="bowl-wrap"
+                class="relative w-full rounded-2xl overflow-hidden select-none cursor-grab active:cursor-grabbing"
+                style="height: 455px; background: radial-gradient(circle at 50% 64%, color-mix(in srgb, var(--stage-subtle) 85%, transparent), var(--stage-surface)); border: 2px solid var(--stage-line);"
+              >
+                <canvas id="bowl-canvas" class="block w-full h-full touch-none"></canvas>
+
+                <!-- Hinweis oben -->
+                <div
+                  id="canvas-hint"
+                  class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full font-mono text-xs font-bold whitespace-nowrap transition-opacity duration-200"
+                  style="background: color-mix(in srgb, var(--stage-surface) 90%, transparent); border: 1.5px solid var(--stage-line); color: var(--stage-muted);"
+                >
+                  Zettel greifen &amp; nach oben rausziehen
+                </div>
+              </div>
+
+              <!-- Aktionsleiste unter dem Glas: Standard-Steuerung ODER Zettel-Aktionen -->
+              <div id="bowl-actions-default" class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <button type="button" id="btn-draw" class="pushable-btn">
+                  <span class="pushable-shadow" aria-hidden="true"></span>
+                  <span class="pushable-edge" aria-hidden="true"></span>
+                  <span class="pushable-front">🎲 Idee ziehen</span>
+                </button>
+                <button type="button" id="btn-shake" class="tactile-chip px-4 py-2.5 text-sm font-extrabold">
+                  🫧 Schütteln
+                </button>
+                <button type="button" id="btn-rain-drop" class="tactile-chip px-3.5 py-2.5 text-xs font-extrabold">
+                  + Zufalls-Zettel
+                </button>
+              </div>
+
+              <div id="note-actions" class="hidden flex-wrap items-center justify-center gap-3 pt-1">
+                <button type="button" id="btn-accept-idea" class="pushable-btn tone-accent">
+                  <span class="pushable-shadow" aria-hidden="true"></span>
+                  <span class="pushable-edge" aria-hidden="true"></span>
+                  <span class="pushable-front">✓ Machen wir!</span>
+                </button>
+                <button type="button" id="btn-put-back" class="tactile-chip px-4 py-2.5 text-sm font-extrabold">
+                  ↩ Zurück knüllen
+                </button>
+                <button type="button" id="btn-draw-again" class="pushable-btn">
+                  <span class="pushable-shadow" aria-hidden="true"></span>
+                  <span class="pushable-edge" aria-hidden="true"></span>
+                  <span class="pushable-front">🎲 Neu ziehen</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Rechte Spalte: Reinwerfen + Schon gemacht -->
+          <div class="lg:col-span-5 space-y-4">
+            <section class="tactile-card">
+              <div class="retro-titlebar px-4 py-2.5 flex items-center justify-between gap-2">
+                <h2 class="text-sm font-extrabold">Zettel reinwerfen</h2>
+                <span class="font-mono text-xs font-bold" style="color: var(--stage-muted)">knüllt &amp; fällt</span>
+              </div>
+              <form id="add-form" class="p-4 space-y-3">
+                <div>
+                  <label for="idea-title" class="block text-xs font-extrabold uppercase tracking-wide mb-1" style="color: var(--stage-muted)">Idee</label>
+                  <input
+                    id="idea-title"
+                    type="text"
+                    required
+                    maxlength="60"
+                    placeholder="z. B. Selbstgemachte Ramen kochen"
+                    class="tactile-input w-full px-3 py-2 text-sm font-semibold"
+                  />
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--stage-muted)">Kategorie</div>
+                  <div class="flex flex-wrap gap-1.5" id="cat-picker" role="group" aria-label="Kategorie wählen">
+                    <button type="button" class="tactile-chip px-2.5 py-1 text-xs font-bold" data-cat="date" aria-pressed="true">💛 Date</button>
+                    <button type="button" class="tactile-chip px-2.5 py-1 text-xs font-bold" data-cat="cook" aria-pressed="false">🍜 Kochen</button>
+                    <button type="button" class="tactile-chip px-2.5 py-1 text-xs font-bold" data-cat="trip" aria-pressed="false">🥾 Ausflug</button>
+                    <button type="button" class="tactile-chip px-2.5 py-1 text-xs font-bold" data-cat="home" aria-pressed="false">🎲 Zuhause</button>
+                    <button type="button" class="tactile-chip px-2.5 py-1 text-xs font-bold" data-cat="surprise" aria-pressed="false">✨ Überraschung</button>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--stage-muted)">Wetter</div>
+                  <div class="flex flex-wrap gap-1.5" id="weather-picker" role="group" aria-label="Wetter-Eignung wählen">
+                    <button type="button" class="tactile-chip px-2.5 py-1 text-xs font-bold" data-w="any" aria-pressed="true">🌤️ Egal</button>
+                    <button type="button" class="tactile-chip px-2.5 py-1 text-xs font-bold" data-w="indoor" aria-pressed="false">🌧️ Drinnen</button>
+                    <button type="button" class="tactile-chip px-2.5 py-1 text-xs font-bold" data-w="outdoor" aria-pressed="false">☀️ Draußen</button>
+                  </div>
+                </div>
+
+                <button type="submit" class="pushable-btn tone-accent w-full">
+                  <span class="pushable-shadow" aria-hidden="true"></span>
+                  <span class="pushable-edge" aria-hidden="true"></span>
+                  <span class="pushable-front">🗞️ Knüllen &amp; reinwerfen</span>
+                </button>
+              </form>
+            </section>
+
+            <section class="tactile-card">
+              <div class="retro-titlebar px-4 py-2.5 flex items-center justify-between gap-2">
+                <h2 class="text-sm font-extrabold">Schon gemacht</h2>
+                <span id="drawn-count" class="font-mono text-xs font-bold" style="color: var(--stage-muted)">0 erledigt</span>
+              </div>
+              <div id="done-list" class="p-4 space-y-2 text-sm">
+                <div class="text-xs font-bold text-center py-3" style="color: var(--stage-muted)">
+                  Noch keine Idee abgehakt
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const CATEGORIES = {
+        date: { label: 'Date', emoji: '💛', seal: '#e04f68' },
+        cook: { label: 'Kochen', emoji: '🍜', seal: '#e28b1a' },
+        trip: { label: 'Ausflug', emoji: '🥾', seal: '#1b9466' },
+        home: { label: 'Zuhause', emoji: '🎲', seal: '#2c7be5' },
+        surprise: { label: 'Überraschung', emoji: '✨', seal: '#8f4fd4' },
+      };
+
+      const WEATHER_META = {
+        any: { label: 'Jedes Wetter', emoji: '🌤️' },
+        indoor: { label: 'Drinnen', emoji: '🌧️' },
+        outdoor: { label: 'Draußen', emoji: '☀️' },
+      };
+
+      const SEED_IDEAS = [
+        { title: 'Glühwein-Spaziergang am Abend', cat: 'date', weather: 'outdoor' },
+        { title: 'Selbstgemachte Pizza-Challenge', cat: 'cook', weather: 'indoor' },
+        { title: 'Spieleabend ohne Handys', cat: 'home', weather: 'indoor' },
+        { title: 'Sonnenaufgang mit Thermoskanne', cat: 'trip', weather: 'outdoor' },
+        { title: 'Kino-Überraschung aussuchen', cat: 'surprise', weather: 'indoor' },
+        { title: 'Flohmarkt-Bummel + Kaffee', cat: 'trip', weather: 'outdoor' },
+        { title: 'Tapas-Abend im Wohnzimmer', cat: 'cook', weather: 'indoor' },
+        { title: 'Neue Eisdiele oder Café testen', cat: 'date', weather: 'any' },
+        { title: 'Wohnzimmer-Picknick bei Kerzenschein', cat: 'home', weather: 'indoor' },
+        { title: 'Radtour ohne Ziel & Picknick', cat: 'trip', weather: 'outdoor' },
+      ];
+
+      const EXTRA_POOL = [
+        { title: 'Ramen komplett selbst kochen', cat: 'cook', weather: 'indoor' },
+        { title: 'Sternenhimmel beobachten', cat: 'date', weather: 'outdoor' },
+        { title: 'Retro-Filmabend mit Popcorn', cat: 'home', weather: 'indoor' },
+        { title: 'Botanischer Garten besuchen', cat: 'trip', weather: 'any' },
+        { title: 'Waffeln backen zum Frühstück', cat: 'cook', weather: 'indoor' },
+        { title: 'Mini-Fotowalk durch die Stadt', cat: 'trip', weather: 'outdoor' },
+        { title: 'Brief an uns in 1 Jahr schreiben', cat: 'surprise', weather: 'indoor' },
+      ];
+
+      const stage = document.getElementById('stage');
+      const wrap = document.getElementById('bowl-wrap');
+      const canvas = document.getElementById('bowl-canvas');
+      const ctx = canvas.getContext('2d');
+      const lcdStats = document.getElementById('lcd-stats');
+      const matchingBadge = document.getElementById('matching-badge');
+      const canvasHint = document.getElementById('canvas-hint');
+      const bowlActionsDefault = document.getElementById('bowl-actions-default');
+      const noteActions = document.getElementById('note-actions');
+      const btnAcceptIdea = document.getElementById('btn-accept-idea');
+      const btnPutBack = document.getElementById('btn-put-back');
+      const btnDrawAgain = document.getElementById('btn-draw-again');
+      const doneListEl = document.getElementById('done-list');
+      const drawnCountEl = document.getElementById('drawn-count');
+      const btnDraw = document.getElementById('btn-draw');
+      const btnShake = document.getElementById('btn-shake');
+      const btnRainDrop = document.getElementById('btn-rain-drop');
+      const addForm = document.getElementById('add-form');
+      const ideaInput = document.getElementById('idea-title');
+
+      let nextId = 1;
+      let weatherFilter = 'all';
+      let selectedCat = 'date';
+      let selectedWeather = 'any';
+      const doneIdeas = [];
+      let extraIndex = 0;
+      let globalTime = 0;
+
+      // Bowl-Geometrie mit sauberer Papier-Zettel-Bühne direkt über dem Glasrand
+      const bowl = {
+        w: 560,
+        h: 495,
+        cx: 280,
+        cy: 344,
+        R: 124,
+        neckHalfW: 68,
+        neckY: 238,
+        rimY: 222,
+        rimHalfW: 77,
+        baseHalfW: 66,
+        baseY: 448,
+        topAngle: 0.58,
+        botAngle: 0.56,
+        noteW: 276,
+        noteH: 122,
+        openTargetY: 82,
+        shakeX: 0,
+        shakeVx: 0,
+        shakeRot: 0,
+        shakeVrot: 0,
+      };
+
+      let palette = {};
+      function readPalette() {
+        const cs = getComputedStyle(stage);
+        const get = (k) => cs.getPropertyValue(k).trim();
+        palette = {
+          ink: get('--stage-ink'),
+          muted: get('--stage-muted'),
+          contour: get('--stage-contour'),
+          primary: get('--stage-primary'),
+          accent: get('--stage-accent'),
+          warm: get('--stage-warm'),
+          glassTop: get('--glass-tint-top'),
+          glassBot: get('--glass-tint-bot'),
+          glassRim: get('--glass-rim'),
+          coaster: get('--glass-coaster'),
+          coasterEdge: get('--glass-coaster-edge'),
+          slips: {
+            date: get('--slip-date'),
+            cook: get('--slip-cook'),
+            trip: get('--slip-trip'),
+            home: get('--slip-home'),
+            surprise: get('--slip-surprise'),
+          },
+        };
+      }
+
+      const slips = [];
+      const particles = [];
+
+      function getOpenSlip() {
+        return slips.find((s) => s.state === 'open' || s.state === 'unfolding' || s.state === 'rising' || s.state === 'crumpling') || null;
+      }
+
+      function matchesWeather(slip) {
+        if (weatherFilter === 'all') return true;
+        return slip.weather === 'any' || slip.weather === weatherFilter;
+      }
+
+      // Organische geknüllte Papier-Geometrie + echte Papier-Zettel-Zielform (leicht unperfekte Kanten + Eselsohr!)
+      function buildCrumpleShape(seed, r) {
+        let s = (seed * 9301 + 49297) % 233280;
+        const rand = () => {
+          s = (s * 9301 + 49297) % 233280;
+          return s / 233280;
+        };
+
+        // 12 Punkte für präzise Ecken beim Entknüllen in einen echten Zettel!
+        const count = 12;
+        const verts = [];
+        for (let i = 0; i < count; i++) {
+          const baseAng = (Math.PI * 2 * i) / count;
+          const jitterAng = (rand() - 0.5) * 0.2;
+          const ang = baseAng + jitterAng;
+          const radScale = (i % 2 === 0 ? 0.96 : 0.78) + rand() * 0.22;
+          verts.push({
+            x: Math.cos(ang) * r * radScale,
+            y: Math.sin(ang) * r * radScale,
+          });
+        }
+
+        // Zufällige winzige Papier-Wellen für die entknüllte Zettel-Kante (normiert auf -1..1)
+        const edgeWobble = Array.from({ length: count }, () => ({
+          dx: (rand() - 0.5) * 2.4,
+          dy: (rand() - 0.5) * 2.4,
+        }));
+
+        // Innere Knick-Knoten
+        const p1 = {
+          x: (rand() - 0.5) * r * 0.36 - r * 0.16,
+          y: (rand() - 0.5) * r * 0.32 - r * 0.08,
+        };
+        const p2 = {
+          x: (rand() - 0.5) * r * 0.36 + r * 0.2,
+          y: (rand() - 0.5) * r * 0.32 + r * 0.14,
+        };
+
+        // Leichte natürliche Neigung des geöffneten Papier-Zettels (-2.2° bis +2.2°)
+        const noteTilt = (rand() - 0.5) * 0.07;
+
+        return { verts, edgeWobble, p1, p2, noteTilt };
+      }
+
+      // 12-Punkt-Umriss eines echten Papier-Zettels (mit leicht gefaltetem Eselsohr oben rechts!)
+      function getUnfoldedNoteVerts(hw, hh, wobble) {
+        const dogEar = 16;
+        // 12 Punkte im Uhrzeigersinn passend zu den 12 Winkeln ab 0 rad (rechts Mitte):
+        const base = [
+          { x: hw, y: 0 },                          // 0: rechts Mitte
+          { x: hw, y: hh * 0.55 },                  // 1: rechts unten-mitte
+          { x: hw, y: hh },                         // 2: Ecke unten rechts
+          { x: 0, y: hh },                          // 3: unten Mitte
+          { x: -hw, y: hh },                        // 4: Ecke unten links
+          { x: -hw, y: hh * 0.5 },                  // 5: links unten-mitte
+          { x: -hw, y: 0 },                         // 6: links Mitte
+          { x: -hw, y: -hh * 0.52 },                // 7: links oben-mitte
+          { x: -hw, y: -hh },                       // 8: Ecke oben links
+          { x: 0, y: -hh },                         // 9: oben Mitte
+          { x: hw - dogEar, y: -hh },               // 10: Eselsohr-Start oben rechts
+          { x: hw, y: -hh + dogEar },               // 11: Eselsohr-Ende rechts oben
+        ];
+        return base.map((pt, i) => ({
+          x: pt.x + wobble[i].dx,
+          y: pt.y + wobble[i].dy,
+        }));
+      }
+
+      function createSlip(data, { dropIn = true, xOffset = 0, startY = null } = {}) {
+        const id = nextId++;
+        const radius = 20 + (id % 4) * 1.5;
+        return {
+          id,
+          title: data.title,
+          cat: data.cat,
+          weather: data.weather,
+          r: radius,
+          shape: buildCrumpleShape(id, radius),
+          x: dropIn ? bowl.cx + xOffset : bowl.cx + (Math.random() - 0.5) * bowl.R * 0.85,
+          y: startY !== null ? startY : (dropIn ? bowl.rimY - 56 - Math.random() * 22 : bowl.cy + (Math.random() - 0.15) * bowl.R * 0.5),
+          vx: dropIn ? (Math.random() - 0.5) * 34 : 0,
+          vy: dropIn ? 75 + Math.random() * 30 : 0,
+          angle: (Math.random() - 0.5) * Math.PI * 2,
+          vAngle: 0,
+          state: dropIn ? 'dropping' : 'inside', // 'dropping' | 'inside' | 'grabbed' | 'rising' | 'unfolding' | 'open' | 'crumpling'
+          driftPhase: Math.random() * Math.PI * 2,
+          scale: 1,
+          unfoldT: 0, // 0 = geknülltes Knäuel, 1 = voll entknüllter Papier-Zettel
+        };
+      }
+
+      function spawnSparkles(x, y, count = 16) {
+        const colors = [palette.primary, palette.warm, palette.accent, '#ffffff'];
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const speed = 60 + Math.random() * 130;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed - 30,
+            size: 2.8 + Math.random() * 3,
+            life: 0.5 + Math.random() * 0.35,
+            maxLife: 0.85,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 5,
+          });
+        }
+      }
+
+      function updateBowlGeometry() {
+        const rect = wrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(280, Math.round(rect.width));
+        const h = Math.max(440, Math.round(rect.height));
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        bowl.w = w;
+        bowl.h = h;
+        bowl.cx = w / 2;
+        bowl.R = Math.min(w * 0.31, h * 0.285, 128);
+        bowl.cy = h * 0.675;
+
+        const topAngle = 0.58;
+        const botAngle = 0.56;
+        bowl.neckHalfW = bowl.R * Math.sin(topAngle);
+        bowl.neckY = bowl.cy - bowl.R * Math.cos(topAngle);
+        bowl.rimY = bowl.neckY - 15;
+        bowl.rimHalfW = bowl.neckHalfW + 9;
+        bowl.baseHalfW = bowl.R * Math.sin(botAngle);
+        bowl.baseY = bowl.cy + bowl.R * Math.cos(botAngle);
+        bowl.topAngle = topAngle;
+        bowl.botAngle = botAngle;
+
+        bowl.noteW = Math.min(282, w - 34);
+        bowl.noteH = 112;
+        bowl.openTargetY = Math.max(102, bowl.rimY - 82);
+      }
+
+      function triggerShake(strength = 1) {
+        bowl.shakeVx += (Math.random() > 0.5 ? 1 : -1) * 260 * strength;
+        bowl.shakeVrot += (Math.random() > 0.5 ? 1 : -1) * 1.45 * strength;
+        for (const s of slips) {
+          if (s.state !== 'inside') continue;
+          const dx = s.x - bowl.cx;
+          s.vx += ((Math.random() - 0.5) * 185 - dx * 0.45) * strength;
+          s.vy += (-190 - Math.random() * 140) * strength;
+          s.vAngle += (Math.random() - 0.5) * 0.7 * strength;
+        }
+      }
+
+      // Offenen Zettel animiert wieder ZUSAMMENKNÜLLEN und ins Glas fallen lassen!
+      function crumpleBackOpenSlip() {
+        const openSlip = slips.find((s) => s.state === 'open' || s.state === 'unfolding' || s.state === 'draggingBack');
+        if (!openSlip) return;
+        openSlip.state = 'crumpling';
+        dragBackSlip = null;
+        syncActionDock();
+        updateStatsUi();
+      }
+
+      function syncActionDock() {
+        const openSlip = slips.find((s) => s.state === 'open' || s.state === 'draggingBack');
+        if (openSlip) {
+          bowlActionsDefault.classList.add('hidden');
+          noteActions.classList.remove('hidden');
+          noteActions.classList.add('flex');
+        } else {
+          noteActions.classList.add('hidden');
+          noteActions.classList.remove('flex');
+          bowlActionsDefault.classList.remove('hidden');
+        }
+        updateHintUi();
+      }
+
+      // Drag & Drop raus aus dem Fishbowl UND wieder zurück hinein!
+      let grabbedSlip = null;
+      let dragBackSlip = null;
+      let dragTarget = { x: 0, y: 0 };
+      let dragOffset = { x: 0, y: 0 };
+      let stirPointer = { down: false, x: 0, y: 0 };
+
+      function getCanvasPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function findOpenNoteAt(px, py) {
+        const openSlip = slips.find((s) => s.state === 'open');
+        if (!openSlip) return null;
+        const hw = bowl.noteW / 2 + 8;
+        const hh = bowl.noteH / 2 + 8;
+        if (Math.abs(px - openSlip.x) <= hw && Math.abs(py - openSlip.y) <= hh) {
+          return openSlip;
+        }
+        return null;
+      }
+
+      function findSlipAt(px, py) {
+        for (let i = slips.length - 1; i >= 0; i--) {
+          const s = slips[i];
+          if (s.state !== 'inside') continue;
+          if (!matchesWeather(s)) continue;
+          const dist = Math.hypot(s.x - px, s.y - py);
+          if (dist <= s.r + 8) {
+            return { slip: s, index: i };
+          }
+        }
+        return null;
+      }
+
+      function startRisingAndUnfolding(slip) {
+        slip.state = 'rising';
+        slip.vAngle = 0;
+        slip.unfoldT = 0;
+        syncActionDock();
+        updateStatsUi();
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const busy = slips.some((s) => s.state === 'rising' || s.state === 'unfolding' || s.state === 'crumpling');
+        if (busy) return;
+        const p = getCanvasPos(e);
+
+        // 1) Prüfen, ob der geöffnete Zettel über dem Glas gegriffen wird (Drag & Drop zurück ins Glas!)
+        const hitOpen = findOpenNoteAt(p.x, p.y);
+        if (hitOpen) {
+          dragBackSlip = hitOpen;
+          dragBackSlip.state = 'draggingBack';
+          dragOffset = { x: dragBackSlip.x - p.x, y: dragBackSlip.y - p.y };
+          dragTarget = { x: p.x + dragOffset.x, y: p.y + dragOffset.y };
+          canvas.setPointerCapture(e.pointerId);
+          updateHintUi();
+          return;
+        }
+
+        // 2) Prüfen, ob ein geknüllter Zettel im Glas gegriffen wird (Drag & Drop raus!)
+        const hit = findSlipAt(p.x, p.y);
+        if (hit) {
+          crumpleBackOpenSlip();
+
+          slips.splice(hit.index, 1);
+          slips.push(hit.slip);
+          grabbedSlip = hit.slip;
+          grabbedSlip.state = 'grabbed';
+          grabbedSlip.vx = 0;
+          grabbedSlip.vy = 0;
+          grabbedSlip.vAngle = 0;
+          dragOffset = { x: grabbedSlip.x - p.x, y: grabbedSlip.y - p.y };
+          dragTarget = { x: p.x + dragOffset.x, y: p.y + dragOffset.y };
+          canvas.setPointerCapture(e.pointerId);
+          updateHintUi();
+          return;
+        }
+
+        stirPointer = { down: true, x: p.x, y: p.y };
+        canvas.setPointerCapture(e.pointerId);
+        let nudged = false;
+        for (const s of slips) {
+          if (s.state !== 'inside') continue;
+          const dx = s.x - p.x;
+          const dy = s.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 68) {
+            nudged = true;
+            const force = (1 - dist / 68) * 190;
+            const nx = dist > 1 ? dx / dist : 0;
+            const ny = dist > 1 ? dy / dist : -1;
+            s.vx += nx * force;
+            s.vy += ny * force - 75;
+          }
+        }
+        if (!nudged) triggerShake(0.42);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const p = getCanvasPos(e);
+
+        if (dragBackSlip) {
+          dragTarget = { x: p.x + dragOffset.x, y: p.y + dragOffset.y };
+          // Wenn weit genug ins Glas gezogen → sofort als Papierkugel hineinfallen lassen!
+          if (dragBackSlip.y > bowl.rimY + 18) {
+            const dropped = dragBackSlip;
+            dragBackSlip = null;
+            dropped.unfoldT = 0;
+            dropped.state = 'inside';
+            dropped.vx = (Math.random() - 0.5) * 28;
+            dropped.vy = 95;
+            dropped.vAngle = 0;
+            syncActionDock();
+            updateStatsUi();
+          } else {
+            updateHintUi();
+          }
+          return;
+        }
+
+        if (grabbedSlip) {
+          dragTarget = { x: p.x + dragOffset.x, y: p.y + dragOffset.y };
+          if (grabbedSlip.y < bowl.rimY - 34) {
+            const pulled = grabbedSlip;
+            grabbedSlip = null;
+            spawnSparkles(pulled.x, pulled.y, 16);
+            startRisingAndUnfolding(pulled);
+            updateHintUi();
+          }
+          return;
+        }
+
+        if (!stirPointer.down) return;
+        const mvx = (p.x - stirPointer.x) * 13;
+        const mvy = (p.y - stirPointer.y) * 13;
+        stirPointer.x = p.x;
+        stirPointer.y = p.y;
+        for (const s of slips) {
+          if (s.state !== 'inside') continue;
+          const dist = Math.hypot(s.x - p.x, s.y - p.y);
+          if (dist < 62) {
+            const f = 1 - dist / 62;
+            s.vx += mvx * f * 0.4;
+            s.vy += mvy * f * 0.4;
+          }
+        }
+      });
+
+      function releasePointer() {
+        stirPointer.down = false;
+
+        if (dragBackSlip) {
+          const s = dragBackSlip;
+          dragBackSlip = null;
+          // Nach unten Richtung Glas gezogen → fertig zusammenknüllen & reinfallen lassen!
+          if (s.y > bowl.openTargetY + 42 || s.unfoldT < 0.65) {
+            s.state = 'crumpling';
+            syncActionDock();
+            updateStatsUi();
+          } else {
+            // Noch weit oben losgelassen → schnappt weich wieder auf!
+            s.state = 'unfolding';
+            syncActionDock();
+            updateStatsUi();
+          }
+          return;
+        }
+
+        if (!grabbedSlip) return;
+        const s = grabbedSlip;
+        grabbedSlip = null;
+
+        if (s.y < bowl.rimY + 14) {
+          spawnSparkles(s.x, bowl.rimY - 6, 16);
+          startRisingAndUnfolding(s);
+        } else {
+          s.state = 'inside';
+          s.vx *= 0.35;
+          s.vy *= 0.35;
+        }
+        updateHintUi();
+      }
+
+      canvas.addEventListener('pointerup', releasePointer);
+      canvas.addEventListener('pointercancel', releasePointer);
+
+      // Draw per 3D-Push-Button
+      let pendingDrawTimer = null;
+      function drawRandomIdea() {
+        if (pendingDrawTimer) return;
+        const busy = slips.some((s) => s.state === 'rising' || s.state === 'unfolding' || s.state === 'crumpling');
+        if (busy) return;
+
+        crumpleBackOpenSlip();
+
+        const candidates = slips.filter((s) => s.state === 'inside' && matchesWeather(s));
+        if (candidates.length === 0) return;
+
+        btnDraw.disabled = true;
+        triggerShake(0.95);
+
+        pendingDrawTimer = setTimeout(() => {
+          pendingDrawTimer = null;
+          const pool = slips.filter((s) => s.state === 'inside' && matchesWeather(s));
+          if (pool.length === 0) {
+            updateStatsUi();
+            return;
+          }
+          const idx = slips.indexOf(pool[Math.floor(Math.random() * pool.length)]);
+          const chosen = slips.splice(idx, 1)[0];
+          slips.push(chosen);
+          spawnSparkles(bowl.cx, bowl.rimY, 16);
+          startRisingAndUnfolding(chosen);
+        }, 360);
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      function updateHintUi() {
+        const openSlip = slips.find((s) => s.state === 'open');
+        if (pendingDrawTimer || slips.some((s) => s.state === 'rising' || s.state === 'unfolding' || s.state === 'crumpling')) {
+          canvasHint.style.opacity = '0';
+          return;
+        }
+        canvasHint.style.opacity = '1';
+        if (dragBackSlip) {
+          canvasHint.textContent = dragBackSlip.unfoldT < 0.65
+            ? '🫧 Loslassen → fällt zurück ins Glas!'
+            : '⬇️ Ins Glas ziehen zum Zurückknüllen';
+        } else if (openSlip) {
+          canvasHint.textContent = '⬇️ Zettel packen & zurück ins Glas ziehen';
+        } else if (grabbedSlip) {
+          canvasHint.textContent = grabbedSlip.y < bowl.rimY + 14
+            ? '✨ Loslassen zum Entknüllen!'
+            : '⬆️ Über den Glasrand ziehen';
+        } else {
+          canvasHint.textContent = 'Zettel greifen & nach oben rausziehen';
+        }
+      }
+
+      function renderDoneList() {
+        drawnCountEl.textContent = `${doneIdeas.length} erledigt`;
+        if (doneIdeas.length === 0) {
+          doneListEl.innerHTML = `
+            <div class="text-xs font-bold text-center py-3" style="color: var(--stage-muted)">
+              Noch keine Idee abgehakt
+            </div>
+          `;
+          return;
+        }
+        doneListEl.innerHTML = doneIdeas.map((item) => {
+          const cat = CATEGORIES[item.cat] || CATEGORIES.date;
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl" style="background: var(--stage-subtle); border: 1.5px solid var(--stage-line);">
+              <span class="font-bold text-xs sm:text-sm truncate">${cat.emoji} ${escapeHtml(item.title)}</span>
+              <span class="font-mono text-xs font-bold shrink-0" style="color: var(--stage-accent)">✓</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function updateStatsUi() {
+        const inside = slips.filter((s) => s.state === 'inside' || s.state === 'dropping' || s.state === 'grabbed');
+        const matching = inside.filter(matchesWeather).length;
+        const busy = Boolean(pendingDrawTimer) || slips.some((s) => s.state === 'rising' || s.state === 'unfolding' || s.state === 'crumpling');
+        matchingBadge.textContent = `${matching} von ${inside.length} passend`;
+        btnDraw.disabled = busy || matching === 0;
+        updateHintUi();
+      }
+
+      // 60-FPS-Physik + echte mehrstufige Entknüll- & Rückknüll-Animation
+      function stepPhysics(dt) {
+        globalTime += dt;
+        const substeps = 4;
+        const sdt = Math.min(dt, 0.033) / substeps;
+
+        // Glas-Schüttel-Feder
+        const k = 180;
+        const damp = 12;
+        bowl.shakeVx += (-k * bowl.shakeX - damp * bowl.shakeVx) * dt;
+        bowl.shakeX += bowl.shakeVx * dt;
+        bowl.shakeVrot += (-k * bowl.shakeRot - damp * bowl.shakeVrot) * dt;
+        bowl.shakeRot += bowl.shakeVrot * dt;
+
+        for (let step = 0; step < substeps; step++) {
+          for (let i = slips.length - 1; i >= 0; i--) {
+            const s = slips[i];
+
+            if (s.state === 'grabbed') {
+              const prevX = s.x;
+              const prevY = s.y;
+              const follow = 1 - Math.exp(-26 * sdt);
+              s.x += (dragTarget.x - s.x) * follow;
+              s.y += (dragTarget.y - s.y) * follow;
+              s.vx = (s.x - prevX) / Math.max(sdt, 0.001);
+              s.vy = (s.y - prevY) / Math.max(sdt, 0.001);
+              if (s.y < bowl.neckY && s.y > bowl.rimY - 12) {
+                const maxPullX = bowl.rimHalfW - s.r * 0.4;
+                if (Math.abs(s.x - bowl.cx) > maxPullX) {
+                  s.x = bowl.cx + Math.sign(s.x - bowl.cx) * maxPullX;
+                }
+              }
+              s.scale += (1.14 - s.scale) * follow;
+              continue;
+            }
+
+            if (s.state === 'rising') {
+              const tx = bowl.cx;
+              const ty = bowl.openTargetY;
+              const ease = 1 - Math.exp(-10 * sdt);
+              s.x += (tx - s.x) * ease;
+              s.y += (ty - s.y) * ease;
+              // Winkel Richtung sanfte Zettel-Neigung drehen (kürzester Weg!)
+              const targetAngle = s.shape.noteTilt;
+              let diff = targetAngle - s.angle;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              s.angle += diff * ease;
+              s.scale += (1 - s.scale) * ease;
+
+              // Bereits beim Hochschweben leicht zu lockern beginnen
+              if (s.y < bowl.rimY) {
+                s.unfoldT = Math.min(0.14, s.unfoldT + sdt * 0.45);
+              }
+
+              if (Math.hypot(tx - s.x, ty - s.y) < 10) {
+                s.x = tx;
+                s.y = ty;
+                s.state = 'unfolding';
+              }
+              continue;
+            }
+
+            // Echtes, spürbares mehrstufiges Entknüllen über ~0.68s!
+            if (s.state === 'unfolding') {
+              s.x += (bowl.cx - s.x) * Math.min(1, sdt * 16);
+              s.y += (bowl.openTargetY - s.y) * Math.min(1, sdt * 16);
+              let diff = s.shape.noteTilt - s.angle;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              s.angle += diff * Math.min(1, sdt * 14);
+              s.scale += (1 - s.scale) * Math.min(1, sdt * 16);
+
+              s.unfoldT = Math.min(1, s.unfoldT + sdt / 0.68);
+              if (s.unfoldT >= 1) {
+                s.unfoldT = 1;
+                s.state = 'open';
+                spawnSparkles(bowl.cx, bowl.openTargetY - bowl.noteH * 0.45, 10);
+                syncActionDock();
+                updateStatsUi();
+              }
+              continue;
+            }
+
+            // Geöffneter Papier-Zettel schwebt lebendig & ruhig direkt über dem Glas
+            if (s.state === 'open') {
+              s.x = bowl.cx;
+              s.y = bowl.openTargetY + Math.sin(globalTime * 2.1) * 2.2;
+              s.angle = s.shape.noteTilt + Math.sin(globalTime * 1.4) * 0.008;
+              s.scale = 1;
+              s.unfoldT = 1;
+              continue;
+            }
+
+            // Vom Nutzer gegriffener offener Zettel (knüllt live zusammen, je näher man ihn ans Glas zieht!)
+            if (s.state === 'draggingBack') {
+              const follow = 1 - Math.exp(-26 * sdt);
+              const clampedY = Math.max(48, Math.min(bowl.rimY + 26, dragTarget.y));
+              s.x += (dragTarget.x - s.x) * follow;
+              s.y += (clampedY - s.y) * follow;
+              // Live-Entknüllungs-Scrub: oben = 1 (glatter Zettel), am Glasrand = 0 (Papierkugel!)
+              const travel = Math.max(36, bowl.rimY - bowl.openTargetY);
+              const downProgress = Math.max(0, Math.min(1, (s.y - bowl.openTargetY) / travel));
+              const targetUnfold = 1 - downProgress;
+              s.unfoldT += (targetUnfold - s.unfoldT) * Math.min(1, sdt * 24);
+              s.angle += (s.shape.noteTilt * s.unfoldT - s.angle) * follow;
+              s.scale = 1;
+              continue;
+            }
+
+            // Rückwärts-Animation: Zettel knüllt sich sichtbar wieder zusammen und fällt ins Glas!
+            if (s.state === 'crumpling') {
+              s.unfoldT = Math.max(0, s.unfoldT - sdt / 0.34);
+              s.x += (bowl.cx - s.x) * Math.min(1, sdt * 10);
+              s.y += (bowl.rimY - 26 - s.y) * Math.min(1, sdt * 6);
+              if (s.unfoldT <= 0) {
+                s.unfoldT = 0;
+                s.state = 'dropping';
+                s.vx = (Math.random() - 0.5) * 32;
+                s.vy = 95;
+                s.vAngle = 0;
+                syncActionDock();
+                updateStatsUi();
+              }
+              continue;
+            }
+
+            // Normales Fallen & Ruhen im Glas
+            s.scale += (1 - s.scale) * Math.min(1, sdt * 14);
+            if (s.state === 'dropping') {
+              s.driftPhase += sdt * 5.5;
+              s.vx += Math.sin(s.driftPhase) * 20 * sdt;
+              s.vy += 780 * sdt;
+              s.vx *= Math.pow(0.55, sdt);
+              s.vy *= Math.pow(0.8, sdt);
+            } else {
+              s.vy += 880 * sdt;
+              s.vx *= Math.pow(0.45, sdt);
+              s.vy *= Math.pow(0.75, sdt);
+            }
+
+            s.x += s.vx * sdt;
+            s.y += s.vy * sdt;
+
+            s.vAngle *= Math.pow(0.04, sdt);
+            if (Math.abs(s.vAngle) > 1.3) s.vAngle = Math.sign(s.vAngle) * 1.3;
+            if (Math.abs(s.vAngle) < 0.04) s.vAngle = 0;
+            s.angle += s.vAngle * sdt;
+
+            if (s.state === 'dropping') {
+              const maxNeck = bowl.neckHalfW - s.r * 0.7;
+              if (s.y > bowl.rimY - 10 && Math.abs(s.x - bowl.cx) > maxNeck) {
+                s.x = bowl.cx + Math.sign(s.x - bowl.cx) * maxNeck;
+                s.vx *= -0.18;
+              }
+              if (s.y > bowl.rimY + s.r * 0.95) {
+                s.state = 'inside';
+              }
+            }
+
+            if (s.state === 'inside') {
+              const innerR = bowl.R - s.r - 4;
+              const dx = s.x - bowl.cx;
+              const dy = s.y - bowl.cy;
+              const dist = Math.hypot(dx, dy);
+              if (dist > innerR && dist > 0.001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                s.x = bowl.cx + nx * innerR;
+                s.y = bowl.cy + ny * innerR;
+                const vn = s.vx * nx + s.vy * ny;
+                if (vn > 0) {
+                  s.vx -= 1.15 * vn * nx;
+                  s.vy -= 1.15 * vn * ny;
+                  s.vx *= 0.84;
+                  s.vy *= 0.84;
+                }
+              }
+
+              const floorY = bowl.baseY - s.r - 3;
+              if (s.y > floorY) {
+                s.y = floorY;
+                if (s.vy > 0) s.vy *= -0.12;
+                s.vx *= 0.72;
+                if (Math.abs(s.vx) > 16) {
+                  s.vAngle = (s.vx / s.r) * 0.22;
+                } else {
+                  s.vx *= 0.5;
+                  s.vAngle = 0;
+                }
+              }
+
+              const ceilingY = bowl.neckY + s.r * 0.65;
+              if (s.y < ceilingY) {
+                s.y = ceilingY;
+                if (s.vy < 0) s.vy *= -0.2;
+              }
+            }
+          }
+
+          // Papierkugel-Kollisionen
+          for (let i = 0; i < slips.length; i++) {
+            const a = slips[i];
+            if (a.state !== 'inside' && a.state !== 'dropping') continue;
+            for (let j = i + 1; j < slips.length; j++) {
+              const b = slips[j];
+              if (b.state !== 'inside' && b.state !== 'dropping') continue;
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = (a.r + b.r) * 0.88;
+              if (dist < minDist && dist > 0.01) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = (minDist - dist) * 0.5;
+                a.x -= nx * overlap;
+                a.y -= ny * overlap;
+                b.x += nx * overlap;
+                b.y += ny * overlap;
+
+                const rvx = b.vx - a.vx;
+                const rvy = b.vy - a.vy;
+                const vn = rvx * nx + rvy * ny;
+                if (vn < 0) {
+                  const imp = -0.56 * vn;
+                  a.vx -= imp * nx;
+                  a.vy -= imp * ny;
+                  b.vx += imp * nx;
+                  b.vy += imp * ny;
+
+                  const tx = -ny;
+                  const ty = nx;
+                  const vt = rvx * tx + rvy * ty;
+                  a.vx += vt * 0.14 * tx;
+                  a.vy += vt * 0.14 * ty;
+                  b.vx -= vt * 0.14 * tx;
+                  b.vy -= vt * 0.14 * ty;
+                }
+              }
+            }
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vy += 260 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vRot * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+      }
+
+      function traceBowlPath() {
+        const { cx, cy, R, rimY, rimHalfW, neckY, neckHalfW, topAngle, botAngle } = bowl;
+        const leftTopA = -Math.PI / 2 - topAngle;
+        const leftBotA = Math.PI / 2 + botAngle;
+        const rightBotA = Math.PI / 2 - botAngle;
+        const rightTopA = -Math.PI / 2 + topAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx - rimHalfW, rimY);
+        ctx.quadraticCurveTo(cx - neckHalfW - 4, neckY - 4, cx - neckHalfW, neckY);
+        ctx.arc(cx, cy, R, leftTopA, leftBotA, true);
+        ctx.lineTo(cx + bowl.baseHalfW, bowl.baseY);
+        ctx.arc(cx, cy, R, rightBotA, rightTopA, true);
+        ctx.quadraticCurveTo(cx + neckHalfW + 4, neckY - 4, cx + rimHalfW, rimY);
+      }
+
+      function tracePoly(pts, dx = 0, dy = 0) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x + dx, pts[0].y + dy);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x + dx, pts[i].y + dy);
+        }
+        ctx.closePath();
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function easeInOutQuad(t) {
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      }
+
+      function wrapLines(text, maxWidth, font) {
+        ctx.font = font;
+        const words = text.split(/\s+/);
+        const lines = [];
+        let current = '';
+        for (const word of words) {
+          const test = current ? `${current} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth && current) {
+            lines.push(current);
+            current = word;
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+        return lines.slice(0, 3);
+      }
+
+      function drawSlip(s) {
+        const isMatch = matchesWeather(s);
+        const bg = palette.slips[s.cat] || '#fff4cc';
+        const cat = CATEGORIES[s.cat] || CATEGORIES.date;
+        const wm = WEATHER_META[s.weather] || WEATHER_META.any;
+        const { verts, edgeWobble, p1, p2 } = s.shape;
+
+        const hw = bowl.noteW / 2;
+        const hh = bowl.noteH / 2;
+        const rawU = s.unfoldT; // 0 .. 1
+
+        // 3-Stufen-Entknüllen:
+        // Phase A (0 -> 0.48): Papierknäuel springt vertikal & diagonal auf
+        // Phase B (0.28 -> 0.84): Linke & rechte Papierflügel klappen nach außen flach!
+        // Phase C (0.58 -> 1.0): Knickfalten glätten sich & Text erscheint auf dem echten Zettel!
+        const openVert = easeOutCubic(Math.min(1, rawU / 0.52));
+        const openHoriz = easeInOutQuad(Math.max(0, Math.min(1, (rawU - 0.16) / 0.68)));
+        const flatEase = easeOutCubic(rawU);
+
+        const targetVerts = rawU > 0.001 ? getUnfoldedNoteVerts(hw, hh, edgeWobble) : null;
+
+        // Jeden Punkt anisotropisch aufklappen (erst Höhe/Kern aufpoppen, dann Flügel links/rechts aufklappen!)
+        const activeVerts = targetVerts
+          ? verts.map((v, idx) => {
+              const tv = targetVerts[idx];
+              // Echter Papier-Knick-Effekt: linke & rechte Außenpunkte klappen erst in Phase B aus
+              const xT = openHoriz;
+              const yT = openVert;
+              // Winziges Papier-Aufspringen in der Mitte
+              const pop = Math.sin(rawU * Math.PI) * 3.5;
+              return {
+                x: v.x + (tv.x - v.x) * xT + (tv.x > 0 ? pop : -pop) * 0.4,
+                y: v.y + (tv.y - v.y) * yT,
+              };
+            })
+          : verts;
+
+        const isElevated =
+          s.state === 'grabbed' ||
+          s.state === 'draggingBack' ||
+          s.state === 'rising' ||
+          s.state === 'unfolding' ||
+          s.state === 'open' ||
+          s.state === 'crumpling';
+        const baseAlpha = isMatch || isElevated ? 1 : 0.3;
+
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.angle);
+        ctx.scale(s.scale, s.scale);
+        ctx.globalAlpha = baseAlpha;
+
+        // 1) Schatten (taktiler Sky-&-Tactile-Offset-Schatten am geöffneten Zettel!)
+        if (rawU > 0.35) {
+          ctx.fillStyle = palette.contour;
+          ctx.globalAlpha = baseAlpha * Math.min(1, (rawU - 0.35) * 1.6);
+          tracePoly(activeVerts, 3.5, 4.5);
+          ctx.fill();
+          ctx.globalAlpha = baseAlpha;
+        } else {
+          ctx.fillStyle = s.state === 'grabbed' ? 'rgba(10, 20, 18, 0.24)' : 'rgba(10, 20, 18, 0.16)';
+          tracePoly(activeVerts, 2, s.state === 'grabbed' ? 6 : 3);
+          ctx.fill();
+        }
+
+        // 2) Papier-Grundfläche
+        ctx.fillStyle = bg;
+        tracePoly(activeVerts);
+        ctx.fill();
+
+        // 3) Clip auf die aktuelle Papier-Silhouette für Falten, Linien & Schrift
+        ctx.save();
+        tracePoly(activeVerts);
+        ctx.clip();
+
+        // 3a) Zarte Notizzettel-Linien & oberer Papier-Farbstreifen (blenden ein, wenn sich der Zettel öffnet)
+        if (rawU > 0.4) {
+          const noteAlpha = easeOutCubic(Math.min(1, (rawU - 0.4) / 0.45));
+          ctx.save();
+          ctx.globalAlpha = baseAlpha * noteAlpha;
+
+          // Zarte horizontale Schreiblinien wie auf einem echten Block-Zettel
+          ctx.strokeStyle = 'rgba(20, 32, 28, 0.08)';
+          ctx.lineWidth = 1;
+          for (let ly = -hh + 34; ly < hh - 8; ly += 22) {
+            ctx.beginPath();
+            ctx.moveTo(-hw + 12, ly);
+            ctx.lineTo(hw - 12, ly);
+            ctx.stroke();
+          }
+
+          // Sanfter oberer Farb-Kopfstreifen (Kategorie-Farbe, ganz dezent)
+          ctx.fillStyle = cat.seal;
+          ctx.globalAlpha = baseAlpha * noteAlpha * 0.16;
+          ctx.fillRect(-hw, -hh, bowl.noteW, 28);
+
+          ctx.restore();
+        }
+
+        // 3b) Dynamische Papier-Falten & Knick-Facetten (erst tief & 3D, beim Entknüllen glätten sie sich zu feinen Papierknicken!)
+        const creaseStrength = 1 - flatEase * 0.72; // bleibt als feine Knitterspur (0.28) auf dem echten Zettel!
+        const cp1 = {
+          x: p1.x * (1 - flatEase) + (-hw * 0.28) * flatEase,
+          y: p1.y * (1 - flatEase) + (-hh * 0.14) * flatEase,
+        };
+        const cp2 = {
+          x: p2.x * (1 - flatEase) + (hw * 0.24) * flatEase,
+          y: p2.y * (1 - flatEase) + (hh * 0.2) * flatEase,
+        };
+
+        // Linker Papier-Flügel (schattiert stark während des Aufklappens!)
+        const flapShadow = Math.sin(Math.min(1, rawU) * Math.PI) * 0.22 + (1 - flatEase) * 0.18;
+        if (flapShadow > 0.01) {
+          ctx.fillStyle = `rgba(20, 32, 28, ${flapShadow.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(cp1.x, cp1.y);
+          ctx.lineTo(activeVerts[4].x, activeVerts[4].y);
+          ctx.lineTo(activeVerts[5].x, activeVerts[5].y);
+          ctx.lineTo(activeVerts[6].x, activeVerts[6].y);
+          ctx.lineTo(activeVerts[7].x, activeVerts[7].y);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Helle Licht-Facette oben
+        ctx.fillStyle = `rgba(255, 255, 255, ${(0.44 * creaseStrength).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(cp1.x, cp1.y);
+        ctx.lineTo(activeVerts[7].x, activeVerts[7].y);
+        ctx.lineTo(activeVerts[8].x, activeVerts[8].y);
+        ctx.lineTo(activeVerts[9].x, activeVerts[9].y);
+        ctx.lineTo(activeVerts[10].x, activeVerts[10].y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Falt-Schatten unten rechts
+        ctx.fillStyle = `rgba(20, 32, 28, ${(0.17 * creaseStrength).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(cp2.x, cp2.y);
+        ctx.lineTo(activeVerts[1].x, activeVerts[1].y);
+        ctx.lineTo(activeVerts[2].x, activeVerts[2].y);
+        ctx.lineTo(activeVerts[3].x, activeVerts[3].y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Kategorie-Farb-Ecke im geknüllten Zustand
+        if (rawU < 0.6) {
+          ctx.fillStyle = cat.seal;
+          ctx.globalAlpha = baseAlpha * (1 - rawU / 0.6) * 0.72;
+          ctx.beginPath();
+          ctx.moveTo(cp1.x, cp1.y);
+          ctx.lineTo((cp1.x + activeVerts[8].x) * 0.55, (cp1.y + activeVerts[8].y) * 0.55);
+          ctx.lineTo((cp1.x + activeVerts[9].x) * 0.55, (cp1.y + activeVerts[9].y) * 0.55);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = baseAlpha;
+        }
+
+        // Innere Knicklinien (im geknüllten Zustand markant, auf dem geöffneten Zettel zarte Knitterspuren!)
+        ctx.strokeStyle = `rgba(19, 41, 30, ${(0.44 * (1 - flatEase) + 0.11 * flatEase).toFixed(3)})`;
+        ctx.lineWidth = 1.35 - flatEase * 0.35;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(activeVerts[5].x, activeVerts[5].y);
+        ctx.lineTo(cp1.x, cp1.y);
+        ctx.lineTo(cp2.x, cp2.y);
+        ctx.lineTo(activeVerts[1].x, activeVerts[1].y);
+        ctx.moveTo(cp1.x, cp1.y);
+        ctx.lineTo(activeVerts[9].x, activeVerts[9].y);
+        ctx.moveTo(cp2.x, cp2.y);
+        ctx.lineTo(activeVerts[3].x, activeVerts[3].y);
+        ctx.stroke();
+
+        // 3c) Echter Text direkt auf dem entknüllten Zettel (erscheint sanft ab Phase C!)
+        if (rawU > 0.55) {
+          const textAlpha = easeOutCubic(Math.min(1, (rawU - 0.55) / 0.4));
+          ctx.save();
+          ctx.globalAlpha = baseAlpha * textAlpha;
+
+          // Kategorie-Punkt + Label links oben auf dem Zettel
+          ctx.fillStyle = cat.seal;
+          ctx.beginPath();
+          ctx.arc(-hw + 16, -hh + 15, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = palette.contour;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          ctx.fillStyle = '#141b26';
+          ctx.font = '800 11px "DM Sans", system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(cat.label.toUpperCase(), -hw + 26, -hh + 15.5);
+
+          // Wetter-Tag rechts oben (links neben dem Eselsohr)
+          ctx.fillStyle = 'rgba(20, 27, 38, 0.68)';
+          ctx.font = '700 11px "IBM Plex Mono", ui-monospace, monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(wm.label, hw - 22, -hh + 15.5);
+
+          // Ideen-Titel zentriert auf den Schreiblinien des Zettels
+          const titleFont = '800 17px "Plus Jakarta Sans", system-ui, sans-serif';
+          const lines = wrapLines(s.title, bowl.noteW - 34, titleFont);
+          ctx.fillStyle = '#141b26';
+          ctx.font = titleFont;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const lineH = 22;
+          const startY = 12 - ((lines.length - 1) * lineH) / 2;
+          lines.forEach((line, idx) => {
+            ctx.fillText(line, 0, startY + idx * lineH);
+          });
+
+          ctx.restore();
+        }
+
+        // 3d) Umgeknicktes Eselsohr oben rechts am geöffneten Papier-Zettel!
+        if (rawU > 0.5) {
+          const earAlpha = easeOutCubic(Math.min(1, (rawU - 0.5) / 0.4));
+          const pTop = activeVerts[10];
+          const pRight = activeVerts[11];
+          const pFold = { x: pTop.x, y: pRight.y };
+
+          ctx.save();
+          ctx.globalAlpha = baseAlpha * earAlpha;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.beginPath();
+          ctx.moveTo(pTop.x, pTop.y);
+          ctx.lineTo(pFold.x, pFold.y);
+          ctx.lineTo(pRight.x, pRight.y);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = palette.contour;
+          ctx.lineWidth = 1.6;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore(); // Ende Clip
+
+        // 4) Knackige äußere Sky-&-Tactile Ink-Kontur um den Zettel
+        ctx.strokeStyle = s.state === 'grabbed' ? palette.primary : palette.contour;
+        ctx.lineWidth = s.state === 'grabbed' ? 2.4 : (rawU > 0.5 ? 2.2 : 1.9);
+        ctx.lineJoin = 'round';
+        tracePoly(activeVerts);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawScene() {
+        ctx.clearRect(0, 0, bowl.w, bowl.h);
+
+        ctx.save();
+        ctx.translate(bowl.cx + bowl.shakeX, bowl.baseY);
+        ctx.rotate(bowl.shakeRot);
+        ctx.translate(-bowl.cx, -bowl.baseY);
+
+        // Dezente Ziel-Linie über dem Glas (beim Rausziehen) bzw. am Glasrand (beim Zurückziehen!)
+        if (grabbedSlip) {
+          const ready = grabbedSlip.y < bowl.rimY + 14;
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = ready ? palette.primary : palette.muted;
+          ctx.lineWidth = ready ? 2.2 : 1.5;
+          ctx.globalAlpha = ready ? 0.85 : 0.42;
+          ctx.beginPath();
+          ctx.roundRect(bowl.cx - bowl.noteW / 2, bowl.openTargetY - bowl.noteH / 2, bowl.noteW, bowl.noteH, 6);
+          ctx.stroke();
+          ctx.restore();
+        } else if (dragBackSlip) {
+          const ready = dragBackSlip.unfoldT < 0.65;
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = ready ? palette.primary : palette.accent;
+          ctx.lineWidth = ready ? 2.8 : 2;
+          ctx.globalAlpha = ready ? 0.9 : 0.55;
+          ctx.beginPath();
+          ctx.ellipse(bowl.cx, bowl.rimY, bowl.rimHalfW + 10, 17, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 1) Untersetzer
+        ctx.fillStyle = 'rgba(10, 24, 20, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(bowl.cx, bowl.baseY + 17, bowl.baseHalfW * 1.48, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = palette.coasterEdge;
+        ctx.beginPath();
+        ctx.ellipse(bowl.cx, bowl.baseY + 11, bowl.baseHalfW * 1.24, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = palette.contour;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = palette.coaster;
+        ctx.beginPath();
+        ctx.ellipse(bowl.cx, bowl.baseY + 5, bowl.baseHalfW * 1.24, 9.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = palette.contour;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 2) Hinterer Glas-Bauch
+        traceBowlPath();
+        const glassGrad = ctx.createLinearGradient(bowl.cx, bowl.rimY, bowl.cx, bowl.baseY);
+        glassGrad.addColorStop(0, palette.glassTop);
+        glassGrad.addColorStop(1, palette.glassBot);
+        ctx.fillStyle = glassGrad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(bowl.cx, bowl.rimY, bowl.rimHalfW, 11, 0, Math.PI, Math.PI * 2);
+        ctx.strokeStyle = palette.contour;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // 3) Zettel IM Glas
+        const frontSlips = [];
+        for (const s of slips) {
+          if (
+            s.state === 'open' ||
+            s.state === 'unfolding' ||
+            s.state === 'crumpling' ||
+            (s.state === 'draggingBack' && s.y < bowl.rimY + 4) ||
+            (s.state === 'grabbed' && s.y < bowl.rimY) ||
+            (s.state === 'rising' && s.y < bowl.rimY)
+          ) {
+            frontSlips.push(s);
+          } else {
+            drawSlip(s);
+          }
+        }
+
+        // 4) Vorderer Glas-Glanz
+        ctx.save();
+        traceBowlPath();
+        ctx.clip();
+
+        ctx.strokeStyle = palette.glassRim;
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(bowl.cx, bowl.cy, bowl.R * 0.84, Math.PI * 0.78, Math.PI * 1.18);
+        ctx.stroke();
+
+        ctx.fillStyle = palette.glassRim;
+        ctx.beginPath();
+        ctx.ellipse(bowl.cx - bowl.R * 0.62, bowl.cy - bowl.R * 0.45, 5.5, 12, 0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(bowl.cx, bowl.cy + 4, bowl.R * 0.87, -0.25, 0.32);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(bowl.cx, bowl.baseY - 4, bowl.baseHalfW * 0.9, 6, 0, 0, Math.PI);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // 5) Äußere Glas-Kontur + vorderer Glas-Rand
+        traceBowlPath();
+        ctx.strokeStyle = palette.contour;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(bowl.cx, bowl.rimY, bowl.rimHalfW, 11, 0, 0, Math.PI);
+        ctx.strokeStyle = palette.glassRim;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(bowl.cx, bowl.rimY, bowl.rimHalfW, 11, 0, 0, Math.PI);
+        ctx.strokeStyle = palette.contour;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // 6) Herausgezogene & sich über dem Glas entknüllende Papier-Zettel ganz vorne!
+        for (const s of frontSlips) {
+          drawSlip(s);
+        }
+
+        // 7) Funkel-Partikel
+        for (const p of particles) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = palette.contour;
+          ctx.lineWidth = 1;
+          ctx.fillRect(-p.size, -p.size * 0.6, p.size * 2, p.size * 1.2);
+          ctx.strokeRect(-p.size, -p.size * 0.6, p.size * 2, p.size * 1.2);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // 60-FPS-Loop
+      let lastTs = performance.now();
+      let fpsFrames = 0;
+      let fpsTimer = 0;
+
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        stepPhysics(dt);
+        drawScene();
+
+        fpsFrames += 1;
+        fpsTimer += dt;
+        if (fpsTimer >= 0.5) {
+          const fps = Math.round(fpsFrames / fpsTimer);
+          fpsFrames = 0;
+          fpsTimer = 0;
+          lcdStats.textContent = `${slips.length} Zettel · ${fps} FPS`;
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      // Aktionen für den geöffneten Papier-Zettel
+      btnAcceptIdea.addEventListener('click', () => {
+        const idx = slips.findIndex((s) => s.state === 'open');
+        if (idx === -1) return;
+        const [done] = slips.splice(idx, 1);
+        doneIdeas.unshift({ title: done.title, cat: done.cat, weather: done.weather });
+        spawnSparkles(bowl.cx, bowl.openTargetY, 22);
+        syncActionDock();
+        renderDoneList();
+        updateStatsUi();
+      });
+
+      btnPutBack.addEventListener('click', crumpleBackOpenSlip);
+      btnDrawAgain.addEventListener('click', drawRandomIdea);
+
+      // UI-Events
+      document.querySelectorAll('[data-scene-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stage.dataset.scene = btn.dataset.sceneBtn;
+          document.querySelectorAll('[data-scene-btn]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          readPalette();
+        });
+      });
+
+      document.querySelectorAll('[data-weather-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          weatherFilter = btn.dataset.weatherBtn;
+          document.querySelectorAll('[data-weather-btn]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          updateStatsUi();
+        });
+      });
+
+      document.querySelectorAll('#cat-picker [data-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedCat = btn.dataset.cat;
+          document.querySelectorAll('#cat-picker [data-cat]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+        });
+      });
+
+      document.querySelectorAll('#weather-picker [data-w]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedWeather = btn.dataset.w;
+          document.querySelectorAll('#weather-picker [data-w]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+        });
+      });
+
+      btnDraw.addEventListener('click', drawRandomIdea);
+      btnShake.addEventListener('click', () => triggerShake(1));
+
+      btnRainDrop.addEventListener('click', () => {
+        const sample = EXTRA_POOL[extraIndex % EXTRA_POOL.length];
+        extraIndex += 1;
+        slips.push(createSlip(sample, { dropIn: true, xOffset: (Math.random() - 0.5) * 40 }));
+        updateStatsUi();
+      });
+
+      addForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = ideaInput.value.trim();
+        if (!title) return;
+        slips.push(
+          createSlip(
+            { title, cat: selectedCat, weather: selectedWeather },
+            { dropIn: true, xOffset: (Math.random() - 0.5) * 34 }
+          )
+        );
+        ideaInput.value = '';
+        updateStatsUi();
+      });
+
+      window.addEventListener('resize', updateBowlGeometry);
+      window.addEventListener('themechange', () => {
+        readPalette();
+        drawScene();
+      });
+
+      updateBowlGeometry();
+      readPalette();
+
+      SEED_IDEAS.forEach((idea, idx) => {
+        setTimeout(() => {
+          slips.push(createSlip(idea, { dropIn: true, xOffset: (Math.random() - 0.5) * 38 }));
+          updateStatsUi();
+        }, idx * 85);
+      });
+
+      updateStatsUi();
+      syncActionDock();
+      renderDoneList();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
