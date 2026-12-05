@@ -729,4 +729,43 @@ describe('Formatierungs- und Registry-Helfer', () => {
     const demo = createDemoBackup();
     expect((demo.stores.ideas ?? []).length).toBeGreaterThanOrEqual(6);
   });
+
+  it('erzeugt unstrukturierte schräge 3D-Knitter-Facetten für das Ideen-Glas und glättet sie sauber bei unfoldT = 1', async () => {
+    const { buildCrumpleMesh, computeAffineMatrix, evaluateCrumpleMesh } = await import(
+      '../../modules/ideas/crumpleMesh'
+    );
+
+    const meshA = buildCrumpleMesh('idea-demo-1', 280, 112, 15);
+    const meshB = buildCrumpleMesh('idea-demo-2', 280, 112, 15);
+
+    expect(meshA.folds).toHaveLength(5);
+    expect(meshA.facets.length).toBeGreaterThanOrEqual(6);
+    expect(meshA.creaseSegments.length).toBeGreaterThanOrEqual(5);
+    // Unterschiedliche Ideen erhalten unterschiedliche Knittermuster
+    expect(meshA.folds[0].nx).not.toBeCloseTo(meshB.folds[0].nx, 3);
+
+    // Keine streng horizontalen/vertikalen Briefumschlag-Falten (alle schräg >= 18°)
+    for (const f of meshA.folds) {
+      expect(Math.abs(f.nx)).toBeGreaterThan(0.25);
+      expect(Math.abs(f.ny)).toBeGreaterThan(0.25);
+    }
+
+    // Im gefalteten Zustand (unfoldT = 0) zeigen einige Facetten die Papier-Rückseite
+    const folded = evaluateCrumpleMesh(meshA, 0.12);
+    expect(folded.some((ef) => !ef.isFrontFacing)).toBe(true);
+
+    // Im flachen Zustand (unfoldT = 1) sind alle Facetten nach vorne gerichtet und liegen in z = 0
+    const flat = evaluateCrumpleMesh(meshA, 1);
+    expect(flat.every((ef) => ef.isFrontFacing && Math.abs(ef.avgZ) < 1e-4)).toBe(true);
+
+    // Affine Matrix bildet das Referenz-Dreieck exakt ab
+    const mat = computeAffineMatrix(0, 0, 10, 0, 0, 10, 5, 7, 25, 7, 5, 37);
+    expect(mat).not.toBeNull();
+    if (mat) {
+      expect(mat[0]).toBeCloseTo(2, 5);
+      expect(mat[3]).toBeCloseTo(3, 5);
+      expect(mat[4]).toBeCloseTo(5, 5);
+      expect(mat[5]).toBeCloseTo(7, 5);
+    }
+  });
 });

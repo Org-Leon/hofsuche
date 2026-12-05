@@ -1,6 +1,12 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import type { IdeaCategory, IdeaItem } from '../../core/types';
 import {
+  buildCrumpleMesh,
+  computeAffineMatrix,
+  evaluateCrumpleMesh,
+} from './crumpleMesh';
+import type { CrumpleMesh, Vec2 } from './crumpleMesh';
+import {
   IDEA_CATEGORY_META,
   IDEA_WEATHER_META,
   matchesIdeaWeatherFilter,
@@ -20,11 +26,6 @@ export interface FishbowlCanvasProps {
   weatherFilter: IdeaWeatherFilter;
   onOpenIdeaChange: (idea: IdeaItem | null) => void;
   onHintChange?: (hint: string) => void;
-}
-
-interface Vec2 {
-  x: number;
-  y: number;
 }
 
 interface CrumpleShape {
@@ -162,29 +163,6 @@ function buildCrumpleShape(seedId: string, r: number): CrumpleShape {
   return { verts, edgeWobble, p1, p2, noteTilt };
 }
 
-/**
- * 12-Punkt-Umriss des noch zusammengefalteten Papier-Päckchens ([-xF..+xF] × [yTop..yBot]),
- * passend zu den 12 Winkeln der geknüllten Kugel für nahtloses Entknüllen vor dem Aufklappen.
- */
-function getFoldedPacketVerts(xF: number, yTop: number, yBot: number): Vec2[] {
-  const ym = (yTop + yBot) / 2;
-  const qy = (yBot - yTop) * 0.25;
-  return [
-    { x: xF, y: ym },
-    { x: xF, y: ym + qy },
-    { x: xF, y: yBot },
-    { x: 0, y: yBot },
-    { x: -xF, y: yBot },
-    { x: -xF, y: ym + qy },
-    { x: -xF, y: ym },
-    { x: -xF, y: ym - qy },
-    { x: -xF, y: yTop },
-    { x: 0, y: yTop },
-    { x: xF * 0.5, y: yTop },
-    { x: xF, y: yTop },
-  ];
-}
-
 function readFishbowlPalette(): FishbowlPalette {
   const cs = getComputedStyle(document.documentElement);
   const get = (token: string, fallback: string) => cs.getPropertyValue(token).trim() || fallback;
@@ -221,8 +199,25 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
-function easeInOutQuad(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+/**
+ * Erweitert ein konvexes Polygon minimal nach außen, damit benachbarte Papier-Facetten
+ * beim Canvas-Clipping keine subpixel-feinen Haarlinien-Lücken zeigen.
+ */
+function expandPoly(pts: readonly Vec2[], amount: number): Vec2[] {
+  let cx = 0;
+  let cy = 0;
+  for (const p of pts) {
+    cx += p.x;
+    cy += p.y;
+  }
+  cx /= pts.length;
+  cy /= pts.length;
+  return pts.map((p) => {
+    const dx = p.x - cx;
+    const dy = p.y - cy;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: p.x + (dx / len) * amount, y: p.y + (dy / len) * amount };
+  });
 }
 
 function tracePoly(ctx: CanvasRenderingContext2D, pts: Vec2[], dx = 0, dy = 0): void {
@@ -949,7 +944,7 @@ export const FishbowlCanvas = forwardRef<FishbowlHandle, FishbowlCanvasProps>(
               s.angle += diff * Math.min(1, sdt * 14);
               s.scale += (1 - s.scale) * Math.min(1, sdt * 16);
 
-              s.unfoldT = Math.min(1, s.unfoldT + sdt / 0.96);
+              s.unfoldT = Math.min(1, s.unfoldT + sdt / 1.08);
               if (s.unfoldT >= 1) {
                 s.unfoldT = 1;
                 s.state = 'open';
@@ -988,7 +983,7 @@ export const FishbowlCanvas = forwardRef<FishbowlHandle, FishbowlCanvasProps>(
             }
 
             if (s.state === 'crumpling') {
-              s.unfoldT = Math.max(0, s.unfoldT - sdt / 0.54);
+              s.unfoldT = Math.max(0, s.unfoldT - sdt / 0.56);
               s.x += (b.cx - s.x) * Math.min(1, sdt * 10);
               s.y += (b.rimY - 26 - s.y) * Math.min(1, sdt * 5);
               if (s.unfoldT <= 0) {
@@ -1129,6 +1124,237 @@ export const FishbowlCanvas = forwardRef<FishbowlHandle, FishbowlCanvasProps>(
         }
       };
 
+      // Caches für unstrukturierte 3D-Knitter-Netze & hochauflösende Zettel-Texturen
+      const meshCache = new Map<string, CrumpleMesh>();
+      const noteTexCache = new Map<string, HTMLCanvasElement>();
+
+      const getSlipMesh = (slipId: string, noteW: number, noteH: number, dogEar: number): CrumpleMesh => {
+        const key = `${slipId}:${Math.round(noteW)}x${Math.round(noteH)}`;
+        const cached = meshCache.get(key);
+        if (cached) return cached;
+        if (meshCache.size > 32) meshCache.clear();
+        const created = buildCrumpleMesh(slipId, noteW, noteH, dogEar);
+        meshCache.set(key, created);
+        return created;
+      };
+
+      const renderNoteContent = (
+        targetCtx: CanvasRenderingContext2D,
+        s: SlipBody,
+        mesh: CrumpleMesh,
+        bg: string,
+        seal: string,
+        contour: string,
+      ) => {
+        const catMeta = IDEA_CATEGORY_META[s.category];
+        const wm = IDEA_WEATHER_META[s.weather];
+        const hw = mesh.noteW / 2;
+        const hh = mesh.noteH / 2;
+        const dogEar = mesh.dogEar;
+
+        // Papier-Grundfläche
+        targetCtx.fillStyle = bg;
+        targetCtx.fillRect(-hw - 2, -hh - 2, mesh.noteW + 4, mesh.noteH + 4);
+
+        // Schreiblinien wie auf einem echten Block-Zettel
+        targetCtx.strokeStyle = 'rgba(20, 32, 28, 0.08)';
+        targetCtx.lineWidth = 1;
+        for (let ly = -hh + 34; ly < hh - 8; ly += 22) {
+          targetCtx.beginPath();
+          targetCtx.moveTo(-hw + 10, ly);
+          targetCtx.lineTo(hw - 10, ly);
+          targetCtx.stroke();
+        }
+
+        // Dezenter farbiger Kopfstreifen
+        targetCtx.save();
+        targetCtx.fillStyle = seal;
+        targetCtx.globalAlpha = 0.16;
+        targetCtx.fillRect(-hw, -hh, mesh.noteW, 27);
+        targetCtx.restore();
+
+        // Kategorie-Punkt + Label oben links
+        targetCtx.fillStyle = seal;
+        targetCtx.beginPath();
+        targetCtx.arc(-hw + 15, -hh + 14.5, 4.4, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.strokeStyle = contour;
+        targetCtx.lineWidth = 1.1;
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = '#141b26';
+        targetCtx.font = '800 11px "DM Sans", system-ui, sans-serif';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(catMeta.label.toUpperCase(), -hw + 25, -hh + 15);
+
+        // Wetter-Tag oben rechts (links neben dem Eselsohr)
+        targetCtx.fillStyle = 'rgba(20, 27, 38, 0.68)';
+        targetCtx.font = '700 11px "IBM Plex Mono", ui-monospace, monospace';
+        targetCtx.textAlign = 'right';
+        targetCtx.fillText(wm.label, hw - 21, -hh + 15);
+
+        // Ideen-Titel zentriert
+        const titleFont = '800 16.5px "Plus Jakarta Sans", system-ui, sans-serif';
+        const lines = wrapCanvasLines(targetCtx, s.title, mesh.noteW - 34, titleFont);
+        targetCtx.fillStyle = '#141b26';
+        targetCtx.font = titleFont;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        const lineH = 21;
+        const startY = 12 - ((lines.length - 1) * lineH) / 2;
+        lines.forEach((line, idx) => {
+          targetCtx.fillText(line, 0, startY + idx * lineH);
+        });
+
+        // Organische, unregelmäßige Knitterspuren genau entlang der echten Faltkanten dieses Zettels
+        for (const seg of mesh.creaseSegments) {
+          targetCtx.strokeStyle = `rgba(19, 41, 30, ${(0.095 * seg.strength).toFixed(3)})`;
+          targetCtx.lineWidth = 1.05;
+          targetCtx.beginPath();
+          targetCtx.moveTo(seg.x1, seg.y1);
+          targetCtx.lineTo(seg.x2, seg.y2);
+          targetCtx.stroke();
+
+          targetCtx.strokeStyle = `rgba(255, 255, 255, ${(0.32 * seg.strength).toFixed(3)})`;
+          targetCtx.lineWidth = 0.9;
+          targetCtx.beginPath();
+          targetCtx.moveTo(seg.x1 + 1, seg.y1 + 1);
+          targetCtx.lineTo(seg.x2 + 1, seg.y2 + 1);
+          targetCtx.stroke();
+        }
+
+        // Umgeknicktes Eselsohr oben rechts
+        targetCtx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        targetCtx.beginPath();
+        targetCtx.moveTo(hw - dogEar, -hh);
+        targetCtx.lineTo(hw - dogEar, -hh + dogEar);
+        targetCtx.lineTo(hw, -hh + dogEar);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.strokeStyle = contour;
+        targetCtx.lineWidth = 1.5;
+        targetCtx.lineJoin = 'round';
+        targetCtx.stroke();
+      };
+
+      const getNoteTexture = (
+        s: SlipBody,
+        mesh: CrumpleMesh,
+        bg: string,
+        seal: string,
+        contour: string,
+      ): HTMLCanvasElement => {
+        const key = `${s.id}|${s.title}|${s.category}|${s.weather}|${bg}|${seal}|${contour}|${Math.round(mesh.noteW)}x${Math.round(mesh.noteH)}`;
+        const cached = noteTexCache.get(key);
+        if (cached) return cached;
+        if (noteTexCache.size > 24) noteTexCache.clear();
+
+        const texScale = 2;
+        const off = document.createElement('canvas');
+        off.width = Math.max(1, Math.round(mesh.noteW * texScale));
+        off.height = Math.max(1, Math.round(mesh.noteH * texScale));
+        const offCtx = off.getContext('2d');
+        if (offCtx) {
+          offCtx.setTransform(
+            texScale,
+            0,
+            0,
+            texScale,
+            (mesh.noteW * texScale) / 2,
+            (mesh.noteH * texScale) / 2,
+          );
+          renderNoteContent(offCtx, s, mesh, bg, seal, contour);
+        }
+        noteTexCache.set(key, off);
+        return off;
+      };
+
+      const drawCrumpledBall = (
+        s: SlipBody,
+        bg: string,
+        seal: string,
+        strokeColor: string,
+        strokeWidth: number,
+        alpha: number,
+      ) => {
+        const { verts, p1, p2 } = s.shape;
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+
+        // Schatten
+        ctx.fillStyle = s.state === 'grabbed' ? 'rgba(10, 20, 18, 0.24)' : 'rgba(10, 20, 18, 0.16)';
+        tracePoly(ctx, verts, 2, s.state === 'grabbed' ? 6 : 3);
+        ctx.fill();
+
+        // Papierkörper
+        ctx.fillStyle = bg;
+        tracePoly(ctx, verts);
+        ctx.fill();
+
+        // Knüll-Facetten & Falten
+        ctx.save();
+        tracePoly(ctx, verts);
+        ctx.clip();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(verts[7].x, verts[7].y);
+        ctx.lineTo(verts[8].x, verts[8].y);
+        ctx.lineTo(verts[9].x, verts[9].y);
+        ctx.lineTo(verts[10].x, verts[10].y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(20, 32, 28, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(verts[1].x, verts[1].y);
+        ctx.lineTo(verts[2].x, verts[2].y);
+        ctx.lineTo(verts[3].x, verts[3].y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Kategorie-Farb-Ecke im Knäuel
+        ctx.save();
+        ctx.fillStyle = seal;
+        ctx.globalAlpha *= 0.7;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo((p1.x + verts[8].x) * 0.55, (p1.y + verts[8].y) * 0.55);
+        ctx.lineTo((p1.x + verts[9].x) * 0.55, (p1.y + verts[9].y) * 0.55);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Knicklinien
+        ctx.strokeStyle = 'rgba(19, 41, 30, 0.42)';
+        ctx.lineWidth = 1.3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(verts[5].x, verts[5].y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(verts[1].x, verts[1].y);
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(verts[9].x, verts[9].y);
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(verts[3].x, verts[3].y);
+        ctx.stroke();
+
+        ctx.restore();
+
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = strokeWidth;
+        ctx.lineJoin = 'round';
+        tracePoly(ctx, verts);
+        ctx.stroke();
+
+        ctx.restore();
+      };
+
       const drawSlip = (s: SlipBody) => {
         const pal = sim.palette;
         const b = sim.bowl;
@@ -1136,14 +1362,8 @@ export const FishbowlCanvas = forwardRef<FishbowlHandle, FishbowlCanvasProps>(
         const isMatch = matchesIdeaWeatherFilter(s, filter);
         const bg = pal.slips[s.category];
         const seal = pal.seals[s.category];
-        const catMeta = IDEA_CATEGORY_META[s.category];
-        const wm = IDEA_WEATHER_META[s.weather];
-        const { verts, p1, p2 } = s.shape;
-
         const hw = b.noteW / 2;
         const hh = b.noteH / 2;
-        const xF = hw * 0.42; // linke & rechte vertikale Faltkante
-        const wingW = hw - xF;
         const dogEar = 15;
         const rawU = s.unfoldT;
 
@@ -1158,98 +1378,7 @@ export const FishbowlCanvas = forwardRef<FishbowlHandle, FishbowlCanvasProps>(
         const strokeColor =
           s.state === 'grabbed' || s.state === 'draggingBack' ? pal.primary : pal.contour;
         const strokeWidth =
-          s.state === 'grabbed' || s.state === 'draggingBack' ? 2.4 : rawU >= 0.24 ? 2.1 : 1.9;
-
-        // Hilfsfunktion: Innenfläche des kompletten Zettels (Linien, Text, Knickspuren, Eselsohr)
-        const drawFullNoteContent = () => {
-          // Schreiblinien wie auf einem echten Block-Zettel
-          ctx.strokeStyle = 'rgba(20, 32, 28, 0.08)';
-          ctx.lineWidth = 1;
-          for (let ly = -hh + 34; ly < hh - 8; ly += 22) {
-            ctx.beginPath();
-            ctx.moveTo(-hw + 10, ly);
-            ctx.lineTo(hw - 10, ly);
-            ctx.stroke();
-          }
-
-          // Dezenter farbiger Kopfstreifen
-          ctx.save();
-          ctx.fillStyle = seal;
-          ctx.globalAlpha = baseAlpha * 0.16;
-          ctx.fillRect(-hw, -hh, b.noteW, 27);
-          ctx.restore();
-
-          // Bleibende zarte Falt-Knicklinien (horizontal + zwei vertikale Flügelknicke)
-          ctx.strokeStyle = 'rgba(19, 41, 30, 0.14)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(-hw, 0);
-          ctx.lineTo(hw, 0);
-          ctx.moveTo(-xF, -hh);
-          ctx.lineTo(-xF, hh);
-          ctx.moveTo(xF, -hh);
-          ctx.lineTo(xF, hh);
-          ctx.stroke();
-
-          // Zarte Lichtkante neben den Faltknicken
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(-hw, 1.2);
-          ctx.lineTo(hw, 1.2);
-          ctx.moveTo(-xF + 1.2, -hh);
-          ctx.lineTo(-xF + 1.2, hh);
-          ctx.moveTo(xF + 1.2, -hh);
-          ctx.lineTo(xF + 1.2, hh);
-          ctx.stroke();
-
-          // Kategorie-Punkt + Label oben links
-          ctx.fillStyle = seal;
-          ctx.beginPath();
-          ctx.arc(-hw + 15, -hh + 14.5, 4.4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = pal.contour;
-          ctx.lineWidth = 1.1;
-          ctx.stroke();
-
-          ctx.fillStyle = '#141b26';
-          ctx.font = '800 11px "DM Sans", system-ui, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(catMeta.label.toUpperCase(), -hw + 25, -hh + 15);
-
-          // Wetter-Tag oben rechts (links neben dem Eselsohr)
-          ctx.fillStyle = 'rgba(20, 27, 38, 0.68)';
-          ctx.font = '700 11px "IBM Plex Mono", ui-monospace, monospace';
-          ctx.textAlign = 'right';
-          ctx.fillText(wm.label, hw - 21, -hh + 15);
-
-          // Ideen-Titel zentriert
-          const titleFont = '800 16.5px "Plus Jakarta Sans", system-ui, sans-serif';
-          const lines = wrapCanvasLines(ctx, s.title, b.noteW - 34, titleFont);
-          ctx.fillStyle = '#141b26';
-          ctx.font = titleFont;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          const lineH = 21;
-          const startY = 12 - ((lines.length - 1) * lineH) / 2;
-          lines.forEach((line, idx) => {
-            ctx.fillText(line, 0, startY + idx * lineH);
-          });
-
-          // Umgeknicktes Eselsohr oben rechts
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-          ctx.beginPath();
-          ctx.moveTo(hw - dogEar, -hh);
-          ctx.lineTo(hw - dogEar, -hh + dogEar);
-          ctx.lineTo(hw, -hh + dogEar);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = pal.contour;
-          ctx.lineWidth = 1.5;
-          ctx.lineJoin = 'round';
-          ctx.stroke();
-        };
+          s.state === 'grabbed' || s.state === 'draggingBack' ? 2.4 : rawU > 0.1 ? 2.1 : 1.9;
 
         ctx.save();
         ctx.translate(s.x, s.y);
@@ -1257,401 +1386,17 @@ export const FishbowlCanvas = forwardRef<FishbowlHandle, FishbowlCanvasProps>(
         ctx.scale(s.scale, s.scale);
         ctx.globalAlpha = baseAlpha;
 
-        // ====================================================================
-        // PHASE 1 (rawU < 0.24): Geknüllte Papierkugel -> zusammengefaltetes Päckchen
-        // ====================================================================
-        if (rawU < 0.24) {
-          const tCrumple = easeOutCubic(Math.min(1, rawU / 0.24));
-          // Zentriertes gefaltetes Päckchen [-xF..+xF] × [-hh/2..+hh/2]
-          const packetVerts = getFoldedPacketVerts(xF, -hh * 0.5, hh * 0.5);
-          const activeVerts =
-            tCrumple > 0.001
-              ? verts.map((v, idx) => ({
-                  x: v.x + (packetVerts[idx].x - v.x) * tCrumple,
-                  y: v.y + (packetVerts[idx].y - v.y) * tCrumple,
-                }))
-              : verts;
-
-          // Schatten
-          ctx.fillStyle = s.state === 'grabbed' ? 'rgba(10, 20, 18, 0.24)' : 'rgba(10, 20, 18, 0.16)';
-          tracePoly(ctx, activeVerts, 2, s.state === 'grabbed' ? 6 : 3);
-          ctx.fill();
-
-          // Papierkörper
-          ctx.fillStyle = bg;
-          tracePoly(ctx, activeVerts);
-          ctx.fill();
-
-          // Knüll-Facetten & Falten
-          ctx.save();
-          tracePoly(ctx, activeVerts);
-          ctx.clip();
-
-          const cp1 = { x: p1.x * (1 - tCrumple * 0.65), y: p1.y * (1 - tCrumple * 0.65) };
-          const cp2 = { x: p2.x * (1 - tCrumple * 0.65), y: p2.y * (1 - tCrumple * 0.65) };
-
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
-          ctx.beginPath();
-          ctx.moveTo(cp1.x, cp1.y);
-          ctx.lineTo(activeVerts[7].x, activeVerts[7].y);
-          ctx.lineTo(activeVerts[8].x, activeVerts[8].y);
-          ctx.lineTo(activeVerts[9].x, activeVerts[9].y);
-          ctx.lineTo(activeVerts[10].x, activeVerts[10].y);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = 'rgba(20, 32, 28, 0.16)';
-          ctx.beginPath();
-          ctx.moveTo(cp2.x, cp2.y);
-          ctx.lineTo(activeVerts[1].x, activeVerts[1].y);
-          ctx.lineTo(activeVerts[2].x, activeVerts[2].y);
-          ctx.lineTo(activeVerts[3].x, activeVerts[3].y);
-          ctx.closePath();
-          ctx.fill();
-
-          // Kategorie-Farb-Ecke im Knäuel
-          ctx.fillStyle = seal;
-          ctx.globalAlpha = baseAlpha * 0.7;
-          ctx.beginPath();
-          ctx.moveTo(cp1.x, cp1.y);
-          ctx.lineTo((cp1.x + activeVerts[8].x) * 0.55, (cp1.y + activeVerts[8].y) * 0.55);
-          ctx.lineTo((cp1.x + activeVerts[9].x) * 0.55, (cp1.y + activeVerts[9].y) * 0.55);
-          ctx.closePath();
-          ctx.fill();
-          ctx.globalAlpha = baseAlpha;
-
-          // Knicklinien
-          ctx.strokeStyle = 'rgba(19, 41, 30, 0.42)';
-          ctx.lineWidth = 1.3;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.beginPath();
-          ctx.moveTo(activeVerts[5].x, activeVerts[5].y);
-          ctx.lineTo(cp1.x, cp1.y);
-          ctx.lineTo(cp2.x, cp2.y);
-          ctx.lineTo(activeVerts[1].x, activeVerts[1].y);
-          ctx.moveTo(cp1.x, cp1.y);
-          ctx.lineTo(activeVerts[9].x, activeVerts[9].y);
-          ctx.moveTo(cp2.x, cp2.y);
-          ctx.lineTo(activeVerts[3].x, activeVerts[3].y);
-          ctx.stroke();
-
-          // Sichtbare doppelte Papier-Faltkante entsteht gegen Ende von Phase 1
-          if (tCrumple > 0.45) {
-            const spineAlpha = (tCrumple - 0.45) / 0.55;
-            ctx.strokeStyle = `rgba(19, 41, 30, ${(0.28 * spineAlpha).toFixed(2)})`;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(-xF, -hh * 0.5 + 3.5);
-            ctx.lineTo(xF, -hh * 0.5 + 3.5);
-            ctx.stroke();
-          }
-
-          ctx.restore();
-
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = strokeWidth;
-          ctx.lineJoin = 'round';
-          tracePoly(ctx, activeVerts);
-          ctx.stroke();
-
+        // 1) Im Glas / beim Herausziehen (unfoldT == 0): kompakte, schnelle Knüllkugel
+        if (rawU <= 0.001) {
+          drawCrumpledBall(s, bg, seal, strokeColor, strokeWidth, 1);
           ctx.restore();
           return;
         }
 
-        // ====================================================================
-        // PHASE 2 & 3 (rawU >= 0.24): Echtes 3D-Aufklappen an 3 Falt-Scharnieren!
-        //   - Scharnier 1 (horizontal y = 0): Obere Hälfte klappt nach oben auf (0.24 -> 0.54)
-        //   - Scharnier 2 (rechts x = +xF): Rechter Flügel klappt nach rechts auf (0.50 -> 0.88)
-        //   - Scharnier 3 (links  x = -xF): Linker Flügel klappt nach links auf (0.58 -> 1.00)
-        // ====================================================================
-        const tTop = easeInOutQuad(Math.max(0, Math.min(1, (rawU - 0.24) / 0.3)));
-        const tRight = easeInOutQuad(Math.max(0, Math.min(1, (rawU - 0.5) / 0.38)));
-        const tLeft = easeInOutQuad(Math.max(0, Math.min(1, (rawU - 0.58) / 0.42)));
+        const mesh = getSlipMesh(s.id, b.noteW, b.noteH, dogEar);
+        const noteTex = getNoteTexture(s, mesh, bg, seal, pal.contour);
 
-        // Sanfte vertikale Zentrierung: Paket startet bei y = -hh/2..+hh/2 und gleitet auf -hh..+hh
-        const shiftY = -hh * 0.5 * (1 - tTop);
-        ctx.translate(0, shiftY);
-
-        const thetaTop = (1 - tTop) * Math.PI * 0.98;
-        const cosTop = Math.cos(thetaTop);
-        const sinTop = Math.sin(thetaTop);
-        const topEdgeY = -hh * cosTop;
-        const topFlareX = sinTop * 14;
-
-        const thetaR = (1 - tRight) * Math.PI * 0.98;
-        const cosR = Math.cos(thetaR);
-        const sinR = Math.sin(thetaR);
-        const rightEdgeX = xF + wingW * cosR;
-        const rightFlareY = sinR * 13;
-
-        const thetaL = (1 - tLeft) * Math.PI * 0.98;
-        const cosL = Math.cos(thetaL);
-        const sinL = Math.sin(thetaL);
-        const leftEdgeX = -xF - wingW * cosL;
-        const leftFlareY = sinL * 13;
-
-        // Hilfsfunktion: Papier-Rückseite (beim Umklappen > 90° sichtbar!)
-        const fillPaperBack = (quad: Vec2[], shade: number) => {
-          ctx.fillStyle = bg;
-          tracePoly(ctx, quad);
-          ctx.fill();
-          // Leicht hellere/kühlere Papier-Rückseite + Lichtverlauf durch Winkel
-          ctx.fillStyle = `rgba(255, 255, 255, ${(0.28 + shade * 0.16).toFixed(3)})`;
-          tracePoly(ctx, quad);
-          ctx.fill();
-          ctx.fillStyle = `rgba(19, 41, 30, ${(0.07 + (1 - shade) * 0.14).toFixed(3)})`;
-          tracePoly(ctx, quad);
-          ctx.fill();
-        };
-
-        // 1) TAKTILER OFFSET-SCHATTEN für alle bereits aufgeklappten flachen Flächen
-        const drawPanelShadow = (quad: Vec2[]) => {
-          ctx.save();
-          ctx.fillStyle = pal.contour;
-          ctx.globalAlpha = baseAlpha * 0.92;
-          tracePoly(ctx, quad, 3.5, 4.5);
-          ctx.fill();
-          ctx.restore();
-        };
-
-        const bottomCenterQuad: Vec2[] = [
-          { x: -xF, y: 0 },
-          { x: xF, y: 0 },
-          { x: xF, y: hh },
-          { x: -xF, y: hh },
-        ];
-
-        const topCenterQuad: Vec2[] = [
-          { x: -xF, y: 0 },
-          { x: xF, y: 0 },
-          { x: xF + topFlareX, y: topEdgeY },
-          { x: -xF - topFlareX, y: topEdgeY },
-        ];
-
-        const rightWingQuadOpen: Vec2[] =
-          tRight > 0.92
-            ? [
-                { x: xF, y: -hh },
-                { x: rightEdgeX - dogEar, y: -hh - rightFlareY },
-                { x: rightEdgeX, y: -hh + dogEar - rightFlareY },
-                { x: rightEdgeX, y: hh + rightFlareY },
-                { x: xF, y: hh },
-              ]
-            : [
-                { x: xF, y: -hh },
-                { x: rightEdgeX, y: -hh - rightFlareY },
-                { x: rightEdgeX, y: hh + rightFlareY },
-                { x: xF, y: hh },
-              ];
-
-        const leftWingQuad: Vec2[] = [
-          { x: -xF, y: -hh },
-          { x: leftEdgeX, y: -hh - leftFlareY },
-          { x: leftEdgeX, y: hh + leftFlareY },
-          { x: -xF, y: hh },
-        ];
-
-        // Schatten unter den flachen Teilen zeichnen
-        drawPanelShadow(bottomCenterQuad);
-        if (thetaTop <= Math.PI / 2) {
-          drawPanelShadow(topCenterQuad);
-        }
-        if (thetaR <= Math.PI / 2 && tTop > 0.65) {
-          drawPanelShadow(rightWingQuadOpen);
-        }
-        if (thetaL <= Math.PI / 2 && tTop > 0.65) {
-          drawPanelShadow(leftWingQuad);
-        }
-
-        // 2) MITTELTEIL — UNTERE HÄLFTE (immer flach nach vorne sichtbar)
-        ctx.fillStyle = bg;
-        tracePoly(ctx, bottomCenterQuad);
-        ctx.fill();
-        ctx.save();
-        tracePoly(ctx, bottomCenterQuad);
-        ctx.clip();
-        drawFullNoteContent();
-        // Wenn obere Hälfte noch > 90° drüber liegt, wirft sie Schatten aufs untere Feld
-        if (thetaTop > Math.PI / 2) {
-          ctx.fillStyle = `rgba(15, 28, 22, ${(0.22 * sinTop).toFixed(3)})`;
-          ctx.fillRect(-xF, 0, xF * 2, hh);
-        }
-        ctx.restore();
-
-        // 3) MITTELTEIL — OBERE HÄLFTE (klappt ab 90° -> 0° nach oben auf!)
-        if (thetaTop <= Math.PI / 2) {
-          ctx.fillStyle = bg;
-          tracePoly(ctx, topCenterQuad);
-          ctx.fill();
-
-          ctx.save();
-          tracePoly(ctx, topCenterQuad);
-          ctx.clip();
-          // Perspektivische Stauchung beim Aufklappen um y = 0!
-          ctx.scale(1, Math.max(0.03, cosTop));
-          drawFullNoteContent();
-          ctx.restore();
-
-          // Dynamischer Falt-Schatten am horizontalen Scharnier (verschwindet bei 0°)
-          if (sinTop > 0.03) {
-            const gTop = ctx.createLinearGradient(0, 0, 0, topEdgeY);
-            gTop.addColorStop(0, `rgba(19, 41, 30, ${(0.24 * sinTop).toFixed(3)})`);
-            gTop.addColorStop(1, 'rgba(19, 41, 30, 0)');
-            ctx.fillStyle = gTop;
-            tracePoly(ctx, topCenterQuad);
-            ctx.fill();
-          }
-
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = strokeWidth;
-          ctx.lineJoin = 'round';
-          tracePoly(ctx, topCenterQuad);
-          ctx.stroke();
-        }
-
-        // Außenkontur untere Mitte
-        ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = strokeWidth;
-        ctx.lineJoin = 'round';
-        tracePoly(ctx, bottomCenterQuad);
-        ctx.stroke();
-
-        // 4) SEITENFLÜGEL — AUFGEKLAPPTE SEITEN (theta <= 90°, schwingen nach außen!)
-        if (tTop > 0.65) {
-          // Rechter Flügel (offen)
-          if (thetaR <= Math.PI / 2) {
-            ctx.fillStyle = bg;
-            tracePoly(ctx, rightWingQuadOpen);
-            ctx.fill();
-
-            ctx.save();
-            tracePoly(ctx, rightWingQuadOpen);
-            ctx.clip();
-            ctx.translate(xF, 0);
-            ctx.scale(Math.max(0.03, cosR), 1);
-            ctx.translate(-xF, 0);
-            drawFullNoteContent();
-            ctx.restore();
-
-            if (sinR > 0.03) {
-              const gR = ctx.createLinearGradient(xF, 0, rightEdgeX, 0);
-              gR.addColorStop(0, `rgba(19, 41, 30, ${(0.26 * sinR).toFixed(3)})`);
-              gR.addColorStop(1, 'rgba(19, 41, 30, 0)');
-              ctx.fillStyle = gR;
-              tracePoly(ctx, rightWingQuadOpen);
-              ctx.fill();
-            }
-
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = strokeWidth;
-            ctx.lineJoin = 'round';
-            tracePoly(ctx, rightWingQuadOpen);
-            ctx.stroke();
-          }
-
-          // Linker Flügel (offen)
-          if (thetaL <= Math.PI / 2) {
-            ctx.fillStyle = bg;
-            tracePoly(ctx, leftWingQuad);
-            ctx.fill();
-
-            ctx.save();
-            tracePoly(ctx, leftWingQuad);
-            ctx.clip();
-            ctx.translate(-xF, 0);
-            ctx.scale(Math.max(0.03, cosL), 1);
-            ctx.translate(xF, 0);
-            drawFullNoteContent();
-            ctx.restore();
-
-            if (sinL > 0.03) {
-              const gL = ctx.createLinearGradient(-xF, 0, leftEdgeX, 0);
-              gL.addColorStop(0, `rgba(19, 41, 30, ${(0.26 * sinL).toFixed(3)})`);
-              gL.addColorStop(1, 'rgba(19, 41, 30, 0)');
-              ctx.fillStyle = gL;
-              tracePoly(ctx, leftWingQuad);
-              ctx.fill();
-            }
-
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = strokeWidth;
-            ctx.lineJoin = 'round';
-            tracePoly(ctx, leftWingQuad);
-            ctx.stroke();
-          }
-        }
-
-        // 5) NOCH ZUGEFALTETE FLÜGEL ÜBER DEM MITTELTEIL (theta > 90° → Papier-Rückseite + Schatten!)
-        // Solange der horizontale Knick noch öffnet, passen sich die geschlossenen Flügel der sichtbaren Höhe an.
-        const visibleTopY = thetaTop <= Math.PI / 2 ? topEdgeY : 0;
-
-        // Zuerst rechter noch geschlossener Flügel (wenn > 90°)
-        if (thetaR > Math.PI / 2) {
-          const clampedRightX = Math.max(-xF + 2, rightEdgeX);
-          const closedRightQuad: Vec2[] = [
-            { x: xF, y: visibleTopY },
-            { x: clampedRightX, y: visibleTopY - rightFlareY * 0.7 },
-            { x: clampedRightX, y: hh + rightFlareY * 0.7 },
-            { x: xF, y: hh },
-          ];
-          ctx.fillStyle = `rgba(15, 28, 22, ${(0.22 * (0.4 + sinR * 0.6)).toFixed(3)})`;
-          tracePoly(ctx, closedRightQuad, -4 * sinR - 1.5, 2);
-          ctx.fill();
-
-          fillPaperBack(closedRightQuad, sinR);
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = 1.9;
-          ctx.lineJoin = 'round';
-          tracePoly(ctx, closedRightQuad);
-          ctx.stroke();
-        }
-
-        // Darüber linker noch geschlossener Flügel (wenn > 90°)
-        if (thetaL > Math.PI / 2) {
-          const clampedLeftX = Math.min(xF - 2, leftEdgeX);
-          const closedLeftQuad: Vec2[] = [
-            { x: -xF, y: visibleTopY },
-            { x: clampedLeftX, y: visibleTopY - leftFlareY * 0.7 },
-            { x: clampedLeftX, y: hh + leftFlareY * 0.7 },
-            { x: -xF, y: hh },
-          ];
-          ctx.fillStyle = `rgba(15, 28, 22, ${(0.22 * (0.4 + sinL * 0.6)).toFixed(3)})`;
-          tracePoly(ctx, closedLeftQuad, 4 * sinL + 1.5, 2);
-          ctx.fill();
-
-          fillPaperBack(closedLeftQuad, sinL);
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = 1.9;
-          ctx.lineJoin = 'round';
-          tracePoly(ctx, closedLeftQuad);
-          ctx.stroke();
-        }
-
-        // 6) OBERE HÄLFTE NOCH NACH UNTEN ZUGEFALTET (thetaTop > 90° → ganz vorne gezeichnet!)
-        if (thetaTop > Math.PI / 2) {
-          ctx.fillStyle = `rgba(15, 28, 22, ${(0.22 * sinTop).toFixed(3)})`;
-          tracePoly(ctx, topCenterQuad, 0, 4 * sinTop + 1.5);
-          ctx.fill();
-
-          fillPaperBack(topCenterQuad, sinTop);
-
-          // Feine Knickspur auf der Rückseite des gefalteten Päckchens
-          ctx.strokeStyle = 'rgba(19, 41, 30, 0.18)';
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(0, topEdgeY);
-          ctx.stroke();
-
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = strokeWidth;
-          ctx.lineJoin = 'round';
-          tracePoly(ctx, topCenterQuad);
-          ctx.stroke();
-        }
-
-        // 7) Wenn alle 3 Falten komplett offen sind (rawU >= 0.995): saubere durchgehende Außenkontur ohne doppelte Innennähte
+        // 2) Komplett geglätteter, ruhig schwebender Zettel (pixel-scharf + unregelmäßige Knitterspuren)
         if (rawU >= 0.995) {
           const fullOuter: Vec2[] = [
             { x: -hw, y: -hh },
@@ -1660,14 +1405,18 @@ export const FishbowlCanvas = forwardRef<FishbowlHandle, FishbowlCanvasProps>(
             { x: hw, y: hh },
             { x: -hw, y: hh },
           ];
-          ctx.fillStyle = bg;
-          tracePoly(ctx, fullOuter);
+
+          ctx.save();
+          ctx.fillStyle = pal.contour;
+          ctx.globalAlpha = baseAlpha * 0.92;
+          tracePoly(ctx, fullOuter, 3.5, 4.5);
           ctx.fill();
+          ctx.restore();
 
           ctx.save();
           tracePoly(ctx, fullOuter);
           ctx.clip();
-          drawFullNoteContent();
+          ctx.drawImage(noteTex, -hw, -hh, b.noteW, b.noteH);
           ctx.restore();
 
           ctx.strokeStyle = strokeColor;
@@ -1675,8 +1424,158 @@ export const FishbowlCanvas = forwardRef<FishbowlHandle, FishbowlCanvasProps>(
           ctx.lineJoin = 'round';
           tracePoly(ctx, fullOuter);
           ctx.stroke();
+
+          ctx.restore();
+          return;
         }
 
+        // 3) Unstrukturiertes 3D-Entknittern & Zurückknüllen (5 schräge zufällige Falt-Ebenen!)
+        // Nahtlose Größen-Überblendung aus der Knüllkugel in den ersten 14 %
+        const popT = easeOutCubic(Math.min(1, rawU / 0.16));
+        const minMeshScale = Math.max(0.38, Math.min(0.76, (s.r * 1.18) / mesh.foldedRadius));
+        const meshScale = minMeshScale + (1 - minMeshScale) * popT;
+        const meshAlpha = Math.min(1, rawU / 0.065);
+
+        if (rawU < 0.09) {
+          const ballFade = 1 - rawU / 0.09;
+          const ballGrow = 1 + rawU * 2.4;
+          ctx.save();
+          ctx.scale(ballGrow, ballGrow);
+          drawCrumpledBall(s, bg, seal, strokeColor, strokeWidth, ballFade);
+          ctx.restore();
+        }
+
+        const evaluated = evaluateCrumpleMesh(mesh, rawU);
+
+        // Sicherheits-Puffer oben: schräg aufklappende Ecken niemals am oberen Canvas-Rand abschneiden
+        let minLocalY = 0;
+        for (const ef of evaluated) {
+          for (const pt of ef.screenPts) {
+            if (pt.y < minLocalY) minLocalY = pt.y;
+          }
+        }
+        const topWorldY = s.y + minLocalY * meshScale * s.scale;
+        const safeShiftY = topWorldY < 10 ? (10 - topWorldY) / Math.max(0.2, s.scale) : 0;
+
+        ctx.save();
+        if (safeShiftY > 0) ctx.translate(0, safeShiftY);
+        ctx.scale(meshScale, meshScale);
+        ctx.globalAlpha = baseAlpha * meshAlpha;
+
+        // Schatten unter dem zerknitterten Papierbündel (wird zum Schluss zum taktilen Retro-Offset-Schatten)
+        const shadowHardness = Math.max(0, Math.min(1, (rawU - 0.65) / 0.35));
+        ctx.save();
+        if (shadowHardness > 0.05) {
+          ctx.fillStyle = pal.contour;
+          ctx.globalAlpha = baseAlpha * meshAlpha * (0.22 + shadowHardness * 0.7);
+        } else {
+          ctx.fillStyle = 'rgba(10, 20, 18, 0.2)';
+        }
+        const shDx = 2.5 + shadowHardness * 1.0;
+        const shDy = 6.2 - shadowHardness * 1.7;
+        for (const ef of evaluated) {
+          if (ef.screenArea < 1.5) continue;
+          tracePoly(ctx, ef.screenPts, shDx, shDy);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Alle unregelmäßigen Papier-Facetten von hinten nach vorne (Painter's Order)
+        const creaseVis = 1 - rawU;
+        for (const ef of evaluated) {
+          if (ef.screenArea < 1.2) continue;
+          const pts = ef.screenPts;
+          const clipPts = expandPoly(pts, 0.48);
+
+          if (ef.isFrontFacing) {
+            // Beschriebene Zettel-Vorderseite perspektivisch per affiner 2D-Matrix projizieren
+            const [i0, i1, i2] = ef.facet.triIdx;
+            const v0 = ef.facet.verts[i0];
+            const v1 = ef.facet.verts[i1];
+            const v2 = ef.facet.verts[i2];
+            const p0 = pts[i0];
+            const p1 = pts[i1];
+            const p2 = pts[i2];
+            const mat = computeAffineMatrix(
+              v0.u,
+              v0.v,
+              v1.u,
+              v1.v,
+              v2.u,
+              v2.v,
+              p0.x,
+              p0.y,
+              p1.x,
+              p1.y,
+              p2.x,
+              p2.y,
+            );
+
+            ctx.save();
+            tracePoly(ctx, clipPts);
+            ctx.clip();
+            ctx.fillStyle = bg;
+            ctx.fill();
+            if (mat) {
+              ctx.transform(mat[0], mat[1], mat[2], mat[3], mat[4], mat[5]);
+              ctx.drawImage(noteTex, -hw, -hh, b.noteW, b.noteH);
+            }
+            ctx.restore();
+
+            // 3D-Licht & Knitter-Schatten auf der Vorderseite
+            if (ef.lightDelta < -0.01) {
+              ctx.fillStyle = `rgba(15, 28, 22, ${Math.min(0.42, -ef.lightDelta * 0.64).toFixed(3)})`;
+              tracePoly(ctx, clipPts);
+              ctx.fill();
+            } else if (ef.lightDelta > 0.01) {
+              ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.32, ef.lightDelta * 0.72).toFixed(3)})`;
+              tracePoly(ctx, clipPts);
+              ctx.fill();
+            }
+          } else {
+            // Umgeklappte Papier-Rückseite (verdeckt Text realistisch bis zum Aufklappen!)
+            ctx.fillStyle = bg;
+            tracePoly(ctx, clipPts);
+            ctx.fill();
+            // Hellere/kühlere Rückseiten-Tönung + 3D-Schattierung
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+            tracePoly(ctx, clipPts);
+            ctx.fill();
+            const backShadow = Math.max(0.06, Math.min(0.38, 0.14 - ef.lightDelta * 0.55));
+            ctx.fillStyle = `rgba(19, 41, 30, ${backShadow.toFixed(3)})`;
+            tracePoly(ctx, clipPts);
+            ctx.fill();
+          }
+
+          // Kanten zeichnen: echte Außenkanten kräftig, innere Knickkanten je nach Knickwinkel plastisch
+          const len = pts.length;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          for (let i = 0; i < len; i++) {
+            const a = pts[i];
+            const bPt = pts[(i + 1) % len];
+            if (ef.facet.verts[i].isOuter) {
+              ctx.strokeStyle = strokeColor;
+              ctx.lineWidth = strokeWidth;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(bPt.x, bPt.y);
+              ctx.stroke();
+            } else if (!ef.isFrontFacing || ef.facingZ < 0.9 || creaseVis > 0.12) {
+              const foldAlpha = !ef.isFrontFacing
+                ? 0.52
+                : Math.max(0.14 * creaseVis, (1 - ef.facingZ) * 0.75);
+              ctx.strokeStyle = `rgba(19, 41, 30, ${Math.min(0.58, foldAlpha).toFixed(3)})`;
+              ctx.lineWidth = !ef.isFrontFacing || ef.facingZ < 0.82 ? 1.35 : 0.95;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(bPt.x, bPt.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        ctx.restore();
         ctx.restore();
       };
 
