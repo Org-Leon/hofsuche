@@ -170,12 +170,17 @@ describe('Formatierungs- und Registry-Helfer', () => {
       'tasks',
       'mentalload',
     ]);
+    expect(groups.find((g) => g.id === 'calendar')?.modules.map((m) => m.id)).toEqual([
+      'calendar',
+      'ideas',
+    ]);
     expect(groups.find((g) => g.id === 'finance')?.modules.map((m) => m.id)).toEqual([
       'finance',
       'budgets',
     ]);
     expect(findNavSectionForModule(groups, 'weather')?.id).toBe('start');
     expect(findNavSectionForModule(groups, 'chess')?.id).toBe('start');
+    expect(findNavSectionForModule(groups, 'ideas')?.id).toBe('calendar');
     expect(findNavSectionForModule(groups, 'mentalload')?.id).toBe('tasks');
     expect(findNavSectionForModule(groups, 'budgets')?.id).toBe('finance');
     expect(findNavSectionForModule(groups, 'settings')).toBeNull();
@@ -678,5 +683,50 @@ describe('Formatierungs- und Registry-Helfer', () => {
     expect(resolveThemeMode('system', false)).toBe('light');
     expect(resolveThemeMode('light', true)).toBe('light');
     expect(resolveThemeMode('dark', false)).toBe('dark');
+  });
+
+  it('filtert Ideen-Glas-Zettel nach Wetter und leitet passende Live-Wetter-Tipps ab', async () => {
+    const { matchesIdeaWeatherFilter, suggestWeatherFilterFromCurrent } = await import(
+      '../../modules/ideas/ideaMeta'
+    );
+
+    expect(matchesIdeaWeatherFilter({ weather: 'any' }, 'indoor')).toBe(true);
+    expect(matchesIdeaWeatherFilter({ weather: 'any' }, 'outdoor')).toBe(true);
+    expect(matchesIdeaWeatherFilter({ weather: 'indoor' }, 'indoor')).toBe(true);
+    expect(matchesIdeaWeatherFilter({ weather: 'indoor' }, 'outdoor')).toBe(false);
+    expect(matchesIdeaWeatherFilter({ weather: 'outdoor' }, 'all')).toBe(true);
+
+    expect(
+      suggestWeatherFilterFromCurrent({
+        timestamp: '2026-12-05T12:00:00Z',
+        temperature: 8,
+        relativeHumidity: 90,
+        windSpeed: 15,
+        windDirection: 200,
+        cloudCover: 95,
+        precipitation: 1.4,
+        condition: 'rain',
+        icon: 'rain',
+        stationName: 'Hamburg',
+      })?.filter,
+    ).toBe('indoor');
+
+    expect(
+      suggestWeatherFilterFromCurrent({
+        timestamp: '2026-06-15T14:00:00Z',
+        temperature: 22,
+        relativeHumidity: 50,
+        windSpeed: 10,
+        windDirection: 180,
+        cloudCover: 20,
+        precipitation: 0,
+        condition: 'dry',
+        icon: 'clear-day',
+        stationName: 'Hamburg',
+      })?.filter,
+    ).toBe('outdoor');
+
+    const demo = createDemoBackup();
+    expect((demo.stores.ideas ?? []).length).toBeGreaterThanOrEqual(6);
   });
 });

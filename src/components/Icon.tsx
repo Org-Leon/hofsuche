@@ -133,6 +133,14 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M10 19a2 2 0 0 0 4 0" />
     </>
   ),
+  jar: (
+    <>
+      <ellipse cx="12" cy="5.5" rx="4.5" ry="1.5" />
+      <path d="M8 6.5C5.2 8.2 4 10.9 4 13.8c0 3 1.9 5.5 4.5 6.4h7c2.6-.9 4.5-3.4 4.5-6.4 0-2.9-1.2-5.6-4-7.3" />
+      <path d="M8.5 15.5 10.5 14l1.8 1.6-1.5 1.8Z" />
+      <path d="M13.2 12.8 15.3 12l.9 2.1-2 .7Z" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 19 }: IconProps) {

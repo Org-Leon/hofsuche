@@ -16,6 +16,7 @@ export const STORE_NAMES = [
   'budgets',
   'chessGames',
   'notifications',
+  'ideas',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
@@ -149,6 +150,21 @@ export interface AppNotification extends BaseRecord {
   dedupeKey?: string;
 }
 
+export const IDEA_CATEGORIES = ['date', 'cook', 'trip', 'home', 'surprise'] as const;
+export type IdeaCategory = (typeof IDEA_CATEGORIES)[number];
+
+export type IdeaWeather = 'any' | 'indoor' | 'outdoor';
+
+export interface IdeaItem extends BaseRecord {
+  title: string;
+  category: IdeaCategory;
+  weather: IdeaWeather;
+  /** true = bereits gezogen & abgehakt („Schon gemacht“) */
+  done: boolean;
+  doneAt?: string;
+  authorName?: string;
+}
+
 export interface StoreTypeMap {
   transactions: Transaction;
   shoppingItems: ShoppingItem;
@@ -159,6 +175,7 @@ export interface StoreTypeMap {
   budgets: BudgetPot;
   chessGames: ChessGameRecord;
   notifications: AppNotification;
+  ideas: IdeaItem;
 }
 
 export interface BackupPayload {
@@ -190,7 +207,8 @@ export type IconName =
   | 'piggyBank'
   | 'chess'
   | 'user'
-  | 'bell';
+  | 'bell'
+  | 'jar';
 
 export const NAV_SECTION_IDS = ['start', 'shopping', 'tasks', 'calendar', 'finance'] as const;
 export type NavSectionId = (typeof NAV_SECTION_IDS)[number];

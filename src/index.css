@@ -5291,3 +5291,164 @@ code {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Ideen-Glas (Fishbowl — 60-FPS geknüllte Papier-Zettel)
+   ========================================================================== */
+
+:root {
+  --idea-glass-top: rgba(235, 249, 255, 0.42);
+  --idea-glass-bot: rgba(164, 215, 248, 0.3);
+  --idea-glass-rim: rgba(255, 255, 255, 0.8);
+  --idea-coaster: #f2be54;
+  --idea-coaster-edge: #b38022;
+  --idea-slip-date: #ffd9de;
+  --idea-slip-cook: #ffecbe;
+  --idea-slip-trip: #d0f2e4;
+  --idea-slip-home: #dfecff;
+  --idea-slip-surprise: #f0e1ff;
+  --idea-seal-date: #e04f68;
+  --idea-seal-cook: #e28b1a;
+  --idea-seal-trip: #1b9466;
+  --idea-seal-home: #2c7be5;
+  --idea-seal-surprise: #8f4fd4;
+}
+
+:root[data-scene='christmas'] {
+  --idea-glass-top: rgba(224, 247, 242, 0.34);
+  --idea-glass-bot: rgba(162, 214, 198, 0.28);
+  --idea-glass-rim: rgba(255, 255, 255, 0.72);
+  --idea-coaster: #d9ae4c;
+  --idea-coaster-edge: #9d7722;
+}
+
+:root[data-theme='dark'] {
+  --idea-glass-top: rgba(140, 206, 245, 0.18);
+  --idea-glass-bot: rgba(66, 128, 178, 0.22);
+  --idea-glass-rim: rgba(224, 244, 255, 0.36);
+  --idea-coaster: #c9993c;
+  --idea-coaster-edge: #785518;
+}
+
+:root[data-theme='dark'][data-scene='christmas'] {
+  --idea-glass-top: rgba(152, 224, 202, 0.18);
+  --idea-glass-bot: rgba(84, 158, 134, 0.22);
+  --idea-glass-rim: rgba(226, 252, 242, 0.36);
+  --idea-coaster: #c49739;
+  --idea-coaster-edge: #735415;
+}
+
+.ideas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 920px) {
+  .ideas-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  }
+}
+
+.ideas-bowl-frame {
+  position: relative;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: radial-gradient(
+    circle at 50% 64%,
+    color-mix(in srgb, var(--bg-subtle) 85%, transparent),
+    var(--surface)
+  );
+  overflow: hidden;
+}
+
+.ideas-bowl-stage {
+  position: relative;
+  width: 100%;
+  height: 430px;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.ideas-bowl-stage:active {
+  cursor: grabbing;
+}
+
+@media (min-width: 640px) {
+  .ideas-bowl-stage {
+    height: 455px;
+  }
+}
+
+.ideas-bowl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.ideas-bowl-hint {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ideas-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.ideas-list-scroll {
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ideas-cat-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--contour);
+  flex-shrink: 0;
+}
+
+.ideas-dot-date {
+  background: var(--idea-seal-date);
+}
+
+.ideas-dot-cook {
+  background: var(--idea-seal-cook);
+}
+
+.ideas-dot-trip {
+  background: var(--idea-seal-trip);
+}
+
+.ideas-dot-home {
+  background: var(--idea-seal-home);
+}
+
+.ideas-dot-surprise {
+  background: var(--idea-seal-surprise);
+}
+
