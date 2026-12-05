@@ -18,6 +18,7 @@ pnpm-debug.log*
 *.sw?
 
 # Lokale Daten & Zugangsdaten (inkl. archivierte Hofsuche)
+certs/
 config.toml
 .env
 archive/hofsuche/config.toml

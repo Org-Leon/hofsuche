@@ -1,8 +1,35 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Optionales lokales HTTPS für WLAN-PWA-Tests (z. B. via mkcert in ./certs/)
+function loadLocalHttps(): { key: Buffer; cert: Buffer } | undefined {
+  const keyPath = path.resolve(process.cwd(), 'certs/key.pem');
+  const certPath = path.resolve(process.cwd(), 'certs/cert.pem');
+  if (fs.existsSync(keyPath) && fs.existsSync(certPath)) {
+    return {
+      key: fs.readFileSync(keyPath),
+      cert: fs.readFileSync(certPath),
+    };
+  }
+  return undefined;
+}
+
+const localHttps = loadLocalHttps();
+
 export default defineConfig({
+  server: {
+    host: true,
+    port: 5173,
+    https: localHttps,
+  },
+  preview: {
+    host: true,
+    port: 4173,
+    https: localHttps,
+  },
   plugins: [
     react(),
     VitePWA({
