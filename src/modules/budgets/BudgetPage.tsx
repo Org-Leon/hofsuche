@@ -9,10 +9,12 @@ import {
   formatDate,
   formatMonthLabel,
   shiftMonth,
+  todayIso,
 } from '../../core/format';
 import { pushNotification } from '../../core/notifications';
 import type { BudgetKind, BudgetPot, ModulePageProps } from '../../core/types';
 import { useCollection } from '../../core/useCollection';
+import { BudgetWalletCard } from './BudgetWalletCard';
 import {
   BUDGET_EXPENSE_CATEGORIES,
   computeMonthlyBudgetOverview,
@@ -27,9 +29,16 @@ function parseEuro(raw: string): number {
 
 export function BudgetPage({ onNavigate }: ModulePageProps) {
   const { items: budgets, loading: budgetsLoading, add, update, remove } = useCollection('budgets');
-  const { items: transactions, loading: txLoading } = useCollection('transactions');
+  const {
+    items: transactions,
+    loading: txLoading,
+    add: addTransaction,
+  } = useCollection('transactions');
 
   const [month, setMonth] = useState(currentMonthIso);
+
+  // Geöffnetes Monatsbudget-Portemonnaie
+  const [openWalletId, setOpenWalletId] = useState<string | null>(null);
 
   // Formular: neuen Topf anlegen
   const [kind, setKind] = useState<BudgetKind>('monthly');
@@ -153,6 +162,29 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
     setCustomDeltaById((prev) => ({ ...prev, [pot.id]: '' }));
   }
 
+  async function handleSpendFromWallet(pot: BudgetPot, amount: number, note?: string) {
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    const prevStatus = monthlyOverview.items.find((it) => it.pot.id === pot.id);
+    const date = month === currentMonthIso() ? todayIso() : `${month}-15`;
+    await addTransaction({
+      type: 'expense',
+      title: note || `${pot.title} (Portemonnaie)`,
+      amount,
+      category: pot.category,
+      date,
+      recurring: false,
+    });
+    if (prevStatus && prevStatus.remaining >= 0 && prevStatus.remaining - amount < 0) {
+      void pushNotification({
+        moduleId: 'budgets',
+        title: `Budget überschritten: ${pot.title}`,
+        detail: `${formatCurrency(Math.abs(prevStatus.remaining - amount))} über Monatslimit.`,
+        severity: 'warn',
+        dedupeKey: `budget-over:${pot.id}:${month}`,
+      });
+    }
+  }
+
   return (
     <div className="stack-md">
       <header className="page-header">
@@ -261,114 +293,31 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
               <h3>Noch keine Monatsbudgets angelegt</h3>
             </div>
           ) : (
-            <div className="budget-list">
-              {monthlyOverview.items.map((item) => {
-                const barWidth = Math.min(100, item.percent);
-                const vuClass =
-                  item.state === 'over'
-                    ? 'vu-danger'
-                    : item.state === 'warn'
-                      ? 'vu-warn'
-                      : 'vu-ok';
-                const badgeClass =
-                  item.state === 'over'
-                    ? 'badge-danger'
-                    : item.state === 'warn'
-                      ? 'badge-warn'
-                      : 'badge-ok';
-
-                return (
-                  <article
-                    key={item.pot.id}
-                    className={`budget-item ${item.state === 'over' ? 'is-over' : ''}`}
-                  >
-                    <div className="budget-item-head">
-                      <div className="budget-item-title-wrap">
-                        <strong>{item.pot.title}</strong>
-                        {item.pot.title !== item.pot.category && (
-                          <span className="badge">{item.pot.category}</span>
-                        )}
-                        <span className={`badge mono ${badgeClass}`}>
-                          {item.state === 'over'
-                            ? `+${formatCurrency(Math.abs(item.remaining))} über Limit`
-                            : `${item.percent} %`}
-                        </span>
-                      </div>
-
-                      <div className="budget-item-actions">
-                        {editingLimitId === item.pot.id ? (
-                          <form
-                            className="budget-inline-edit"
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              void saveEditLimit(item.pot.id);
-                            }}
-                          >
-                            <label htmlFor={`edit-limit-${item.pot.id}`} className="sr-only">
-                              Neues Limit in Euro
-                            </label>
-                            <input
-                              id={`edit-limit-${item.pot.id}`}
-                              className="input"
-                              type="text"
-                              inputMode="decimal"
-                              value={editingLimitValue}
-                              onChange={(e) => setEditingLimitValue(e.target.value)}
-                              autoFocus
-                            />
-                            <PushableButton type="submit" size="sm">
-                              OK
-                            </PushableButton>
-                            <button
-                              type="button"
-                              className="btn btn-ghost btn-sm"
-                              onClick={() => setEditingLimitId(null)}
-                            >
-                              ×
-                            </button>
-                          </form>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm mono"
-                            title="Monatslimit anpassen"
-                            onClick={() => startEditLimit(item.pot)}
-                          >
-                            Limit: {formatCurrency(item.pot.limit)}
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-icon"
-                          aria-label={`${item.pot.title} löschen`}
-                          onClick={() => void remove(item.pot.id)}
-                        >
-                          <Icon name="trash" size={15} />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="progress-track" aria-hidden="true">
-                      <div
-                        className={`progress-fill ${vuClass}`}
-                        style={{ width: `${barWidth}%` }}
-                      />
-                    </div>
-
-                    <div className="budget-item-meta mono">
-                      <span>
-                        Ausgegeben: <strong>{formatCurrency(item.spent)}</strong> ({item.txCount}{' '}
-                        {item.txCount === 1 ? 'Buchung' : 'Buchungen'})
-                      </span>
-                      <span className={item.remaining < 0 ? 'negative' : 'positive'}>
-                        {item.remaining >= 0
-                          ? `Rest: ${formatCurrency(item.remaining)}`
-                          : `Überschritten: ${formatCurrency(Math.abs(item.remaining))}`}
-                      </span>
-                    </div>
-                  </article>
-                );
-              })}
+            <div className="budget-wallet-grid">
+              {monthlyOverview.items.map((item) => (
+                <BudgetWalletCard
+                  key={item.pot.id}
+                  item={item}
+                  isOpen={openWalletId === item.pot.id}
+                  isEditingLimit={editingLimitId === item.pot.id}
+                  editingLimitValue={editingLimitValue}
+                  onToggleOpen={() => {
+                    setOpenWalletId((prev) => (prev === item.pot.id ? null : item.pot.id));
+                    if (editingLimitId === item.pot.id) {
+                      setEditingLimitId(null);
+                    }
+                  }}
+                  onStartEditLimit={startEditLimit}
+                  onChangeEditLimit={setEditingLimitValue}
+                  onSaveEditLimit={(id) => void saveEditLimit(id)}
+                  onCancelEditLimit={() => setEditingLimitId(null)}
+                  onDelete={(id) => {
+                    if (openWalletId === id) setOpenWalletId(null);
+                    void remove(id);
+                  }}
+                  onSpend={handleSpendFromWallet}
+                />
+              ))}
             </div>
           )}
 
