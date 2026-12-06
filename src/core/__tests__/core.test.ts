@@ -768,4 +768,29 @@ describe('Formatierungs- und Registry-Helfer', () => {
       expect(mat[5]).toBeCloseTo(7, 5);
     }
   });
+
+  it('zerlegt Euro-Beträge sauber in Euro-Scheine und Euro-Münzen inkl. aller 14 Nennwerte', async () => {
+    const {
+      EURO_BILL_DENOMS,
+      EURO_BILL_STYLES,
+      EURO_COIN_DENOMS,
+      EURO_COIN_STYLES,
+      decomposeEuroAmount,
+    } = await import('../../modules/budgets/euroMoneyAssets');
+
+    expect(EURO_BILL_DENOMS).toHaveLength(6);
+    expect(EURO_COIN_DENOMS).toHaveLength(8);
+    expect(EURO_BILL_STYLES[20].epoch).toBe('gothic');
+    expect(EURO_COIN_STYLES[0.2].flower).toBe(true);
+    expect(EURO_COIN_STYLES[2].kind).toBe('bimetal2');
+    expect(EURO_COIN_STYLES[1].kind).toBe('bimetal1');
+
+    const res = decomposeEuroAmount(87.73);
+    expect(res.bills).toEqual([50, 20, 10, 5]);
+    expect(res.coins).toEqual([2, 0.5, 0.2, 0.02, 0.01]);
+
+    const large = decomposeEuroAmount(350, { allowLargeBills: true });
+    expect(large.bills).toEqual([200, 100, 50]);
+    expect(large.coins).toEqual([]);
+  });
 });

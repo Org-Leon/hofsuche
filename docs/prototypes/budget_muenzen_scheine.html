@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budgets — Spielerische Ideen mit Münzen &amp; Scheinen</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tactile-btn {
+      border: 2px solid currentColor;
+      box-shadow: 0 3px 0 currentColor;
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .tactile-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 currentColor;
+    }
+    .tactile-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 currentColor;
+    }
+    .tactile-card {
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 0 var(--border);
+    }
+    .lcd-pill {
+      font-variant-numeric: tabular-nums;
+      border: 1.5px solid var(--border);
+    }
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+    <!-- Kopfzeile + Tab-Auswahl -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div>
+        <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
+          Konzept-Vorschau · Finanzen &amp; Budgets
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
+          Münzen &amp; Scheine zum Anfassen
+        </h1>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Budget-Konzepte">
+        <button
+          id="tab-bills"
+          role="tab"
+          aria-selected="true"
+          class="tab-btn tactile-btn rounded-full px-3 py-1.5 text-xs font-bold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]"
+          data-tab="bills"
+        >
+          1. Scheine &amp; Münzen
+        </button>
+        <button
+          id="tab-jar"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn tactile-btn rounded-full px-3 py-1.5 text-xs font-bold cursor-pointer bg-[var(--card)] text-[var(--foreground)]"
+          data-tab="jar"
+        >
+          2. Sparglas
+        </button>
+        <button
+          id="tab-envelopes"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn tactile-btn rounded-full px-3 py-1.5 text-xs font-bold cursor-pointer bg-[var(--card)] text-[var(--foreground)]"
+          data-tab="envelopes"
+        >
+          3. Cash-Umschläge
+        </button>
+        <button
+          id="tab-scale"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn tactile-btn rounded-full px-3 py-1.5 text-xs font-bold cursor-pointer bg-[var(--card)] text-[var(--foreground)]"
+          data-tab="scale"
+        >
+          4. Budget-Waage
+        </button>
+      </nav>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- PANEL 0: EURO-SCHEINE & MÜNZEN IM DETAIL                     -->
+    <!-- ============================================================ -->
+    <section id="panel-bills" class="space-y-3">
+      <div class="tactile-card rounded-2xl bg-[var(--card)] overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--content)]">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm">Euro-Scheine &amp; Euro-Münzen (im Retro-Stil)</span>
+            <span class="lcd-pill rounded-full px-2.5 py-0.5 text-xs font-mono font-bold bg-[var(--card)]">
+              1 ct – 200 €
+            </span>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)]">
+            Maus oder Finger bewegen → Hologramm, Smaragdzahl &amp; Metallglanz schimmern
+          </span>
+        </div>
+
+        <div class="relative w-full" style="height: 520px;">
+          <canvas id="canvas-bills" class="w-full h-full"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-[var(--border)] bg-[var(--content)] text-xs text-[var(--muted-foreground)]">
+          <span>Scheine mit EU-Flagge, Torbögen, Smaragdzahl &amp; Hologramm · Münzen in Bimetall (2 € / 1 €), Nordischem Gold (50/20/10 ct inkl. 20-ct-Blumenrand) &amp; Kupfer (5/2/1 ct) mit Europakarte &amp; 12 Sternen.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PANEL 1: SPARGLAS (Münzen & segelnde Scheine mit 2D-Physik)  -->
+    <!-- ============================================================ -->
+    <section id="panel-jar" class="hidden space-y-3">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 tactile-card rounded-2xl bg-[var(--card)] overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--content)]">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm">Spartopf: Sommerurlaub</span>
+              <span id="jar-badge" class="lcd-pill rounded-full px-2.5 py-0.5 text-xs font-mono font-bold bg-[var(--card)]">
+                164 € / 500 €
+              </span>
+            </div>
+            <span id="jar-hint" class="text-xs text-[var(--muted-foreground)]">
+              Münzen &amp; Scheine unten einwerfen oder im Glas schütteln
+            </span>
+          </div>
+
+          <div class="relative w-full" style="height: 410px;">
+            <canvas id="canvas-jar" class="w-full h-full"></canvas>
+          </div>
+
+          <!-- Einwurf-Leiste -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-[var(--border)] bg-[var(--content)]">
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-drop="0.5" class="jar-drop tactile-btn rounded-full px-2.5 py-1.5 text-xs font-mono font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">+ 50 ct</button>
+              <button data-drop="1" class="jar-drop tactile-btn rounded-full px-3 py-1.5 text-xs font-mono font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">+ 1 €</button>
+              <button data-drop="2" class="jar-drop tactile-btn rounded-full px-3 py-1.5 text-xs font-mono font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">+ 2 €</button>
+              <button data-drop="10" class="jar-drop tactile-btn rounded-full px-3 py-1.5 text-xs font-mono font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">+ 10 €</button>
+              <button data-drop="20" class="jar-drop tactile-btn rounded-full px-3 py-1.5 text-xs font-mono font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">+ 20 €</button>
+              <button data-drop="50" class="jar-drop tactile-btn rounded-full px-3 py-1.5 text-xs font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">+ 50 €</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="jar-shake" class="tactile-btn rounded-full px-3 py-1.5 text-xs font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">Schütteln</button>
+              <button id="jar-reset" class="tactile-btn rounded-full px-3 py-1.5 text-xs font-bold bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">Leeren</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="lg:col-span-4 tactile-card rounded-2xl bg-[var(--card)] p-4 space-y-3">
+          <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
+            Passt zu: Spartöpfen
+          </div>
+          <h2 class="text-base font-extrabold">Gläsernes Sparglas</h2>
+          <ul class="space-y-2 text-xs text-[var(--muted-foreground)] leading-relaxed list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">Münzen (1 € / 2 €)</strong> fallen schwer, prallen realistisch ab und rollen zwischen die anderen Münzen.</li>
+            <li><strong class="text-[var(--foreground)]">Scheine (10 € / 20 € / 50 €)</strong> segeln flatternd wie echtes Papier in den Glas-Hals und legen sich gefaltet hinein.</li>
+            <li><strong class="text-[var(--foreground)]">Eichstrich &amp; Konfetti:</strong> Sobald das Sparziel voll ist, ploppt ein Stempel + Gold-Funkeln auf.</li>
+            <li><strong class="text-[var(--foreground)]">Direkt anfassbar:</strong> Auch im Glas selbst kannst du rühren oder schütteln — Geschwister-Stil zum Ideen-Glas.</li>
+          </ul>
+          <div class="pt-2 border-t border-[var(--border)]">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-[var(--muted-foreground)]">Fortschritt</span>
+              <span id="jar-pct" class="font-mono font-bold">33 %</span>
+            </div>
+            <div class="h-3 rounded-full bg-[var(--content)] border border-[var(--border)] overflow-hidden">
+              <div id="jar-bar" class="h-full bg-[var(--success)] transition-all duration-300" style="width: 33%"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PANEL 2: CASH-STUFFING UMSCHLÄGE (Drag & Drop Umschichten)   -->
+    <!-- ============================================================ -->
+    <section id="panel-envelopes" class="hidden space-y-3">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 tactile-card rounded-2xl bg-[var(--card)] overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--content)]">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm">Monats-Umschläge</span>
+              <span id="env-total" class="lcd-pill rounded-full px-2.5 py-0.5 text-xs font-mono font-bold bg-[var(--card)]">
+                Gesamt: 486 €
+              </span>
+            </div>
+            <span id="env-hint" class="text-xs text-[var(--muted-foreground)]">
+              Schein aus einem Umschlag ziehen &amp; in einen anderen legen
+            </span>
+          </div>
+
+          <div class="relative w-full" style="height: 410px;">
+            <canvas id="canvas-envelopes" class="w-full h-full"></canvas>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-[var(--border)] bg-[var(--content)]">
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-spend="0" class="env-spend tactile-btn rounded-full px-3 py-1.5 text-xs font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">- 25 € Lebensmittel</button>
+              <button data-spend="1" class="env-spend tactile-btn rounded-full px-3 py-1.5 text-xs font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">- 15 € Freizeit</button>
+              <button data-spend="2" class="env-spend tactile-btn rounded-full px-3 py-1.5 text-xs font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">- 20 € Ausgehen</button>
+            </div>
+            <button id="env-reset" class="tactile-btn rounded-full px-3 py-1.5 text-xs font-bold bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">Neu füllen</button>
+          </div>
+        </div>
+
+        <aside class="lg:col-span-4 tactile-card rounded-2xl bg-[var(--card)] p-4 space-y-3">
+          <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
+            Passt zu: Monatsbudgets
+          </div>
+          <h2 class="text-base font-extrabold">Cash-Stuffing Umschläge</h2>
+          <ul class="space-y-2 text-xs text-[var(--muted-foreground)] leading-relaxed list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">Scheine + Münzstapel:</strong> Jeder Umschlag zeigt das echte Restbudget in 50 €-, 20 €-, 10 €-, 5 €-Scheinen plus Münzen davor.</li>
+            <li><strong class="text-[var(--foreground)]">Umschichten per Drag &amp; Drop:</strong> Zieh einen Schein aus <em>Freizeit</em> in <em>Lebensmittel</em> — das Monatslimit passt sich direkt an.</li>
+            <li><strong class="text-[var(--foreground)]">Spürbare Ausgaben:</strong> Bei einer Ausgabe flattert der Schein sichtbar aus dem Umschlag weg.</li>
+            <li><strong class="text-[var(--foreground)]">Sofortiges Gefühl:</strong> Ein praller Umschlag entspannt, ein leerer zeigt sofort, dass das Limit aufgebraucht ist.</li>
+          </ul>
+          <div id="env-log" class="rounded-xl p-2.5 bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--muted-foreground)]">
+            Tipp: Greif oben an einem Schein und zieh ihn rüber.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PANEL 3: BUDGET-WAAGE (Federphysik: Limit vs. Ausgaben)      -->
+    <!-- ============================================================ -->
+    <section id="panel-scale" class="hidden space-y-3">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 tactile-card rounded-2xl bg-[var(--card)] overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--content)]">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm">Monats-Waage</span>
+              <span id="scale-badge" class="lcd-pill rounded-full px-2.5 py-0.5 text-xs font-mono font-bold bg-[var(--card)]">
+                Ausgaben: 195 € / 500 €
+              </span>
+            </div>
+            <span id="scale-status" class="text-xs font-bold text-[var(--success)]">
+              Im grünen Bereich
+            </span>
+          </div>
+
+          <div class="relative w-full" style="height: 410px;">
+            <canvas id="canvas-scale" class="w-full h-full"></canvas>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-[var(--border)] bg-[var(--content)]">
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-exp="15" class="scale-add tactile-btn rounded-full px-3 py-1.5 text-xs font-mono font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">+ 15 € Einkauf</button>
+              <button data-exp="45" class="scale-add tactile-btn rounded-full px-3 py-1.5 text-xs font-mono font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">+ 45 € Essen</button>
+              <button data-exp="90" class="scale-add tactile-btn rounded-full px-3 py-1.5 text-xs font-mono font-bold bg-[var(--card)] text-[var(--foreground)] cursor-pointer">+ 90 € Großeinkauf</button>
+              <button id="scale-limit" class="tactile-btn rounded-full px-3 py-1.5 text-xs font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">+ 100 € Budget</button>
+            </div>
+            <button id="scale-reset" class="tactile-btn rounded-full px-3 py-1.5 text-xs font-bold bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">Zurücksetzen</button>
+          </div>
+        </div>
+
+        <aside class="lg:col-span-4 tactile-card rounded-2xl bg-[var(--card)] p-4 space-y-3">
+          <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
+            Passt zu: Gesamt-Überblick oben
+          </div>
+          <h2 class="text-base font-extrabold">Retro-Budget-Waage</h2>
+          <ul class="space-y-2 text-xs text-[var(--muted-foreground)] leading-relaxed list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">Links:</strong> Dein Monatsbudget als sauberer Schein-Stapel.</li>
+            <li><strong class="text-[var(--foreground)]">Rechts:</strong> Jede Ausgabe fällt als Münze oder Schein in die Schale und lässt den Balken federnd nachschwingen.</li>
+            <li><strong class="text-[var(--foreground)]">Ab 80 % / 100 %:</strong> Die Anzeige schlägt sichtbar über die Mitte aus — wie ein analoges Instrument statt nur einer Zahl.</li>
+          </ul>
+          <div class="rounded-xl p-3 bg-[var(--content)] border border-[var(--border)] flex items-center justify-between text-xs">
+            <span class="text-[var(--muted-foreground)]">Rest-Puffer</span>
+            <span id="scale-rest" class="font-mono font-extrabold text-sm">305 €</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GEMEINSAME THEME- & ZEICHEN-HELFER (Euro-Scheine & Münzen im Retro-Stil)
+    // =========================================================================
+    let activeTab = 'bills';
+    let globalShimmer = 0;
+
+    function readTheme() {
+      const cs = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      const get = (k, fb) => cs.getPropertyValue(k).trim() || fb;
+      return {
+        isLight,
+        fg: get('--foreground', isLight ? '#141b26' : '#f4f7fb'),
+        muted: get('--muted-foreground', isLight ? '#55657a' : '#9aa8ba'),
+        card: get('--card', isLight ? '#ffffff' : '#18212b'),
+        content: get('--content', isLight ? '#f4f7fb' : '#111820'),
+        border: get('--border', isLight ? '#182430' : '#4a5c70'),
+        primary: get('--primary', '#1b83d6'),
+        success: get('--success', '#1b9466'),
+        warning: get('--warning', '#d99018'),
+        error: get('--error', '#d94854'),
+        contour: isLight ? '#16202a' : '#0b1016',
+        glassTop: isLight ? 'rgba(202, 238, 245, 0.42)' : 'rgba(128, 206, 224, 0.18)',
+        glassBot: isLight ? 'rgba(146, 206, 222, 0.30)' : 'rgba(72, 146, 170, 0.14)',
+        glassRim: isLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.34)',
+      };
+    }
+
+    const BILL_STYLES = {
+      5: {
+        paperL: '#eef1f4',
+        paperR: '#cbd5df',
+        tint: '#8799ad',
+        archFill: '#a8b7c6',
+        archDark: '#47596b',
+        text: '#2d3d4e',
+        epoch: 'classic',
+        sizeMul: 0.92,
+        title: '5 € · Klassik',
+      },
+      10: {
+        paperL: '#fbf0f0',
+        paperR: '#efb6bc',
+        tint: '#d45a68',
+        archFill: '#e18993',
+        archDark: '#8c2937',
+        text: '#75202d',
+        epoch: 'romanesque',
+        sizeMul: 0.96,
+        title: '10 € · Romanik',
+      },
+      20: {
+        paperL: '#eef6fe',
+        paperR: '#a9cef6',
+        tint: '#2e7fd6',
+        archFill: '#7ab1ee',
+        archDark: '#194d8f',
+        text: '#16437d',
+        epoch: 'gothic',
+        sizeMul: 1.0,
+        title: '20 € · Gotik',
+      },
+      50: {
+        paperL: '#fdf4e8',
+        paperR: '#f3c189',
+        tint: '#d97b24',
+        archFill: '#e8a258',
+        archDark: '#87430b',
+        text: '#733809',
+        epoch: 'renaissance',
+        sizeMul: 1.05,
+        title: '50 € · Renaissance',
+      },
+      100: {
+        paperL: '#edf9f0',
+        paperR: '#9edcb5',
+        tint: '#239458',
+        archFill: '#6ac48f',
+        archDark: '#125c35',
+        text: '#0f4d2c',
+        epoch: 'baroque',
+        sizeMul: 1.09,
+        title: '100 € · Barock',
+      },
+      200: {
+        paperL: '#fcf9e4',
+        paperR: '#edd47a',
+        tint: '#c99b18',
+        archFill: '#e2c04b',
+        archDark: '#7a5a08',
+        text: '#664a07',
+        epoch: 'iron',
+        sizeMul: 1.13,
+        title: '200 € · Eisen & Glas',
+      },
+    };
+
+    const COIN_STYLES = {
+      0.01: {
+        kind: 'copper',
+        num: '1',
+        unit: 'EURO CENT',
+        label: '1 ct',
+        sizeMul: 0.66,
+        flower: false,
+      },
+      0.02: {
+        kind: 'copper',
+        num: '2',
+        unit: 'EURO CENT',
+        label: '2 ct',
+        sizeMul: 0.74,
+        flower: false,
+      },
+      0.05: {
+        kind: 'copper',
+        num: '5',
+        unit: 'EURO CENT',
+        label: '5 ct',
+        sizeMul: 0.82,
+        flower: false,
+      },
+      0.1: {
+        kind: 'gold',
+        num: '10',
+        unit: 'EURO CENT',
+        label: '10 ct',
+        sizeMul: 0.79,
+        flower: false,
+      },
+      0.2: {
+        kind: 'gold',
+        num: '20',
+        unit: 'EURO CENT',
+        label: '20 ct',
+        sizeMul: 0.87,
+        flower: true, // Echte "Spanische Blume" (7 Kerben am Rand!)
+      },
+      0.5: {
+        kind: 'gold',
+        num: '50',
+        unit: 'EURO CENT',
+        label: '50 ct',
+        sizeMul: 0.94,
+        flower: false,
+      },
+      1: {
+        kind: 'bimetal1',
+        num: '1',
+        unit: 'EURO',
+        label: '1 €',
+        sizeMul: 0.91,
+        flower: false,
+      },
+      2: {
+        kind: 'bimetal2',
+        num: '2',
+        unit: 'EURO',
+        label: '2 €',
+        sizeMul: 1.0,
+        flower: false,
+      },
+    };
+
+    /**
+     * Erzeugt die Münz-Außenkontur (rund oder bei 20 ct mit den 7 charakteristischen Kerben).
+     */
+    function traceCoinOutline(ctx, r, isFlower, dx = 0, dy = 0) {
+      ctx.beginPath();
+      if (!isFlower) {
+        ctx.arc(dx, dy, r, 0, Math.PI * 2);
+        return;
+      }
+      // 20-Cent "Spanische Blume": 7 sanfte Einbuchtungen am Rand
+      const steps = 84;
+      for (let i = 0; i <= steps; i++) {
+        const a = (Math.PI * 2 * i) / steps;
+        const notch = Math.pow(Math.max(0, Math.cos(a * 7)), 6);
+        const rad = r * (1 - 0.055 * notch);
+        const px = dx + Math.cos(a) * rad;
+        const py = dy + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    /**
+     * Zeichnet eine detailgetreue, stilisierte Euro-Münze (gemeinsame Wertseite):
+     * - Bimetall (2 € Silber/Gold, 1 € Gold/Silber), Nordisches Gold (50/20/10 ct), Kupfer (5/2/1 ct)
+     * - 6 parallele vertikale Linien mit 12 Sternen + stilisierte Europa-Karte bzw. Globus
+     * - Fette Wertzahl links + EURO / EURO CENT + geprägter Rand + beweglicher Metallglanz
+     */
+    function drawRetroCoin(ctx, x, y, r, value, angle, contour, shimmer = globalShimmer) {
+      const st = COIN_STYLES[value] || COIN_STYLES[2];
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const silverHi = '#edf3f8';
+      const silverMid = '#cfdbe6';
+      const silverLo = '#9eb0c2';
+
+      const goldHi = '#fae08c';
+      const goldMid = '#ecc04c';
+      const goldLo = '#be8d1d';
+
+      const copperHi = '#f3bfa0';
+      const copperMid = '#df946a';
+      const copperLo = '#a85a35';
+
+      // 1) Bodenschatten
+      ctx.fillStyle = 'rgba(10, 18, 24, 0.2)';
+      traceCoinOutline(ctx, r, st.flower, 1.8, 2.5);
+      ctx.fill();
+
+      // 2) Grundmetall-Verlauf (Außenring / Vollmetall)
+      const makeMetalGrad = (hi, mid, lo, rad) => {
+        const g = ctx.createLinearGradient(-rad, -rad, rad, rad);
+        g.addColorStop(0, hi);
+        g.addColorStop(0.52, mid);
+        g.addColorStop(1, lo);
+        return g;
+      };
+
+      let outerGrad;
+      let innerGrad = null;
+      let inkDark = '#2d2415';
+      let lineInk = 'rgba(42, 34, 20, 0.32)';
+      let mapFill = 'rgba(120, 82, 16, 0.34)';
+
+      if (st.kind === 'bimetal2') {
+        outerGrad = makeMetalGrad(silverHi, silverMid, silverLo, r);
+        innerGrad = makeMetalGrad(goldHi, goldMid, goldLo, r * 0.72);
+        inkDark = '#2b2516';
+        lineInk = 'rgba(38, 48, 60, 0.32)';
+        mapFill = 'rgba(145, 102, 20, 0.38)';
+      } else if (st.kind === 'bimetal1') {
+        outerGrad = makeMetalGrad(goldHi, goldMid, goldLo, r);
+        innerGrad = makeMetalGrad(silverHi, silverMid, silverLo, r * 0.72);
+        inkDark = '#1d2733';
+        lineInk = 'rgba(46, 40, 20, 0.3)';
+        mapFill = 'rgba(60, 82, 108, 0.34)';
+      } else if (st.kind === 'gold') {
+        outerGrad = makeMetalGrad(goldHi, goldMid, goldLo, r);
+        inkDark = '#382609';
+        lineInk = 'rgba(84, 56, 10, 0.32)';
+        mapFill = 'rgba(138, 92, 14, 0.34)';
+      } else {
+        outerGrad = makeMetalGrad(copperHi, copperMid, copperLo, r);
+        inkDark = '#3d1d0f';
+        lineInk = 'rgba(82, 36, 16, 0.34)';
+        mapFill = 'rgba(116, 48, 22, 0.38)';
+      }
+
+      ctx.fillStyle = outerGrad;
+      traceCoinOutline(ctx, r, st.flower);
+      ctx.fill();
+
+      // Clip ins Münz-Innere
+      ctx.save();
+      traceCoinOutline(ctx, r, st.flower);
+      ctx.clip();
+
+      // 3) Geprägter Rändelungs-Innenring (wie echte Münz-Prägekante)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+      ctx.lineWidth = Math.max(0.8, r * 0.055);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.89, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Bimetall-Kern bei 1 € und 2 €
+      if (innerGrad) {
+        ctx.fillStyle = innerGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.69, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Saubere Bimetall-Trennfuge
+        ctx.strokeStyle = 'rgba(20, 28, 36, 0.36)';
+        ctx.lineWidth = Math.max(0.9, r * 0.042);
+        ctx.stroke();
+      }
+
+      // 4) 6 vertikale Europa-Linien rechts + 12 kleine Sterne an den Enden
+      if (r >= 12) {
+        const lineStartX = r * 0.08;
+        const lineStep = r * 0.125;
+        ctx.strokeStyle = lineInk;
+        ctx.lineWidth = Math.max(0.65, r * 0.032);
+        for (let i = 0; i < 6; i++) {
+          const lx = lineStartX + i * lineStep;
+          const chord = Math.sqrt(Math.max(0, (r * 0.84) ** 2 - lx * lx));
+          if (chord < r * 0.2) continue;
+          ctx.beginPath();
+          ctx.moveTo(lx, -chord + r * 0.14);
+          ctx.lineTo(lx, chord - r * 0.14);
+          ctx.stroke();
+
+          // Sterne oben & unten an den Linien-Enden
+          if (r >= 16) {
+            const starR = Math.max(0.85, r * 0.042);
+            ctx.fillStyle = inkDark;
+            ctx.globalAlpha = 0.62;
+            ctx.beginPath();
+            ctx.arc(lx, -chord + r * 0.09, starR, 0, Math.PI * 2);
+            ctx.arc(lx, chord - r * 0.09, starR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+
+      // 5) Stilisierte Europakarte (10 ct – 2 €) bzw. Globus (1–5 ct) rechts
+      if (st.kind === 'copper') {
+        // Kleiner geprägter Globus rechts unten (wie auf 1, 2, 5 Cent!)
+        const gx = r * 0.24;
+        const gy = r * 0.26;
+        const gr = r * 0.36;
+        ctx.fillStyle = mapFill;
+        ctx.beginPath();
+        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = Math.max(0.6, r * 0.03);
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, gr * 0.48, gr, -0.25, 0, Math.PI * 2);
+        ctx.moveTo(gx - gr, gy);
+        ctx.lineTo(gx + gr, gy);
+        ctx.stroke();
+      } else {
+        // Stilisierte Europa-Landmassen rechts auf den 6 Linien
+        ctx.fillStyle = mapFill;
+        // Skandinavien oben
+        ctx.beginPath();
+        ctx.ellipse(r * 0.34, -r * 0.32, r * 0.14, r * 0.22, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        // Mitteleuropa / Frankreich / Deutschland / Italien
+        ctx.beginPath();
+        ctx.ellipse(r * 0.33, r * 0.05, r * 0.26, r * 0.2, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+        // Iberische Halbinsel & Mittelmeer-Ausläufer
+        ctx.beginPath();
+        ctx.ellipse(r * 0.16, r * 0.24, r * 0.13, r * 0.11, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 6) Große geprägte Wertzahl links + EURO / EURO CENT
+      const isTwoDigits = st.num.length >= 2;
+      const numSize = Math.max(9.5, Math.round(r * (isTwoDigits ? 0.72 : 0.96)));
+      const numX = isTwoDigits ? -r * 0.34 : -r * 0.38;
+      const numY = st.unit === 'EURO' ? -r * 0.04 : -r * 0.1;
+
+      // Helles Präge-Glanzlicht leicht nach oben-links versetzt
+      ctx.font = `900 ${numSize}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillText(st.num, numX - 0.7, numY - 0.7);
+      ctx.fillStyle = inkDark;
+      ctx.fillText(st.num, numX, numY);
+
+      // EURO / EURO CENT Schriftzug (ab mittlerem Radius gut lesbar)
+      if (r >= 15) {
+        const unitSize = Math.max(5.5, Math.round(r * 0.22));
+        ctx.font = `800 ${unitSize}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.fillStyle = inkDark;
+        ctx.globalAlpha = 0.85;
+        if (st.unit === 'EURO') {
+          ctx.textAlign = 'left';
+          ctx.fillText('EURO', -r * 0.04, r * 0.02);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText('EURO', -r * 0.22, r * 0.34);
+          ctx.fillText('CENT', -r * 0.22, r * 0.34 + unitSize * 0.95);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 7) Beweglicher metallischer Glanzstreifen (dreht sich bei Bewegung / Schimmer!)
+      const sweep = Math.sin(shimmer + angle * 1.8) * r * 0.95;
+      const shineGrad = ctx.createLinearGradient(sweep - r * 0.55, -r, sweep + r * 0.55, r);
+      shineGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      shineGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.34)');
+      shineGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = shineGrad;
+      ctx.fillRect(-r, -r, r * 2, r * 2);
+
+      ctx.restore();
+
+      // 8) Klare Sky-&-Tactile-Außenkontur
+      ctx.strokeStyle = contour;
+      ctx.lineWidth = Math.max(1.5, Math.min(2.2, r * 0.075));
+      traceCoinOutline(ctx, r, st.flower);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /**
+     * Zeichnet das epochenspezifische Architektur-Portal/Fenster eines echten Euro-Scheins.
+     */
+    function drawEuroArchMotif(ctx, cx, bottomY, aw, ah, st) {
+      ctx.save();
+      ctx.fillStyle = st.archFill;
+      ctx.strokeStyle = st.archDark;
+      ctx.lineWidth = Math.max(0.85, ah * 0.032);
+      ctx.lineJoin = 'round';
+
+      const left = cx - aw / 2;
+      const top = bottomY - ah;
+
+      // Äußere Portal-Fassade
+      ctx.beginPath();
+      if (st.epoch === 'classic') {
+        // Klassischer Triumphbogen mit Architrav & Säulen
+        ctx.rect(left, top + ah * 0.14, aw, ah * 0.86);
+        ctx.fill();
+        ctx.stroke();
+        // Giebel-Balken oben
+        ctx.fillStyle = st.tint;
+        ctx.fillRect(left - aw * 0.06, top + ah * 0.05, aw * 1.12, ah * 0.12);
+        ctx.strokeRect(left - aw * 0.06, top + ah * 0.05, aw * 1.12, ah * 0.12);
+        // Innerer Rundbogen-Durchgang
+        ctx.fillStyle = st.paperL;
+        ctx.beginPath();
+        ctx.moveTo(cx - aw * 0.24, bottomY);
+        ctx.lineTo(cx - aw * 0.24, top + ah * 0.52);
+        ctx.arc(cx, top + ah * 0.52, aw * 0.24, Math.PI, 0);
+        ctx.lineTo(cx + aw * 0.24, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (st.epoch === 'romanesque') {
+        // Romanischer dicker Rundbogen mit zwei kleinen Nebenbögen
+        ctx.moveTo(left, bottomY);
+        ctx.lineTo(left, top + ah * 0.36);
+        ctx.arc(cx, top + ah * 0.36, aw / 2, Math.PI, 0);
+        ctx.lineTo(left + aw, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = st.paperL;
+        ctx.beginPath();
+        ctx.moveTo(cx - aw * 0.28, bottomY);
+        ctx.lineTo(cx - aw * 0.28, top + ah * 0.44);
+        ctx.arc(cx, top + ah * 0.44, aw * 0.28, Math.PI, 0);
+        ctx.lineTo(cx + aw * 0.28, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (st.epoch === 'gothic') {
+        // Gotisches Spitzbogen-Fenster mit Rosette
+        ctx.moveTo(left, bottomY);
+        ctx.lineTo(left, top + ah * 0.46);
+        ctx.quadraticCurveTo(left, top + ah * 0.12, cx, top);
+        ctx.quadraticCurveTo(left + aw, top + ah * 0.12, left + aw, top + ah * 0.46);
+        ctx.lineTo(left + aw, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Inneres Maßwerk
+        ctx.fillStyle = st.paperL;
+        ctx.beginPath();
+        ctx.moveTo(cx - aw * 0.32, bottomY);
+        ctx.lineTo(cx - aw * 0.32, top + ah * 0.5);
+        ctx.quadraticCurveTo(cx - aw * 0.3, top + ah * 0.24, cx, top + ah * 0.14);
+        ctx.quadraticCurveTo(cx + aw * 0.3, top + ah * 0.24, cx + aw * 0.32, top + ah * 0.5);
+        ctx.lineTo(cx + aw * 0.32, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Gotische Mittelstrebe & Rosette
+        ctx.beginPath();
+        ctx.moveTo(cx, top + ah * 0.44);
+        ctx.lineTo(cx, bottomY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, top + ah * 0.34, aw * 0.12, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (st.epoch === 'renaissance') {
+        // Renaissance-Fenster mit Dreiecksgiebel & Doppelbogen
+        ctx.rect(left, top + ah * 0.26, aw, ah * 0.74);
+        ctx.fill();
+        ctx.stroke();
+        // Dreiecksgiebel oben
+        ctx.fillStyle = st.tint;
+        ctx.beginPath();
+        ctx.moveTo(left - aw * 0.08, top + ah * 0.26);
+        ctx.lineTo(cx, top + ah * 0.02);
+        ctx.lineTo(left + aw * 1.08, top + ah * 0.26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Innenbogen
+        ctx.fillStyle = st.paperL;
+        ctx.beginPath();
+        ctx.moveTo(cx - aw * 0.3, bottomY);
+        ctx.lineTo(cx - aw * 0.3, top + ah * 0.54);
+        ctx.arc(cx, top + ah * 0.54, aw * 0.3, Math.PI, 0);
+        ctx.lineTo(cx + aw * 0.3, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (st.epoch === 'baroque') {
+        // Barock-Prunkportal mit geschwungenem Bogen & Doppelsäulen
+        ctx.moveTo(left, bottomY);
+        ctx.lineTo(left, top + ah * 0.28);
+        ctx.bezierCurveTo(left + aw * 0.15, top, left + aw * 0.85, top, left + aw, top + ah * 0.28);
+        ctx.lineTo(left + aw, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = st.paperL;
+        ctx.beginPath();
+        ctx.moveTo(cx - aw * 0.28, bottomY);
+        ctx.lineTo(cx - aw * 0.28, top + ah * 0.48);
+        ctx.arc(cx, top + ah * 0.48, aw * 0.28, Math.PI, 0);
+        ctx.lineTo(cx + aw * 0.28, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Barock-Medaillon über dem Bogen
+        ctx.fillStyle = st.tint;
+        ctx.beginPath();
+        ctx.ellipse(cx, top + ah * 0.2, aw * 0.16, ah * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // 200 €: Eisen-Glas-Jugendstilbogen mit feinen Gitterstreben
+        ctx.moveTo(left, bottomY);
+        ctx.lineTo(left, top + ah * 0.42);
+        ctx.arc(cx, top + ah * 0.42, aw / 2, Math.PI, 0);
+        ctx.lineTo(left + aw, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = st.paperL;
+        ctx.beginPath();
+        ctx.moveTo(cx - aw * 0.34, bottomY);
+        ctx.lineTo(cx - aw * 0.34, top + ah * 0.45);
+        ctx.arc(cx, top + ah * 0.45, aw * 0.34, Math.PI, 0);
+        ctx.lineTo(cx + aw * 0.34, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Gitterstreben
+        ctx.beginPath();
+        ctx.moveTo(cx, top + ah * 0.12);
+        ctx.lineTo(cx, bottomY);
+        ctx.moveTo(cx - aw * 0.34, top + ah * 0.56);
+        ctx.lineTo(cx + aw * 0.34, top + ah * 0.56);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Zeichnet einen detailgetreuen, stilisierten Euro-Schein (Europa-Serie):
+     * - Authentische Grundfarbe & weißes Wasserzeichen-Feld links
+     * - EU-Flagge mit Sternenkranz oben links + EZB-Kurzstreifen
+     * - Smaragdgrün-schimmernde Wertzahl unten links
+     * - Epochenspezifischer Torbogen mittig-rechts
+     * - Silberner Hologramm-Streifen mit Porträtfenster rechts
+     * - Wertzahl oben rechts + EURO-Band
+     */
+    function drawRetroBill(ctx, x, y, w, h, value, angle, contour, shadowOffset = 2.5, shimmer = globalShimmer) {
+      const st = BILL_STYLES[value] || BILL_STYLES[20];
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const hw = w / 2;
+      const hh = h / 2;
+      const rad = Math.max(2.5, Math.min(6, h * 0.085));
+
+      // Schatten
+      if (shadowOffset > 0) {
+        ctx.fillStyle = 'rgba(10, 18, 24, 0.22)';
+        ctx.beginPath();
+        ctx.roundRect(-hw + shadowOffset, -hh + shadowOffset, w, h, rad);
+        ctx.fill();
+      }
+
+      // 1) Papier-Grundfläche mit typischem links-hell (Wasserzeichen) → rechts-farbig Verlauf
+      const bgGrad = ctx.createLinearGradient(-hw, 0, hw, 0);
+      bgGrad.addColorStop(0, st.paperL);
+      bgGrad.addColorStop(0.26, st.paperL);
+      bgGrad.addColorStop(0.42, st.paperR);
+      bgGrad.addColorStop(1, st.paperR);
+      ctx.fillStyle = bgGrad;
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, w, h, rad);
+      ctx.fill();
+
+      // Clip auf das Schein-Innere für alle Sicherheits- & Gestaltungsdetails
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, w, h, rad);
+      ctx.clip();
+
+      // 2) Linke vertikale Sicherheits-Randlinien (taktile Striche am Rand)
+      ctx.strokeStyle = st.tint;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = Math.max(0.7, h * 0.022);
+      const tickStep = Math.max(2.8, h * 0.09);
+      for (let ty = -hh + tickStep * 1.4; ty < hh - tickStep * 1.2; ty += tickStep) {
+        ctx.beginPath();
+        ctx.moveTo(-hw + 1, ty);
+        ctx.lineTo(-hw + w * 0.036, ty);
+        ctx.moveTo(hw - w * 0.036, ty);
+        ctx.lineTo(hw - 1, ty);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // 3) Zartes Europa-Wasserzeichen-Oval links mittig
+      ctx.fillStyle = st.tint;
+      ctx.globalAlpha = 0.12;
+      ctx.beginPath();
+      ctx.ellipse(-hw + w * 0.165, -hh + h * 0.44, w * 0.075, h * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // 4) Typischer Euro-Farbstreifen oben & feine Guilloche-Linien in der Mitte
+      ctx.fillStyle = st.tint;
+      ctx.globalAlpha = 0.22;
+      ctx.fillRect(-hw + w * 0.30, -hh, w * 0.52, h * 0.17);
+      ctx.globalAlpha = 1;
+
+      // 5) EU-Flagge oben links (#0d47a1 mit goldenem Sternenkranz)
+      const flagW = w * 0.145;
+      const flagH = h * 0.185;
+      const flagX = -hw + w * 0.065;
+      const flagY = -hh + h * 0.085;
+      ctx.fillStyle = '#1246a6';
+      ctx.fillRect(flagX, flagY, flagW, flagH);
+
+      // Kleiner gelber Sternenkranz
+      const starCx = flagX + flagW / 2;
+      const starCy = flagY + flagH / 2;
+      const starR = Math.min(flagW, flagH) * 0.32;
+      ctx.fillStyle = '#ffd54a';
+      const starCount = w >= 90 ? 12 : 8;
+      const dotR = Math.max(0.55, flagH * 0.065);
+      for (let s = 0; s < starCount; s++) {
+        const a = (Math.PI * 2 * s) / starCount;
+        ctx.beginPath();
+        ctx.arc(starCx + Math.cos(a) * starR, starCy + Math.sin(a) * starR, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // EZB-Kürzel rechts neben der Flagge (bei ausreichender Breite)
+      if (w >= 92) {
+        ctx.fillStyle = st.text;
+        ctx.globalAlpha = 0.7;
+        ctx.font = `700 ${Math.max(5.5, Math.round(h * 0.088))}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('BCE ECB', flagX + flagW + w * 0.025, flagY + flagH * 0.52);
+        ctx.globalAlpha = 1;
+      }
+
+      // 6) Epochenspezifisches Architektur-Torbogen-Motiv (unterhalb der Kopfzeile, rechts-mittig)
+      drawEuroArchMotif(
+        ctx,
+        -hw + w * 0.595,
+        hh - h * 0.065,
+        w * 0.265,
+        h * 0.56,
+        st,
+      );
+
+      // 7) Silberner Hologramm-Folienstreifen rechts (mit Live-Schimmer!)
+      const holoX = -hw + w * 0.785;
+      const holoW = w * 0.135;
+      const shift = Math.sin(shimmer + angle * 2.2) * 0.35;
+      const holoGrad = ctx.createLinearGradient(holoX, -hh, holoX + holoW, hh);
+      holoGrad.addColorStop(0, '#cfd8e3');
+      holoGrad.addColorStop(Math.max(0.08, Math.min(0.45, 0.28 + shift * 0.35)), '#ffffff');
+      holoGrad.addColorStop(Math.max(0.35, Math.min(0.72, 0.52 + shift * 0.4)), '#9eb4cc');
+      holoGrad.addColorStop(Math.max(0.62, Math.min(0.92, 0.76 + shift * 0.3)), '#e8f5ff');
+      holoGrad.addColorStop(1, '#b6c5d4');
+      ctx.fillStyle = holoGrad;
+      ctx.fillRect(holoX, -hh, holoW, h);
+
+      // Dezente Kante des Hologramm-Streifens
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(holoX, -hh);
+      ctx.lineTo(holoX, hh);
+      ctx.moveTo(holoX + holoW, -hh);
+      ctx.lineTo(holoX + holoW, hh);
+      ctx.stroke();
+
+      // Kleines Porträtfenster-Oval im Hologrammstreifen oben
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+      ctx.strokeStyle = 'rgba(40, 62, 86, 0.35)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.ellipse(holoX + holoW * 0.5, -hh + h * 0.34, holoW * 0.32, h * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // €-Symbol im unteren Teil des Hologramm-Streifens
+      if (w >= 72) {
+        ctx.fillStyle = 'rgba(25, 45, 68, 0.58)';
+        ctx.font = `800 ${Math.max(7.5, Math.round(h * 0.19))}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('€', holoX + holoW * 0.5, hh - h * 0.27);
+      }
+
+      // 8) Smaragdgrün-schimmernde Zahl unten links (Signature-Element der Europa-Serie!)
+      const smFontSize = Math.max(10, Math.round(h * (value >= 100 ? 0.31 : 0.36)));
+      const smX = -hw + w * 0.065;
+      const smY = hh - h * 0.22;
+      const emGrad = ctx.createLinearGradient(smX, smY - smFontSize * 0.6, smX + smFontSize * 1.3, smY + smFontSize * 0.5);
+      emGrad.addColorStop(0, '#0c7c54');
+      emGrad.addColorStop(Math.max(0.15, Math.min(0.85, 0.5 + shift * 0.5)), '#2bd4a2');
+      emGrad.addColorStop(1, '#0c5278');
+      ctx.fillStyle = emGrad;
+      ctx.font = `900 ${smFontSize}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(value), smX, smY);
+
+      // 9) Große Nennwert-Zahl oben rechts (sauber oberhalb des Torbogens, links vom Hologramm)
+      const topNumSize = Math.max(9.5, Math.round(h * (value >= 100 ? 0.23 : 0.26)));
+      ctx.fillStyle = st.text;
+      ctx.font = `900 ${topNumSize}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText(String(value), holoX - w * 0.028, -hh + h * 0.065);
+
+      // Kleiner EURO-Schriftzug links neben dem Bogen (wie auf den echten Scheinen)
+      if (w >= 96) {
+        ctx.fillStyle = st.text;
+        ctx.globalAlpha = 0.82;
+        ctx.font = `800 ${Math.max(6.5, Math.round(h * 0.11))}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('EURO', -hw + w * 0.245, -hh + h * 0.44);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+
+      // 10) Klare Sky-&-Tactile-Außenkontur
+      ctx.strokeStyle = contour;
+      ctx.lineWidth = Math.max(1.5, Math.min(2.2, h * 0.036));
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, w, h, rad);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // DEMO 0: EURO-SCHEINE IM DETAIL (Interaktive Großansicht + Hologramm)
+    // =========================================================================
+    const billsState = {
+      geom: { w: 700, h: 410 },
+      mouseX: 0.5,
+      mouseY: 0.5,
+      hoverIdx: -1,
+    };
+
+    function setupBillsShowcase() {
+      const canvas = document.getElementById('canvas-bills');
+      const ctx = canvas.getContext('2d');
+      const billDenoms = [5, 10, 20, 50, 100, 200];
+      const coinDenoms = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2];
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(280, Math.round(rect.width));
+        const h = Math.max(460, Math.round(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        billsState.geom = { w, h };
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        billsState.mouseX = (e.clientX - rect.left) / Math.max(1, rect.width);
+        billsState.mouseY = (e.clientY - rect.top) / Math.max(1, rect.height);
+      });
+
+      function step() {
+        // globalShimmer läuft zentral im Haupt-Loop
+      }
+
+      function draw() {
+        const { w, h } = billsState.geom;
+        const th = readTheme();
+        ctx.clearRect(0, 0, w, h);
+
+        // Oberer Bereich (64 %): 6 Euro-Scheine (5 € – 200 €)
+        const billsH = h * 0.64;
+        const cols = w < 560 ? 2 : 3;
+        const rows = Math.ceil(billDenoms.length / cols);
+        const cellW = w / cols;
+        const cellH = billsH / rows;
+
+        billDenoms.forEach((val, idx) => {
+          const st = BILL_STYLES[val];
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const cx = (col + 0.5) * cellW;
+          const cy = (row + 0.44) * cellH + 4;
+
+          const baseW = Math.min(cellW * 0.72, cellH * 1.25, 186);
+          const bw = baseW * (0.86 + (st.sizeMul - 0.92) * 0.85);
+          const bh = bw * 0.525;
+
+          const dx = billsState.mouseX - cx / w;
+          const dy = billsState.mouseY - cy / h;
+          const dist = Math.hypot(dx, dy);
+          const hoverBoost = Math.max(0, 1 - dist * 2.8);
+          const tilt = (idx % 2 === 0 ? -0.022 : 0.022) + dx * 0.14 * hoverBoost;
+          const localShimmer = globalShimmer + billsState.mouseX * 5.2 + idx * 0.7;
+
+          drawRetroBill(
+            ctx,
+            cx,
+            cy - hoverBoost * 5,
+            bw,
+            bh,
+            val,
+            tilt,
+            th.contour,
+            3 + hoverBoost * 3,
+            localShimmer,
+          );
+
+          ctx.fillStyle = th.muted;
+          ctx.font = '700 12px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(st.title, cx, cy + bh / 2 + 9);
+        });
+
+        // Dezente Trennlinie zwischen Scheinen und Münzen
+        const splitY = billsH + 6;
+        ctx.strokeStyle = th.border;
+        ctx.globalAlpha = 0.22;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(24, splitY);
+        ctx.lineTo(w - 24, splitY);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Unterer Bereich (36 %): Alle 8 Euro-Münzen (1 ct – 2 €) in proportionaler Größe
+        const coinAreaTop = splitY + 12;
+        const coinAreaH = h - coinAreaTop;
+        const coinCols = w < 560 ? 4 : 8;
+        const coinRows = Math.ceil(coinDenoms.length / coinCols);
+        const cCellW = (w - 32) / coinCols;
+        const cCellH = coinAreaH / coinRows;
+        const maxCoinR = Math.min(cCellW * 0.38, cCellH * 0.34, 34);
+
+        coinDenoms.forEach((val, idx) => {
+          const cst = COIN_STYLES[val];
+          const col = idx % coinCols;
+          const row = Math.floor(idx / coinCols);
+          const cx = 16 + (col + 0.5) * cCellW;
+          const cy = coinAreaTop + (row + 0.44) * cCellH;
+          const cr = Math.max(15, maxCoinR * cst.sizeMul);
+
+          const dx = billsState.mouseX - cx / w;
+          const dy = billsState.mouseY - cy / h;
+          const dist = Math.hypot(dx, dy);
+          const hoverBoost = Math.max(0, 1 - dist * 3.2);
+          const localShimmer = globalShimmer + billsState.mouseX * 5.8 + idx * 0.65;
+
+          drawRetroCoin(
+            ctx,
+            cx,
+            cy - hoverBoost * 5,
+            cr,
+            val,
+            dx * 0.16 * hoverBoost,
+            th.contour,
+            localShimmer,
+          );
+
+          ctx.fillStyle = th.muted;
+          ctx.font = '700 12px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(cst.label, cx, cy + maxCoinR + 8);
+        });
+      }
+
+      return { resize, step, draw };
+    }
+
+    // =========================================================================
+    // DEMO 1: GLÄSERNES SPARGLAS (Münzen & segelnde Scheine mit 2D-Physik)
+    // =========================================================================
+    const jarState = {
+      goal: 500,
+      items: [],
+      sparkles: [],
+      shakeX: 0,
+      shakeVx: 0,
+      celebrated: false,
+      pointerDown: false,
+      px: 0,
+      py: 0,
+      geom: null,
+    };
+
+    function spawnJarItem(value, fromTop = true) {
+      const g = jarState.geom || { cx: 260, rimY: 96, neckHalfW: 52, cy: 255, R: 120 };
+      const isBill = value >= 5;
+      const st = BILL_STYLES[value] || BILL_STYLES[20];
+      const cst = COIN_STYLES[value] || COIN_STYLES[2];
+      const billW = isBill ? Math.round(66 * st.sizeMul) : 0;
+      const billH = isBill ? Math.round(billW * 0.525) : 0;
+      const r = isBill ? Math.round(billH * 0.72) : Math.round(18 * cst.sizeMul);
+      const startX = g.cx + (Math.random() - 0.5) * (g.neckHalfW * 1.15);
+      const startY = fromTop ? g.rimY - 58 - Math.random() * 24 : g.cy + (Math.random() - 0.4) * g.R * 0.7;
+      jarState.items.push({
+        type: isBill ? 'bill' : 'coin',
+        value,
+        r,
+        w: isBill ? billW : r * 2,
+        h: isBill ? billH : r * 2,
+        x: startX,
+        y: startY,
+        vx: (Math.random() - 0.5) * 40,
+        vy: fromTop ? (isBill ? 30 : 120) : 0,
+        angle: (Math.random() - 0.5) * (isBill ? 0.5 : 3.14),
+        vAngle: (Math.random() - 0.5) * (isBill ? 1.8 : 4),
+        phase: Math.random() * Math.PI * 2,
+        settled: !fromTop,
+      });
+      updateJarUI();
+    }
+
+    function seedJarInitial() {
+      jarState.items = [];
+      jarState.sparkles = [];
+      jarState.celebrated = false;
+      const starter = [50, 50, 20, 20, 10, 2, 2, 2, 2, 1, 1, 1, 0.5, 0.5, 2];
+      starter.forEach((v, i) => {
+        setTimeout(() => spawnJarItem(v, true), i * 55);
+      });
+    }
+
+    function spawnJarSparkles(x, y, count = 18) {
+      const colors = ['#f2c75c', '#25965b', '#2f82d8', '#df8326', '#d95b6f'];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 190;
+        jarState.sparkles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 70,
+          size: 4 + Math.random() * 4,
+          life: 1,
+          color: colors[i % colors.length],
+          rot: Math.random() * 6,
+        });
+      }
+    }
+
+    function updateJarUI() {
+      const totalRaw = jarState.items.reduce((s, it) => s + it.value, 0);
+      const total = Math.round(totalRaw * 100) / 100;
+      const totalLabel = Number.isInteger(total) ? `${total} €` : `${total.toFixed(2).replace('.', ',')} €`;
+      const pct = Math.min(100, Math.round((total / jarState.goal) * 100));
+      document.getElementById('jar-badge').textContent = `${totalLabel} / ${jarState.goal} €`;
+      document.getElementById('jar-pct').textContent = `${pct} %`;
+      document.getElementById('jar-bar').style.width = `${pct}%`;
+      if (total >= jarState.goal && !jarState.celebrated) {
+        jarState.celebrated = true;
+        const g = jarState.geom;
+        if (g) spawnJarSparkles(g.cx, g.rimY + 10, 28);
+        document.getElementById('jar-hint').textContent = 'Sparziel erreicht!';
+      } else if (total < jarState.goal) {
+        jarState.celebrated = false;
+        document.getElementById('jar-hint').textContent = 'Münzen & Scheine unten einwerfen oder im Glas rühren';
+      }
+    }
+
+    function setupJar() {
+      const canvas = document.getElementById('canvas-jar');
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(280, Math.round(rect.width));
+        const h = Math.max(360, Math.round(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const R = Math.min(w * 0.31, h * 0.32, 128);
+        const cx = w / 2;
+        const cy = h * 0.60;
+        const topA = 0.56;
+        const botA = 0.56;
+        const neckHalfW = R * Math.sin(topA);
+        const neckY = cy - R * Math.cos(topA);
+        const rimY = neckY - 14;
+        const rimHalfW = neckHalfW + 10;
+        const baseHalfW = R * Math.sin(botA);
+        const baseY = cy + R * Math.cos(botA);
+        jarState.geom = { w, h, cx, cy, R, topA, botA, neckHalfW, neckY, rimY, rimHalfW, baseHalfW, baseY };
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        jarState.pointerDown = true;
+        jarState.px = e.clientX - rect.left;
+        jarState.py = e.clientY - rect.top;
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!jarState.pointerDown) return;
+        const rect = canvas.getBoundingClientRect();
+        const nx = e.clientX - rect.left;
+        const ny = e.clientY - rect.top;
+        const vx = (nx - jarState.px) * 14;
+        const vy = (ny - jarState.py) * 14;
+        for (const it of jarState.items) {
+          const dist = Math.hypot(it.x - nx, it.y - ny);
+          if (dist < it.r + 36) {
+            it.vx += vx * 0.35;
+            it.vy += vy * 0.35 - 40;
+          }
+        }
+        jarState.px = nx;
+        jarState.py = ny;
+      });
+      window.addEventListener('pointerup', () => { jarState.pointerDown = false; });
+
+      document.querySelectorAll('.jar-drop').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = Number(btn.dataset.drop);
+          spawnJarItem(v, true);
+        });
+      });
+
+      document.getElementById('jar-shake').addEventListener('click', () => {
+        jarState.shakeVx = (Math.random() < 0.5 ? -1 : 1) * 420;
+        for (const it of jarState.items) {
+          it.vx += (Math.random() - 0.5) * 240;
+          it.vy -= 140 + Math.random() * 150;
+          it.vAngle += (Math.random() - 0.5) * 6;
+        }
+      });
+
+      document.getElementById('jar-reset').addEventListener('click', () => {
+        jarState.items = [];
+        jarState.celebrated = false;
+        updateJarUI();
+      });
+
+      function traceJar(g) {
+        const leftTop = -Math.PI / 2 - g.topA;
+        const leftBot = Math.PI / 2 + g.botA;
+        const rightBot = Math.PI / 2 - g.botA;
+        const rightTop = -Math.PI / 2 + g.topA;
+        ctx.beginPath();
+        ctx.moveTo(g.cx - g.rimHalfW, g.rimY);
+        ctx.quadraticCurveTo(g.cx - g.neckHalfW - 4, g.neckY - 4, g.cx - g.neckHalfW, g.neckY);
+        ctx.arc(g.cx, g.cy, g.R, leftTop, leftBot, true);
+        ctx.lineTo(g.cx + g.baseHalfW, g.baseY);
+        ctx.arc(g.cx, g.cy, g.R, rightBot, rightTop, true);
+        ctx.quadraticCurveTo(g.cx + g.neckHalfW + 4, g.neckY - 4, g.cx + g.rimHalfW, g.rimY);
+      }
+
+      function step(dt) {
+        const g = jarState.geom;
+        if (!g) return;
+
+        // Schüttel-Feder
+        const k = 180;
+        jarState.shakeVx += (-k * jarState.shakeX - 11 * jarState.shakeVx) * dt;
+        jarState.shakeX += jarState.shakeVx * dt;
+
+        const subSteps = 2;
+        const sdt = dt / subSteps;
+        for (let st = 0; st < subSteps; st++) {
+          for (const it of jarState.items) {
+            const insideBowl = it.y > g.rimY + 12;
+            if (it.type === 'bill' && !insideBowl) {
+              // Scheine segeln flatternd wie Papier in den Hals
+              it.phase += sdt * 7;
+              it.vx += Math.sin(it.phase) * 160 * sdt;
+              it.vy += 310 * sdt;
+              it.vx *= Math.pow(0.28, sdt);
+              it.vy *= Math.pow(0.65, sdt);
+              it.angle = Math.sin(it.phase) * 0.32;
+            } else {
+              it.vy += (it.type === 'bill' ? 560 : 890) * sdt;
+              it.vx *= Math.pow(0.55, sdt);
+              it.vy *= Math.pow(0.86, sdt);
+              it.vAngle *= Math.pow(0.08, sdt);
+              it.angle += it.vAngle * sdt;
+            }
+
+            it.x += it.vx * sdt;
+            it.y += it.vy * sdt;
+
+            // Hals-Führung oben
+            if (it.y <= g.neckY + 10) {
+              const maxNeck = g.neckHalfW - it.r * 0.65;
+              if (Math.abs(it.x - g.cx) > maxNeck && it.y > g.rimY - 12) {
+                it.x = g.cx + Math.sign(it.x - g.cx) * maxNeck;
+                it.vx *= -0.25;
+              }
+            } else {
+              // Kreisbauch-Wand
+              const innerR = g.R - it.r - 4;
+              const dx = it.x - g.cx;
+              const dy = it.y - g.cy;
+              const d = Math.hypot(dx, dy);
+              if (d > innerR && d > 0.01) {
+                const nx = dx / d;
+                const ny = dy / d;
+                it.x = g.cx + nx * innerR;
+                it.y = g.cy + ny * innerR;
+                const vn = it.vx * nx + it.vy * ny;
+                if (vn > 0) {
+                  const bounce = it.type === 'coin' ? 0.34 : 0.14;
+                  it.vx -= (1 + bounce) * vn * nx;
+                  it.vy -= (1 + bounce) * vn * ny;
+                  it.vx *= 0.85;
+                  it.vy *= 0.85;
+                }
+              }
+              // Boden
+              const floorY = g.baseY - it.r - 3;
+              if (it.y > floorY) {
+                it.y = floorY;
+                if (it.vy > 0) it.vy *= it.type === 'coin' ? -0.26 : -0.1;
+                it.vx *= 0.72;
+                it.vAngle *= 0.5;
+              }
+            }
+          }
+
+          // Kollisionen zwischen Münzen & Scheinen
+          for (let i = 0; i < jarState.items.length; i++) {
+            const a = jarState.items[i];
+            for (let j = i + 1; j < jarState.items.length; j++) {
+              const b = jarState.items[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const d = Math.hypot(dx, dy);
+              const minD = (a.r + b.r) * (a.type === 'bill' || b.type === 'bill' ? 0.82 : 0.96);
+              if (d < minD && d > 0.01) {
+                const nx = dx / d;
+                const ny = dy / d;
+                const ov = (minD - d) * 0.5;
+                a.x -= nx * ov;
+                a.y -= ny * ov;
+                b.x += nx * ov;
+                b.y += ny * ov;
+
+                const rvx = b.vx - a.vx;
+                const rvy = b.vy - a.vy;
+                const vn = rvx * nx + rvy * ny;
+                if (vn < 0) {
+                  const imp = -0.62 * vn;
+                  a.vx -= imp * nx;
+                  a.vy -= imp * ny;
+                  b.vx += imp * nx;
+                  b.vy += imp * ny;
+                }
+              }
+            }
+          }
+        }
+
+        for (let i = jarState.sparkles.length - 1; i >= 0; i--) {
+          const sp = jarState.sparkles[i];
+          sp.vy += 320 * dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.rot += dt * 7;
+          sp.life -= dt * 1.1;
+          if (sp.life <= 0) jarState.sparkles.splice(i, 1);
+        }
+      }
+
+      function draw() {
+        const g = jarState.geom;
+        if (!g) return;
+        const th = readTheme();
+        ctx.clearRect(0, 0, g.w, g.h);
+
+        ctx.save();
+        ctx.translate(jarState.shakeX, 0);
+
+        // Untersetzer
+        ctx.fillStyle = 'rgba(10, 20, 24, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(g.cx, g.baseY + 15, g.baseHalfW * 1.4, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#d9ae4c';
+        ctx.beginPath();
+        ctx.ellipse(g.cx, g.baseY + 6, g.baseHalfW * 1.18, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = th.contour;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Glas-Hintergrund
+        traceJar(g);
+        const grad = ctx.createLinearGradient(g.cx, g.rimY, g.cx, g.baseY);
+        grad.addColorStop(0, th.glassTop);
+        grad.addColorStop(1, th.glassBot);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Hinterer Glas-Rand
+        ctx.beginPath();
+        ctx.ellipse(g.cx, g.rimY, g.rimHalfW, 10, 0, Math.PI, Math.PI * 2);
+        ctx.strokeStyle = th.contour;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Eichstrich (Sparziel-Markierung)
+        const markY = g.cy - g.R * 0.42;
+        const markHalfW = Math.sqrt(Math.max(0, g.R * g.R - (markY - g.cy) ** 2)) - 8;
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = jarState.celebrated ? th.success : th.warning;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(g.cx - markHalfW, markY);
+        ctx.lineTo(g.cx + markHalfW, markY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = jarState.celebrated ? th.success : th.warning;
+        ctx.font = '800 12px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`ZIEL ${jarState.goal} €`, g.cx + markHalfW + 10, markY);
+        ctx.restore();
+
+        // Münzen & Scheine zeichnen
+        for (const it of jarState.items) {
+          if (it.type === 'bill') {
+            drawRetroBill(ctx, it.x, it.y, it.w, it.h, it.value, it.angle, th.contour, 2);
+          } else {
+            drawRetroCoin(ctx, it.x, it.y, it.r, it.value, it.angle, th.contour);
+          }
+        }
+
+        // Glas-Glanz & Kontur vorne
+        ctx.save();
+        traceJar(g);
+        ctx.clip();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(g.cx - g.R * 0.56, g.cy - g.R * 0.12, g.R * 0.14, g.R * 0.45, 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        traceJar(g);
+        ctx.strokeStyle = th.contour;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Vorderer Glas-Rand
+        ctx.beginPath();
+        ctx.ellipse(g.cx, g.rimY, g.rimHalfW, 10, 0, 0, Math.PI);
+        ctx.strokeStyle = th.contour;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Ziel-erreicht Stempel
+        if (jarState.celebrated) {
+          ctx.save();
+          ctx.translate(g.cx, g.rimY - 36);
+          ctx.rotate(-0.07);
+          ctx.fillStyle = th.success;
+          ctx.beginPath();
+          ctx.roundRect(-68, -16, 136, 32, 8);
+          ctx.fill();
+          ctx.strokeStyle = th.contour;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 13px ui-sans-serif, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('ZIEL ERREICHT!', 0, 1);
+          ctx.restore();
+        }
+
+        // Konfetti
+        for (const sp of jarState.sparkles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(sp.rot);
+          ctx.fillStyle = sp.color;
+          ctx.fillRect(-sp.size / 2, -sp.size / 2, sp.size, sp.size * 0.65);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      seedJarInitial();
+      return { resize, step, draw };
+    }
+
+    // =========================================================================
+    // DEMO 2: CASH-STUFFING UMSCHLÄGE (Scheine per Drag & Drop umschichten!)
+    // =========================================================================
+    const envState = {
+      envelopes: [
+        { name: 'Lebensmittel', amount: 274, limit: 350, tint: '#d4f1e2', accent: '#1b9466' },
+        { name: 'Freizeit',     amount: 127, limit: 150, tint: '#d9ecff', accent: '#2f82d8' },
+        { name: 'Ausgehen',     amount: 85,  limit: 120, tint: '#fce4c8', accent: '#df8326' },
+      ],
+      drag: null, // { fromIdx, value, x, y, vx, angle }
+      flyingOut: [], // Ausgegebene Scheine, die wegflattern
+      geom: { w: 600, h: 410, cards: [] },
+    };
+
+    function splitAmountToMoney(amount) {
+      let rem = Math.max(0, Math.round(amount));
+      const bills = [];
+      for (const denom of [50, 20, 10, 5]) {
+        while (rem >= denom && bills.length < 7) {
+          bills.push(denom);
+          rem -= denom;
+        }
+      }
+      const coins = [];
+      while (rem >= 2 && coins.length < 7) {
+        coins.push(2);
+        rem -= 2;
+      }
+      while (rem >= 1 && coins.length < 7) {
+        coins.push(1);
+        rem -= 1;
+      }
+      return { bills, coins };
+    }
+
+    function updateEnvUI(msg) {
+      const sum = envState.envelopes.reduce((s, e) => s + e.amount, 0);
+      document.getElementById('env-total').textContent = `Gesamt: ${sum} €`;
+      if (msg) document.getElementById('env-log').textContent = msg;
+    }
+
+    function setupEnvelopes() {
+      const canvas = document.getElementById('canvas-envelopes');
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(280, Math.round(rect.width));
+        const h = Math.max(360, Math.round(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const gap = Math.max(12, Math.min(26, w * 0.04));
+        const cardW = Math.min(188, (w - gap * 4) / 3);
+        const cardH = 128;
+        const totalW = cardW * 3 + gap * 2;
+        const startX = (w - totalW) / 2;
+        const baseY = h * 0.52;
+        envState.geom = {
+          w, h,
+          cards: envState.envelopes.map((_, idx) => ({
+            x: startX + idx * (cardW + gap),
+            y: baseY,
+            w: cardW,
+            h: cardH,
+            cx: startX + idx * (cardW + gap) + cardW / 2,
+          })),
+        };
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+
+        for (let i = 0; i < envState.geom.cards.length; i++) {
+          const c = envState.geom.cards[i];
+          const env = envState.envelopes[i];
+          // Greifzone: oberer Bereich des Umschlags, wo die Scheine herausschauen
+          if (px >= c.x - 6 && px <= c.x + c.w + 6 && py >= c.y - 78 && py <= c.y + 34) {
+            const { bills } = splitAmountToMoney(env.amount);
+            if (bills.length > 0) {
+              const val = bills[bills.length - 1];
+              env.amount -= val;
+              envState.drag = { fromIdx: i, value: val, x: px, y: py, prevX: px, angle: 0 };
+              canvas.style.cursor = 'grabbing';
+              updateEnvUI(`${val} € aus ${env.name} gepackt — zieh in einen anderen Umschlag.`);
+              break;
+            }
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        if (envState.drag) {
+          const dx = px - envState.drag.prevX;
+          envState.drag.prevX = px;
+          envState.drag.x = px;
+          envState.drag.y = py;
+          envState.drag.angle += (Math.max(-0.35, Math.min(0.35, dx * 0.025)) - envState.drag.angle) * 0.25;
+        } else {
+          let hoverBill = false;
+          for (let i = 0; i < envState.geom.cards.length; i++) {
+            const c = envState.geom.cards[i];
+            if (px >= c.x && px <= c.x + c.w && py >= c.y - 72 && py <= c.y + 24 && envState.envelopes[i].amount >= 5) {
+              hoverBill = true;
+            }
+          }
+          canvas.style.cursor = hoverBill ? 'grab' : 'default';
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!envState.drag) return;
+        const d = envState.drag;
+        let targetIdx = d.fromIdx;
+        for (let i = 0; i < envState.geom.cards.length; i++) {
+          const c = envState.geom.cards[i];
+          if (d.x >= c.x - 12 && d.x <= c.x + c.w + 12 && d.y >= c.y - 90 && d.y <= c.y + c.h + 25) {
+            targetIdx = i;
+            break;
+          }
+        }
+        envState.envelopes[targetIdx].amount += d.value;
+        if (targetIdx !== d.fromIdx) {
+          updateEnvUI(
+            `${d.value} € umgeschichtet: ${envState.envelopes[d.fromIdx].name} → ${envState.envelopes[targetIdx].name}`,
+          );
+        } else {
+          updateEnvUI(`${d.value} € zurück in ${envState.envelopes[targetIdx].name} gesteckt.`);
+        }
+        envState.drag = null;
+        canvas.style.cursor = 'default';
+      });
+
+      document.querySelectorAll('.env-spend').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.spend);
+          const env = envState.envelopes[idx];
+          const delta = idx === 0 ? 25 : idx === 1 ? 15 : 20;
+          if (env.amount <= 0) {
+            updateEnvUI(`${env.name} ist bereits leer!`);
+            return;
+          }
+          const spent = Math.min(env.amount, delta);
+          env.amount -= spent;
+          const c = envState.geom.cards[idx];
+          if (c) {
+            envState.flyingOut.push({
+              x: c.cx,
+              y: c.y - 25,
+              vx: (Math.random() - 0.5) * 90,
+              vy: -170,
+              angle: (Math.random() - 0.5) * 0.4,
+              vAngle: (Math.random() - 0.5) * 4,
+              value: spent >= 20 ? 20 : spent >= 10 ? 10 : 5,
+              life: 1,
+            });
+          }
+          updateEnvUI(`-${spent} € in ${env.name} ausgegeben (Rest: ${env.amount} €).`);
+        });
+      });
+
+      document.getElementById('env-reset').addEventListener('click', () => {
+        envState.envelopes[0].amount = 274;
+        envState.envelopes[1].amount = 127;
+        envState.envelopes[2].amount = 85;
+        updateEnvUI('Alle Monats-Umschläge frisch aufgefüllt.');
+      });
+
+      function step(dt) {
+        for (let i = envState.flyingOut.length - 1; i >= 0; i--) {
+          const f = envState.flyingOut[i];
+          f.vy += 120 * dt;
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          f.angle += f.vAngle * dt;
+          f.life -= dt * 1.4;
+          if (f.life <= 0) envState.flyingOut.splice(i, 1);
+        }
+      }
+
+      function draw() {
+        const g = envState.geom;
+        const th = readTheme();
+        ctx.clearRect(0, 0, g.w, g.h);
+
+        for (let i = 0; i < envState.envelopes.length; i++) {
+          const env = envState.envelopes[i];
+          const c = g.cards[i];
+          if (!c) continue;
+          const { bills, coins } = splitAmountToMoney(env.amount);
+          const isDropTarget =
+            envState.drag &&
+            envState.drag.x >= c.x - 12 &&
+            envState.drag.x <= c.x + c.w + 12 &&
+            envState.drag.y >= c.y - 90 &&
+            envState.drag.y <= c.y + c.h + 25;
+
+          // 1) Rückwand des Umschlags + geöffnete Lasche
+          ctx.save();
+          ctx.fillStyle = env.tint;
+          ctx.beginPath();
+          ctx.moveTo(c.x, c.y);
+          ctx.lineTo(c.cx, c.y - 34);
+          ctx.lineTo(c.x + c.w, c.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = isDropTarget ? th.primary : th.contour;
+          ctx.lineWidth = isDropTarget ? 2.8 : 2.1;
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(15, 25, 30, 0.08)';
+          ctx.fillRect(c.x + 2, c.y, c.w - 4, 24);
+          ctx.restore();
+
+          // 2) Aufgefächerte Euro-Scheine, die aus dem Umschlag schauen
+          const baseBillW = Math.min(112, c.w * 0.72);
+          bills.forEach((denom, idx) => {
+            const st = BILL_STYLES[denom] || BILL_STYLES[20];
+            const bw = baseBillW * st.sizeMul;
+            const bh = bw * 0.525;
+            const spread = bills.length > 1 ? (idx / (bills.length - 1) - 0.5) : 0;
+            const bx = c.cx + spread * Math.min(36, c.w * 0.24);
+            const by = c.y - 18 - idx * 5 + Math.abs(spread) * 6;
+            const ang = spread * 0.24;
+            drawRetroBill(ctx, bx, by, bw, bh, denom, ang, th.contour, 1.8);
+          });
+
+          // 3) Vordere Tasche des Umschlags (mit V-Ausschnitt)
+          ctx.save();
+          // Taktiler Offset-Schatten
+          ctx.fillStyle = th.contour;
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          ctx.roundRect(c.x + 3.5, c.y + 4.5, c.w, c.h, 10);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = env.tint;
+          ctx.beginPath();
+          ctx.moveTo(c.x, c.y + 6);
+          ctx.lineTo(c.cx - 18, c.y + 6);
+          ctx.quadraticCurveTo(c.cx, c.y + 20, c.cx + 18, c.y + 6);
+          ctx.lineTo(c.x + c.w, c.y + 6);
+          ctx.lineTo(c.x + c.w, c.y + c.h - 10);
+          ctx.quadraticCurveTo(c.x + c.w, c.y + c.h, c.x + c.w - 10, c.y + c.h);
+          ctx.lineTo(c.x + 10, c.y + c.h);
+          ctx.quadraticCurveTo(c.x, c.y + c.h, c.x, c.y + c.h - 10);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = isDropTarget ? th.primary : th.contour;
+          ctx.lineWidth = isDropTarget ? 2.8 : 2.2;
+          ctx.stroke();
+
+          // Beschriftungs-Etikett auf dem Umschlag
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.roundRect(c.x + 12, c.y + 34, c.w - 24, 60, 8);
+          ctx.fill();
+          ctx.strokeStyle = th.contour;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          ctx.fillStyle = '#16202a';
+          ctx.font = '800 13px ui-sans-serif, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(env.name, c.cx, c.y + 52);
+
+          ctx.fillStyle = env.amount <= 0 ? th.error : env.accent;
+          ctx.font = '800 18px ui-monospace, monospace';
+          ctx.fillText(`${env.amount} €`, c.cx, c.y + 76);
+
+          if (env.amount <= 0) {
+            ctx.fillStyle = th.error;
+            ctx.font = '800 11px ui-monospace, monospace';
+            ctx.fillText('LEER', c.cx, c.y + c.h - 15);
+          } else {
+            ctx.fillStyle = '#3c4b5c';
+            ctx.font = '700 11px ui-monospace, monospace';
+            ctx.fillText(`${bills.length} Scheine · ${coins.length} Münzen`, c.cx, c.y + c.h - 15);
+          }
+          ctx.restore();
+
+          // 4) Kleingeld-Münzstapel vorne vor dem Umschlag
+          coins.forEach((cv, idx) => {
+            const cxCoin = c.x + 22 + (idx % 4) * 18;
+            const cyCoin = c.y + c.h + 22 - Math.floor(idx / 4) * 9;
+            drawRetroCoin(ctx, cxCoin, cyCoin, 11.5, cv, 0, th.contour);
+          });
+        }
+
+        // Wegflatternde Ausgaben-Scheine
+        for (const f of envState.flyingOut) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, f.life);
+          drawRetroBill(ctx, f.x, f.y, 92, 48, f.value, f.angle, th.contour, 1.5);
+          ctx.restore();
+        }
+
+        // Aktiv gezogener Schein in der Hand
+        if (envState.drag) {
+          const st = BILL_STYLES[envState.drag.value] || BILL_STYLES[20];
+          const dw = 116 * st.sizeMul;
+          drawRetroBill(
+            ctx,
+            envState.drag.x,
+            envState.drag.y,
+            dw,
+            dw * 0.525,
+            envState.drag.value,
+            envState.drag.angle,
+            th.primary,
+            5,
+          );
+        }
+      }
+
+      return { resize, step, draw };
+    }
+
+    // =========================================================================
+    // DEMO 3: BUDGET-WAAGE (Federphysik: Monatslimit links vs. Ausgaben rechts)
+    // =========================================================================
+    const scaleState = {
+      budget: 500,
+      spent: 195,
+      angle: -0.18,
+      vAngle: 0,
+      dropping: [],
+      geom: { w: 600, h: 410 },
+    };
+
+    function updateScaleUI() {
+      const rest = scaleState.budget - scaleState.spent;
+      const ratio = scaleState.spent / Math.max(1, scaleState.budget);
+      document.getElementById('scale-badge').textContent = `Ausgaben: ${scaleState.spent} € / ${scaleState.budget} €`;
+      document.getElementById('scale-rest').textContent = `${rest} €`;
+      const stEl = document.getElementById('scale-status');
+      if (ratio > 1) {
+        stEl.textContent = 'Über Budget!';
+        stEl.style.color = 'var(--error)';
+      } else if (ratio >= 0.8) {
+        stEl.textContent = 'Wird knapp';
+        stEl.style.color = 'var(--warning)';
+      } else {
+        stEl.textContent = 'Im grünen Bereich';
+        stEl.style.color = 'var(--success)';
+      }
+    }
+
+    function setupScale() {
+      const canvas = document.getElementById('canvas-scale');
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(280, Math.round(rect.width));
+        const h = Math.max(360, Math.round(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        scaleState.geom = { w, h };
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      document.querySelectorAll('.scale-add').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.exp);
+          scaleState.spent += val;
+          scaleState.vAngle += 0.95; // Spürbarer Stoß auf die rechte Schale!
+          scaleState.dropping.push({
+            value: val >= 50 ? 50 : val >= 20 ? 20 : 2,
+            isBill: val >= 20,
+            yOff: -120,
+            vy: 60,
+          });
+          updateScaleUI();
+        });
+      });
+
+      document.getElementById('scale-limit').addEventListener('click', () => {
+        scaleState.budget += 100;
+        scaleState.vAngle -= 0.7;
+        updateScaleUI();
+      });
+
+      document.getElementById('scale-reset').addEventListener('click', () => {
+        scaleState.budget = 500;
+        scaleState.spent = 195;
+        scaleState.vAngle = -0.5;
+        scaleState.dropping = [];
+        updateScaleUI();
+      });
+
+      function step(dt) {
+        // Zielwinkel: links Budget, rechts Ausgaben (0 rad = genau 100 % ausgeschöpft)
+        const ratio = scaleState.spent / Math.max(1, scaleState.budget);
+        const target = Math.max(-0.34, Math.min(0.36, (ratio - 0.85) * 0.58));
+        const springK = 36;
+        const damping = 5.2;
+        scaleState.vAngle += (springK * (target - scaleState.angle) - damping * scaleState.vAngle) * dt;
+        scaleState.angle += scaleState.vAngle * dt;
+
+        for (let i = scaleState.dropping.length - 1; i >= 0; i--) {
+          const d = scaleState.dropping[i];
+          d.vy += 720 * dt;
+          d.yOff += d.vy * dt;
+          if (d.yOff >= 0) scaleState.dropping.splice(i, 1);
+        }
+      }
+
+      function draw() {
+        const { w, h } = scaleState.geom;
+        const th = readTheme();
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const pivotY = h * 0.42;
+        const arm = Math.min(165, w * 0.30);
+        const ang = scaleState.angle;
+        const ratio = scaleState.spent / Math.max(1, scaleState.budget);
+        const statusColor = ratio > 1 ? th.error : ratio >= 0.8 ? th.warning : th.success;
+
+        // Sockel & Standfuß
+        const baseY = h * 0.86;
+        ctx.fillStyle = th.content;
+        ctx.beginPath();
+        ctx.roundRect(cx - 72, baseY - 16, 144, 24, 10);
+        ctx.fill();
+        ctx.strokeStyle = th.contour;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Mittelsäule
+        ctx.fillStyle = '#d9ae4c';
+        ctx.fillRect(cx - 9, pivotY, 18, baseY - 16 - pivotY);
+        ctx.strokeStyle = th.contour;
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(cx - 9, pivotY, 18, baseY - 16 - pivotY);
+
+        // Analoges Zifferblatt oben über dem Drehpunkt
+        ctx.save();
+        ctx.translate(cx, pivotY - 46);
+        ctx.fillStyle = th.card;
+        ctx.beginPath();
+        ctx.arc(0, 26, 48, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = th.contour;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Farbbögen im Zifferblatt
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = th.success;
+        ctx.beginPath(); ctx.arc(0, 26, 37, Math.PI, Math.PI * 1.6); ctx.stroke();
+        ctx.strokeStyle = th.warning;
+        ctx.beginPath(); ctx.arc(0, 26, 37, Math.PI * 1.6, Math.PI * 1.82); ctx.stroke();
+        ctx.strokeStyle = th.error;
+        ctx.beginPath(); ctx.arc(0, 26, 37, Math.PI * 1.82, Math.PI * 2); ctx.stroke();
+
+        // Nadel
+        const needleA = -Math.PI / 2 + ang * 2.2;
+        ctx.strokeStyle = statusColor;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 26);
+        ctx.lineTo(Math.cos(needleA) * 34, 26 + Math.sin(needleA) * 34);
+        ctx.stroke();
+        ctx.restore();
+
+        // Kippender Waagebalken
+        const leftX = cx - Math.cos(ang) * arm;
+        const leftY = pivotY - Math.sin(ang) * arm;
+        const rightX = cx + Math.cos(ang) * arm;
+        const rightY = pivotY + Math.sin(ang) * arm;
+
+        ctx.strokeStyle = th.contour;
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(leftX, leftY);
+        ctx.lineTo(rightX, rightY);
+        ctx.stroke();
+        ctx.strokeStyle = '#d9ae4c';
+        ctx.lineWidth = 4.5;
+        ctx.stroke();
+
+        // Drehpunkt-Kappe
+        ctx.fillStyle = th.card;
+        ctx.beginPath();
+        ctx.arc(cx, pivotY, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = th.contour;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Hilfsfunktion: Waagschale hängen lassen
+        function drawPan(px, py, label, amount, side) {
+          const panY = py + 86;
+          const panW = Math.min(126, w * 0.26);
+          ctx.strokeStyle = th.muted;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(px, py + 4);
+          ctx.lineTo(px - panW * 0.44, panY);
+          ctx.moveTo(px, py + 4);
+          ctx.lineTo(px + panW * 0.44, panY);
+          ctx.stroke();
+
+          // Inhalt auf der Schale (Scheinstapel links, Münzen + Scheine rechts)
+          const stacks = Math.min(8, Math.max(1, Math.round(amount / 65)));
+          if (side === 'left') {
+            for (let i = 0; i < stacks; i++) {
+              drawRetroBill(
+                ctx,
+                px + ((i % 2) - 0.5) * 6,
+                panY - 12 - i * 8,
+                64,
+                26,
+                i % 3 === 0 ? 100 : 50,
+                ((i % 3) - 1) * 0.04,
+                th.contour,
+                1.2,
+              );
+            }
+          } else {
+            const billsN = Math.min(6, Math.floor(amount / 45));
+            for (let i = 0; i < billsN; i++) {
+              drawRetroBill(
+                ctx,
+                px - 12 + (i % 2) * 8,
+                panY - 12 - i * 7.5,
+                56,
+                24,
+                i % 2 === 0 ? 20 : 10,
+                ((i % 3) - 1) * 0.06,
+                th.contour,
+                1.2,
+              );
+            }
+            const coinsN = Math.min(6, Math.max(1, Math.round((amount % 60) / 10) + 1));
+            for (let i = 0; i < coinsN; i++) {
+              drawRetroCoin(ctx, px + 26 + (i % 2) * 10, panY - 10 - Math.floor(i / 2) * 11, 10.5, 2, 0, th.contour);
+            }
+            // Fallende neue Ausgaben
+            for (const d of scaleState.dropping) {
+              if (d.isBill) {
+                drawRetroBill(ctx, px, panY - 30 + d.yOff, 56, 26, d.value, 0.14, th.contour, 1.5);
+              } else {
+                drawRetroCoin(ctx, px + 14, panY - 22 + d.yOff, 11.5, 2, 0, th.contour);
+              }
+            }
+          }
+
+          // Schale selbst
+          ctx.fillStyle = side === 'left' ? '#d4f1e2' : ratio > 1 ? '#f8cfd6' : '#fce4c8';
+          ctx.beginPath();
+          ctx.moveTo(px - panW / 2, panY);
+          ctx.lineTo(px + panW / 2, panY);
+          ctx.quadraticCurveTo(px + panW * 0.36, panY + 20, px, panY + 20);
+          ctx.quadraticCurveTo(px - panW * 0.36, panY + 20, px - panW / 2, panY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = th.contour;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          // Beschriftung darunter
+          ctx.fillStyle = th.fg;
+          ctx.font = '800 13px ui-sans-serif, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, px, panY + 38);
+          ctx.fillStyle = side === 'left' ? th.success : statusColor;
+          ctx.font = '800 14px ui-monospace, monospace';
+          ctx.fillText(`${amount} €`, px, panY + 56);
+        }
+
+        drawPan(leftX, leftY, 'Budget-Limit', scaleState.budget, 'left');
+        drawPan(rightX, rightY, 'Ausgaben', scaleState.spent, 'right');
+      }
+
+      updateScaleUI();
+      return { resize, step, draw };
+    }
+
+    // =========================================================================
+    // TAB-STEUERUNG & 60-FPS-LOOP
+    // =========================================================================
+    const demos = {
+      bills: setupBillsShowcase(),
+      jar: setupJar(),
+      envelopes: setupEnvelopes(),
+      scale: setupScale(),
+    };
+
+    function switchTab(name) {
+      activeTab = name;
+      ['bills', 'jar', 'envelopes', 'scale'].forEach((t) => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        const active = t === name;
+        panel.classList.toggle('hidden', !active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          btn.classList.remove('bg-[var(--card)]', 'text-[var(--foreground)]');
+          btn.classList.add('bg-[var(--primary)]', 'text-[var(--primary-foreground)]');
+        } else {
+          btn.classList.remove('bg-[var(--primary)]', 'text-[var(--primary-foreground)]');
+          btn.classList.add('bg-[var(--card)]', 'text-[var(--foreground)]');
+        }
+      });
+      requestAnimationFrame(() => demos[name].resize());
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    let lastTs = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.04, (now - lastTs) / 1000);
+      lastTs = now;
+      globalShimmer += dt * 1.6;
+      const cur = demos[activeTab];
+      if (cur) {
+        cur.step(dt);
+        cur.draw();
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    window.addEventListener('themechange', () => {
+      const cur = demos[activeTab];
+      if (cur) cur.draw();
+    });
+  </script>
+</body>
+</html>
