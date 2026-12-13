@@ -1,0 +1,19 @@
+services:
+  haushaltsplaner:
+    build: .
+    container_name: haushaltsplaner
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      DATA_DIR: "/app/data"
+      DIST_DIR: "/app/dist"
+      HOUSEHOLD_TOKEN: "${HOUSEHOLD_TOKEN:-}"
+      CORS_ORIGIN: "${CORS_ORIGIN:-*}"
+      BACKUP_KEEP_DAYS: "${BACKUP_KEEP_DAYS:-14}"
+    volumes:
+      - ./data:/app/data
+      # Optional: Lokale HTTPS-Zertifikate (z. B. von mkcert)
+      # - ./certs:/app/certs:ro

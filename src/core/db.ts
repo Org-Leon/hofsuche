@@ -6,6 +6,13 @@ export const DB_SCHEMA_VERSION = 7;
 
 type StoreListener = () => void;
 
+export type DbMutationEvent =
+  | { kind: 'upsert'; store: StoreName; record: BaseRecord }
+  | { kind: 'delete'; store: StoreName; id: string; updatedAt: string }
+  | { kind: 'full' };
+
+type MutationListener = (event: DbMutationEvent) => void;
+
 function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
@@ -26,6 +33,7 @@ export class HaushaltDB {
   private readonly version: number;
   private dbPromise: Promise<IDBDatabase> | null = null;
   private readonly listeners = new Map<StoreName, Set<StoreListener>>();
+  private readonly mutationListeners = new Set<MutationListener>();
 
   constructor(dbName: string = DEFAULT_DB_NAME, version: number = DB_SCHEMA_VERSION) {
     this.dbName = dbName;
@@ -74,6 +82,20 @@ export class HaushaltDB {
     };
   }
 
+  /** Beobachtet lokale Schreibzugriffe (z. B. für die Home-Server-Sync-Outbox) */
+  onMutation(listener: MutationListener): () => void {
+    this.mutationListeners.add(listener);
+    return () => {
+      this.mutationListeners.delete(listener);
+    };
+  }
+
+  private emitMutation(event: DbMutationEvent): void {
+    for (const listener of this.mutationListeners) {
+      listener(event);
+    }
+  }
+
   private notify(store: StoreName): void {
     const set = this.listeners.get(store);
     if (!set) return;
@@ -108,6 +130,7 @@ export class HaushaltDB {
     tx.objectStore(store).put(item);
     await transactionDone(tx);
     this.notify(store);
+    this.emitMutation({ kind: 'upsert', store, record: item });
   }
 
   async putMany<K extends StoreName>(store: K, items: StoreTypeMap[K][]): Promise<void> {
@@ -120,6 +143,9 @@ export class HaushaltDB {
     }
     await transactionDone(tx);
     this.notify(store);
+    for (const item of items) {
+      this.emitMutation({ kind: 'upsert', store, record: item });
+    }
   }
 
   async delete(store: StoreName, id: string): Promise<void> {
@@ -128,14 +154,20 @@ export class HaushaltDB {
     tx.objectStore(store).delete(id);
     await transactionDone(tx);
     this.notify(store);
+    this.emitMutation({ kind: 'delete', store, id, updatedAt: new Date().toISOString() });
   }
 
   async clear(store: StoreName): Promise<void> {
+    const existing = await this.getAll(store);
     const database = await this.open();
     const tx = database.transaction(store, 'readwrite');
     tx.objectStore(store).clear();
     await transactionDone(tx);
     this.notify(store);
+    const now = new Date().toISOString();
+    for (const item of existing) {
+      this.emitMutation({ kind: 'delete', store, id: item.id, updatedAt: now });
+    }
   }
 
   async clearAll(): Promise<void> {
@@ -146,6 +178,7 @@ export class HaushaltDB {
     }
     await transactionDone(tx);
     this.notifyAll();
+    this.emitMutation({ kind: 'full' });
   }
 
   async exportAll(): Promise<BackupPayload> {
@@ -182,7 +215,42 @@ export class HaushaltDB {
 
     await transactionDone(tx);
     this.notifyAll();
+    this.emitMutation({ kind: 'full' });
     return importedCount;
+  }
+
+  /**
+   * Wendet eingehende Änderungen vom Home-Server direkt auf IndexedDB an,
+   * ohne lokale Sync-Outbox-Events (Ping-Pong) auszulösen.
+   */
+  async applyRemoteSync(delta: {
+    upserts: Array<{ store: StoreName; record: BaseRecord }>;
+    deletes: Array<{ store: StoreName; id: string }>;
+  }): Promise<number> {
+    if (delta.upserts.length === 0 && delta.deletes.length === 0) return 0;
+    const touched = new Set<StoreName>();
+    for (const u of delta.upserts) touched.add(u.store);
+    for (const d of delta.deletes) touched.add(d.store);
+
+    const storeList = [...touched];
+    const database = await this.open();
+    const tx = database.transaction(storeList, 'readwrite');
+    let applied = 0;
+
+    for (const u of delta.upserts) {
+      tx.objectStore(u.store).put(u.record);
+      applied += 1;
+    }
+    for (const d of delta.deletes) {
+      tx.objectStore(d.store).delete(d.id);
+      applied += 1;
+    }
+
+    await transactionDone(tx);
+    for (const store of storeList) {
+      this.notify(store);
+    }
+    return applied;
   }
 
   async close(): Promise<void> {

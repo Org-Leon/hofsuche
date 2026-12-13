@@ -5,7 +5,7 @@ import { HaushaltDB } from '../db';
 import { formatDate, shiftMonth } from '../format';
 import { getModuleById, registerModules } from '../registry';
 import { resolveAutoScene, SKY_SCENES } from '../skyScene';
-import type { AppModule, HouseholdMember, Responsibility, Transaction } from '../types';
+import type { AppModule, BaseRecord, HouseholdMember, Responsibility, Transaction } from '../types';
 import { computeBubbleLayout, computeMentalLoadSummary } from '../../modules/mentalload/bubbleLayout';
 
 const openedDbs: HaushaltDB[] = [];
@@ -792,5 +792,47 @@ describe('Formatierungs- und Registry-Helfer', () => {
     const large = decomposeEuroAmount(350, { allowLargeBills: true });
     expect(large.bills).toEqual([200, 100, 50]);
     expect(large.coins).toEqual([]);
+  });
+
+  it('wendet eingehende Home-Server-Sync-Deltas auf IndexedDB an ohne Ping-Pong-Events auszulösen', async () => {
+    const { normalizeServerUrl } = await import('../sync');
+    expect(normalizeServerUrl('  http://192.168.178.50:3000/// ')).toBe('http://192.168.178.50:3000');
+    expect(normalizeServerUrl('   ')).toBe('');
+
+    const db = createTestDb('remote-sync');
+    let localMutationCount = 0;
+    const unsub = db.onMutation(() => {
+      localMutationCount += 1;
+    });
+
+    await db.applyRemoteSync({
+      upserts: [
+        {
+          store: 'shoppingItems',
+          record: {
+            id: 'sync-1',
+            name: 'Kaffeebohnen',
+            quantity: '500g',
+            category: 'Vorrat',
+            checked: false,
+            createdAt: '2026-12-13T10:00:00.000Z',
+            updatedAt: '2026-12-13T10:00:00.000Z',
+          } as BaseRecord,
+        },
+      ],
+      deletes: [],
+    });
+
+    expect(localMutationCount).toBe(0);
+    expect(await db.getAll('shoppingItems')).toHaveLength(1);
+
+    await db.applyRemoteSync({
+      upserts: [],
+      deletes: [{ store: 'shoppingItems', id: 'sync-1' }],
+    });
+    expect(localMutationCount).toBe(0);
+    expect(await db.getAll('shoppingItems')).toHaveLength(0);
+
+    unsub();
   });
 });

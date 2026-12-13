@@ -1,10 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { startHomeServerSync } from './core/sync';
 import { applyTheme, readStoredTheme } from './core/theme';
 import './index.css';
 
 applyTheme(readStoredTheme());
+startHomeServerSync();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

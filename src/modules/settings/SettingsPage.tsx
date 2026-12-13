@@ -10,6 +10,7 @@ import { pushNotification } from '../../core/notifications';
 import { getRegisteredModules } from '../../core/registry';
 import { SKY_SCENES, SKY_SCENE_IDS, useSkyScene } from '../../core/skyScene';
 import type { SkyScenePreference } from '../../core/skyScene';
+import { useHomeServerSync } from '../../core/sync';
 import { useTheme } from '../../core/theme';
 import type { ThemeMode } from '../../core/types';
 
@@ -22,12 +23,48 @@ export function SettingsPage() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const sky = useSkyScene();
   const account = useAccount();
+  const sync = useHomeServerSync();
+  const [serverUrlInput, setServerUrlInput] = useState(sync.config.serverUrl);
+  const [serverTokenInput, setServerTokenInput] = useState(sync.config.token);
+  const [testingServer, setTestingServer] = useState(false);
   const [importMode, setImportMode] = useState<'replace' | 'merge'>('replace');
   const [confirmClear, setConfirmClear] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const modules = getRegisteredModules();
+
+  async function handleTestServer() {
+    setTestingServer(true);
+    try {
+      const health = await sync.testConnection(serverUrlInput, serverTokenInput);
+      setFeedback({
+        tone: 'ok',
+        text: `Home-Server erreichbar (v${health.version}, ${health.recordCount} Einträge, Rev ${health.rev}).`,
+      });
+    } catch (err) {
+      setFeedback({
+        tone: 'error',
+        text: err instanceof Error ? err.message : 'Home-Server nicht erreichbar.',
+      });
+    } finally {
+      setTestingServer(false);
+    }
+  }
+
+  function handleSaveServerConfig(enableSync: boolean) {
+    sync.updateConfig({
+      enabled: enableSync,
+      serverUrl: serverUrlInput,
+      token: serverTokenInput,
+    });
+    setFeedback({
+      tone: 'ok',
+      text: enableSync
+        ? 'Home-Server-Sync aktiviert. Änderungen werden automatisch synchronisiert.'
+        : 'Home-Server-Sync deaktiviert. Alle Daten bleiben lokal.',
+    });
+  }
 
   async function handleExport() {
     try {
@@ -304,6 +341,117 @@ export function SettingsPage() {
                   {label}
                 </button>
               ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="card card-framed tone-1" aria-label="Home-Server Synchronisation">
+        <div className="card-titlebar">
+          <h2>Home-Server &amp; Sync</h2>
+          <span
+            className={`badge mono ${
+              sync.status === 'error'
+                ? 'badge-danger'
+                : sync.status === 'offline'
+                  ? 'badge-warn'
+                  : sync.config.enabled
+                    ? 'badge-ok'
+                    : 'badge-tone-1'
+            }`}
+          >
+            {sync.status === 'disabled'
+              ? 'Nur lokal'
+              : sync.status === 'syncing'
+                ? 'Synchronisiere …'
+                : sync.status === 'offline'
+                  ? `Offline (${sync.pendingCount} offen)`
+                  : sync.status === 'error'
+                    ? 'Sync-Fehler'
+                    : sync.liveConnected
+                      ? `Live · Rev ${sync.lastRev}`
+                      : `Bereit · Rev ${sync.lastRev}`}
+          </span>
+        </div>
+        <div className="card-body stack-sm">
+          <div className="form-grid">
+            <div className="field">
+              <label htmlFor="sync-server-url">Server-URL (leer = gleicher Host)</label>
+              <input
+                id="sync-server-url"
+                className="input mono"
+                type="url"
+                placeholder="z. B. http://192.168.178.50:3000"
+                value={serverUrlInput}
+                onChange={(e) => setServerUrlInput(e.target.value)}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="sync-server-token">Haushalts-Token (optional)</label>
+              <input
+                id="sync-server-token"
+                className="input mono"
+                type="password"
+                autoComplete="off"
+                placeholder="HOUSEHOLD_TOKEN"
+                value={serverTokenInput}
+                onChange={(e) => setServerTokenInput(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {sync.errorMessage && (
+            <div className="feedback-banner error" role="alert">
+              {sync.errorMessage}
+            </div>
+          )}
+
+          <div className="settings-row">
+            <div className="mono muted" style={{ fontSize: '0.78rem' }}>
+              {sync.lastSyncAt
+                ? `Letzter Sync: ${new Date(sync.lastSyncAt).toLocaleString('de-DE')}`
+                : 'Noch nicht synchronisiert'}
+              {sync.pendingCount > 0 ? ` · ${sync.pendingCount} ausstehend` : ''}
+            </div>
+            <div className="toolbar">
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={testingServer}
+                onClick={() => void handleTestServer()}
+              >
+                {testingServer ? 'Prüfe …' : 'Verbindung testen'}
+              </button>
+              {sync.config.enabled ? (
+                <>
+                  <PushableButton
+                    id="btn-sync-now"
+                    size="sm"
+                    disabled={sync.status === 'syncing'}
+                    onClick={() => void sync.syncNow()}
+                  >
+                    <Icon name="refresh" size={15} />
+                    Jetzt syncen
+                  </PushableButton>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => handleSaveServerConfig(false)}
+                  >
+                    Deaktivieren
+                  </button>
+                </>
+              ) : (
+                <PushableButton
+                  id="btn-enable-sync"
+                  size="sm"
+                  onClick={() => handleSaveServerConfig(true)}
+                >
+                  <Icon name="refresh" size={15} />
+                  Sync aktivieren
+                </PushableButton>
+              )}
             </div>
           </div>
         </div>
