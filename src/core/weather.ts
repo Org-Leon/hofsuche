@@ -571,7 +571,11 @@ async function loadWeather(targetLocation: WeatherLocation, force: boolean): Pro
       sharedState = {
         ...sharedState,
         loading: false,
-        error: err instanceof Error ? err.message : 'Wetterdaten konnten nicht geladen werden.',
+        // Browser melden Netzausfälle als englischen TypeError
+        error:
+          err instanceof Error && !(err instanceof TypeError)
+            ? err.message
+            : 'Wetterdienst gerade nicht erreichbar.',
       };
     } finally {
       inflightRefresh = null;

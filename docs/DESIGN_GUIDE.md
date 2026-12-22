@@ -102,13 +102,20 @@ Der Hintergrund ist ein eigenes, entkoppeltes Layer (`z-0`) hinter der App-Shell
 | **Fortschritt (`.progress-track` / `.progress-fill`)** | Abgerundete Rinne mit feiner Retro-Segmentierung für Budgets, Sparziele und Auslastungen. |
 | **Filter & Badges (`.chip`, `.badge`)** | Knackige Kanten (`9px–11px`), dunkle Ink-Kontur und kleiner Versatzschatten mit klarem `aria-pressed`-Aktivzustand. |
 | **Notizen (`sticky-note`)** | Leicht getönte Kärtchen mit klarer Kontur und kleinem Versatzschatten (nur für Pinnwand / freie Zettel). |
+| **Abladen (`QuickAdd`, `CaptureSheet`)** | Ein Feld, ein Satz. Jede Vermutung der App ist vor dem Speichern sichtbar und mit einem Tipp korrigierbar. Lange Formulare stehen nie vor dem Inhalt. |
+| **Aufklapper (`Disclosure`)** | Ausführliche Formulare und Einstellungen liegen zugeklappt unter dem Inhalt; der Kopf nennt den aktuellen Stand (z. B. `Nur lokal`). |
+| **Rückmeldung (`showToast`)** | Kurzer Satz unten, bei jeder umkehrbaren Aktion mit „Rückgängig“ statt Sicherheitsabfrage davor. |
+| **Hinweis (`HintCard`, `PageCompanion`)** | Der Begleiter der Szene spricht: ein Hinweis, eine Aktion, „Später“. Nie mehrere Hinweise gleichzeitig. |
+| **Zimmer (`components/room/`)** | Startseite als Bild. Jeder Gegenstand ist ein Bereich, zeigt dessen echten Zustand und trägt ein lesbares Schild. Kein Gegenstand ohne Funktion. |
+| **Geschenk (`components/gift/`)** | Vollbild in der aktuellen Szene. Ein Tipp je Schritt, jederzeit abkürzbar, ohne Bewegung vollständig bedienbar. |
 | **Interaktive Visualisierungen** | Z. B. Mental-Load-Bubbles: flächenproportionale Kreise mit klarer `2px`-Kontur, gut lesbaren Labels und sanfter Feder-Animation. |
 
 ---
 
 ## 6. Mobile-First & PWA-Ergonomie
 
-- **Navigation:** Schwebende Pill-Navigation auf Desktop/Tablet; auf schmalen Smartphones (`< 768px`) kompakte Top-Bar + daumenfreundliche Bottom-Bar mit `env(safe-area-inset-bottom)`.
+- **Navigation:** Schwebende Pill-Navigation auf Desktop/Tablet; auf schmalen Smartphones (`< 768px`) kompakte Top-Bar + daumenfreundliche Bottom-Bar mit `env(safe-area-inset-bottom)`. Vier Bereiche (`Zuhause`, `Alltag`, `Wir`, `Geld`) und in der Mitte `＋` zum Abladen; neue Module kommen in einen dieser Bereiche.
+- **Inhalt zuerst:** Auf 390 × 844 ist der eigentliche Inhalt ohne Scrollen sichtbar.
 - **Touch-Ziele:** Interaktive Buttons, Chips und Checkboxen mindestens `40–44px` groß (oder mit ausreichend Klickfläche).
 - **Offline-Ehrlichkeit:** Offline-Status, gecachte Daten (z. B. Wetter-Stand) oder Warteschlangen (NAS-Sync) immer ruhig und transparent anzeigen, nie als aggressive Fehlermeldung.
 

@@ -67,3 +67,18 @@ export function formatMonthLabel(monthIso: string): string {
 export function formatTodayLong(now: Date = new Date()): string {
   return todayLongFormatter.format(now);
 }
+
+const weekdayFormatter = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });
+
+/** Kompakter Tag relativ zu heute: „heute“, „morgen“, „Mi 30.12.“ */
+export function formatShortDay(isoDate: string, today: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (!y || !m || !d) return isoDate;
+  const [ty, tm, td] = today.split('-').map(Number);
+  const delta = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 86_400_000);
+  if (delta === 0) return 'heute';
+  if (delta === 1) return 'morgen';
+  if (delta === -1) return 'gestern';
+  const weekday = weekdayFormatter.format(new Date(y, m - 1, d)).replace('.', '');
+  return `${weekday} ${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.`;
+}

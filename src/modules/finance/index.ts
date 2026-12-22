@@ -4,12 +4,12 @@ import { FinancePage } from './FinancePage';
 export const financeModule: AppModule = {
   id: 'finance',
   title: 'Haushaltsbuch',
-  shortTitle: 'Finanzen',
+  shortTitle: 'Buchungen',
   description: 'Einnahmen, Ausgaben, Fixkosten und Monatsübersicht nach Kategorien.',
   icon: 'wallet',
-  order: 1,
+  order: 8,
   navGroup: 'main',
-  navSection: 'finance',
+  navSection: 'money',
   stores: ['transactions'],
   component: FinancePage,
 };

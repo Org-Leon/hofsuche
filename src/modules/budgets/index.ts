@@ -7,9 +7,9 @@ export const budgetsModule: AppModule = {
   shortTitle: 'Budgets',
   description: 'Monatsbudgets pro Kategorie (gekoppelt ans Haushaltsbuch) und Spar-/Projekttöpfe.',
   icon: 'piggyBank',
-  order: 2,
+  order: 8.5,
   navGroup: 'main',
-  navSection: 'finance',
+  navSection: 'money',
   stores: ['budgets', 'transactions'],
   component: BudgetPage,
 };

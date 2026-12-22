@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
-import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
+import { PageCompanion } from '../../components/PageCompanion';
 import { createId, formatDate, todayIso } from '../../core/format';
 import { pushNotification } from '../../core/notifications';
 import { GIFT_STATUSES } from '../../core/types';
@@ -688,11 +688,8 @@ export function CalendarPage() {
     <div ref={rootRef} className="cal-root stack-md">
       <header className="page-header">
         <div className="page-title-row">
-          <div>
-            <div className="page-eyebrow">Zeit & Geburtstage</div>
-            <h1>Kalender</h1>
-          </div>
-          <SceneCompanionSlot slot="calendarHeader" size="md" />
+          <h1>Kalender</h1>
+          <PageCompanion slot="calendarHeader" moduleId="calendar" />
         </div>
 
         <div className="toolbar">
@@ -724,7 +721,7 @@ export function CalendarPage() {
 
       {/* Ansichten-Umschalter + Zeitraum + Ebenen-Filter */}
       <section className="card card-framed tone-1" aria-label="Kalendersteuerung">
-        <div className="card-body stack-sm">
+        <div className="card-body stack-sm cal-controls">
           <div className="row-between" style={{ flexWrap: 'wrap', gap: 10 }}>
             <div className="cal-view-tabs" role="tablist" aria-label="Kalenderansicht">
               {(
@@ -780,7 +777,7 @@ export function CalendarPage() {
           </div>
 
           <div className="row-between" style={{ flexWrap: 'wrap', gap: 8 }}>
-            <div className="toolbar">
+            <div className="toolbar scroll-row">
               {layers.map((layer) => {
                 const isOff = hiddenLayers.has(layer.id);
                 return (
@@ -1554,7 +1551,7 @@ export function CalendarPage() {
                         <strong>🎂 {b.title}</strong>
                         <span className="mono">{formatDateDE(b.date).slice(0, 5)}</span>
                       </div>
-                      <span className="muted" style={{ fontSize: '0.78rem' }}>
+                      <span className="muted" style={{ fontSize: '0.8rem' }}>
                         🎁 {gifts.length} {gifts.length === 1 ? 'Idee' : 'Ideen'} · {packed} verpackt
                       </span>
                     </button>

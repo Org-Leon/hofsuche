@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
-import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
+import { PageCompanion } from '../../components/PageCompanion';
 import { pushNotification } from '../../core/notifications';
 import type {
   ChessGameRecord,
@@ -381,11 +381,8 @@ export function ChessPage() {
     <div className="stack-md">
       <header className="page-header">
         <div className="page-title-row">
-          <div>
-            <div className="page-eyebrow">Freizeit · Dauer-Brett</div>
-            <h1>Schach</h1>
-          </div>
-          <SceneCompanionSlot slot="overviewHeader" size="md" />
+          <h1>Schach</h1>
+          <PageCompanion slot="overviewHeader" moduleId="ideas" />
         </div>
         <div className="toolbar">
           <button
@@ -493,7 +490,7 @@ export function ChessPage() {
           <section className="card card-framed tone-1" aria-label="Spielstatus und Einstellungen">
             <div className="card-titlebar">
               <h2>Partie</h2>
-              <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+              <span className="mono" style={{ fontSize: '0.8rem', fontWeight: 700 }}>
                 Zug {state.fullmoveNumber}
               </span>
             </div>
@@ -503,7 +500,7 @@ export function ChessPage() {
               >
                 <strong>{statusText}</strong>
                 {activeGame && activeGame.moves.length > 0 && (
-                  <span className="mono muted" style={{ fontSize: '0.76rem' }}>
+                  <span className="mono muted" style={{ fontSize: '0.8rem' }}>
                     Letzter Zug: {formatLastMoveLabel(activeGame.lastMoveAt)}
                   </span>
                 )}

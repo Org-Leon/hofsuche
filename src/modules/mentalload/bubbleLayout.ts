@@ -1,5 +1,11 @@
 import type { HouseholdMember, PersonTone, Responsibility } from '../../core/types';
 
+/** Blase mit beliebiger Punktzahl (Grundlast oder lebende Last) */
+export type LoadBearing = Omit<Responsibility, 'mentalLoad'> & {
+  mentalLoad: number;
+  items?: readonly unknown[];
+};
+
 export interface PersonGroupSummary {
   id: string; // member.id oder 'open'
   name: string;
@@ -11,7 +17,7 @@ export interface PersonGroupSummary {
 }
 
 export interface PositionedTaskBubble {
-  item: Responsibility;
+  item: LoadBearing;
   groupId: string;
   tone: PersonTone | 'person-open';
   x: number;
@@ -28,7 +34,7 @@ export interface PositionedGroupBubble {
 
 export function computeMentalLoadSummary(
   members: readonly HouseholdMember[],
-  responsibilities: readonly Responsibility[],
+  responsibilities: readonly LoadBearing[],
 ): {
   totalScore: number;
   groups: PersonGroupSummary[];
@@ -80,7 +86,7 @@ function hashSeed(input: string): number {
 }
 
 export function computeBubbleLayout(
-  responsibilities: readonly Responsibility[],
+  responsibilities: readonly LoadBearing[],
   groups: readonly PersonGroupSummary[],
   width: number,
   height: number,
@@ -124,7 +130,7 @@ export function computeBubbleLayout(
       groupById.get('open') ||
       groupBubbles[0];
 
-    const ratio = Math.sqrt(item.mentalLoad / 5);
+    const ratio = Math.sqrt(Math.min(1, item.mentalLoad / 5));
     const radius = Math.round(minTaskRadius + ratio * (maxTaskRadius - minTaskRadius));
 
     const seed = hashSeed(item.id);

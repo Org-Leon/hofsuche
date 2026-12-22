@@ -9,7 +9,7 @@
 
 ### 1.1 Version 1.0 als Weihnachtsgeschenk (Weihnachtsoptik + Unboxing)
 - **Ziel:** Version 1.0 wird als persönliches Weihnachtsgeschenk (Ziel: rechtzeitig vor dem **24.12.**) übergeben — z. B. per QR-Code auf einer gedruckten Weihnachtskarte inkl. Homescreen-Installationshinweis.
-- **Geschenk-Unboxing beim ersten Start:** Einmaliger, liebevoller Willkommens-Screen mit persönlicher Widmung und „Geschenk auspacken“-Moment. *(offen)*
+- **Geschenk-Unboxing beim ersten Start:** Einmaliger, liebevoller Willkommens-Screen mit persönlicher Widmung und „Geschenk auspacken“-Moment. *(umgesetzt, siehe [`KONZEPT.md`](KONZEPT.md#4-die-app-als-geschenk))*
 - **Festliches v1.0-Theme (umschaltbar):** *(umgesetzt)*
   - Weihnachtliche Farbpalette über CSS-Design-Tokens mit kräftigen **Weihnachtsrot- & Tannengrün-Akzenten** plus warmem Gold und Schnee-/Cremeweiß (in Navigation, 3D-Push-Buttons, Badges, Budget-Balken, Schachbrett und Hell-/Dunkelmodus) + automatischer Start nach Totensonntag bis 26.12.
   - Passendes weihnachtliches App-Icon & PWA-Splash-Screen für v1.0. *(optional)*
@@ -96,7 +96,7 @@ Da Browser aus Sicherheitsgründen kein direktes SMB/NFS sprechen und IndexedDB 
 - **Verträge, Abos & Fixkosten-Radar** (Kündigungsfristen & Übernahme ins Haushaltsbuch)
 - **Haus-, Garten- & Wartungsintervalle** (Heizung, Rauchmelder, Zählerstände, Reifenwechsel)
 - **Kostenaufteilung pro Person** (50/50 oder einkommensproportional)
-- **Wochen-Check-in / Review** (kurzer Sonntags-Überblick)
+- **Wochen-Check-in / Review** (kurzer Sonntags-Überblick) *(umgesetzt als „Wochenrunde“)*
 
 ---
 
@@ -104,7 +104,7 @@ Da Browser aus Sicherheitsgründen kein direktes SMB/NFS sprechen und IndexedDB 
 
 | Baustein | Sofort lokal (Offline-first PWA) | Mit kleinem NAS-/Backend-Service |
 |---|---|---|
-| **Design-System + Weihnachts-Theme v1.0** | Vollständig lokal *(umgesetzt; Unboxing offen)* | – |
+| **Design-System + Weihnachts-Theme v1.0** | Vollständig lokal *(umgesetzt inkl. Unboxing)* | – |
 | **Wettermodul (Bright Sky / DWD)** | Vollständig lokal *(umgesetzt)* | – |
 | **Mental Load & Zuständigkeiten (Bubbles)** | Vollständig lokal *(umgesetzt)* | Live-Sync zwischen Personen |
 | **Aufgaben & Einkaufsliste (Personen, Läden, Bio)** | Vollständig lokal *(umgesetzt)* | Live-Sync zwischen Personen |
@@ -121,6 +121,6 @@ Da Browser aus Sicherheitsgründen kein direktes SMB/NFS sprechen und IndexedDB 
 
 ## 6. Offene Fragen für die weitere Planung
 
-1. **Weihnachts-Deadline (24.12.):** Soll noch das **Geschenk-Unboxing** (persönliche Widmung beim ersten Start) und/oder die **Pinnwand** vor dem 24.12. rein?
+1. **Weihnachts-Deadline (24.12.):** Soll die **Pinnwand** noch vor dem 24.12. rein? (Das Geschenk-Unboxing ist umgesetzt.)
 2. **Tablet-Kiosk-Hardware:** Android-Tablet oder iPad, und eher Quer- oder Hochformat?
 3. **Sync / NAS-Setup:** Läuft bereits ein NAS / Homeserver (Synology, QNAP, Raspberry Pi mit Docker) oder wäre für den Start ein leichtgewichtiger Sync-Dienst (z. B. Supabase / PocketBase) sinnvoller?

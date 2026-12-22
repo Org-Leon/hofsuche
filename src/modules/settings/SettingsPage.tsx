@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { Disclosure } from '../../components/Disclosure';
+import { GiftWorkshop } from '../../components/gift/GiftWorkshop';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
@@ -115,7 +117,7 @@ export function SettingsPage() {
       setConfirmClear(false);
       setFeedback({
         tone: 'ok',
-        text: `Beispieldaten geladen (${count} Einträge in Finanzen, Einkauf und Aufgaben).`,
+        text: `Beispieldaten geladen (${count} Einträge).`,
       });
     } catch (err) {
       setFeedback({
@@ -142,14 +144,24 @@ export function SettingsPage() {
     }
   }
 
+  const syncLabel =
+    sync.status === 'disabled'
+        ? 'Nur lokal'
+        : sync.status === 'syncing'
+          ? 'Synchronisiere …'
+          : sync.status === 'offline'
+            ? `Offline (${sync.pendingCount} offen)`
+            : sync.status === 'error'
+              ? 'Sync-Fehler'
+              : sync.liveConnected
+                ? `Live · Rev ${sync.lastRev}`
+                : `Bereit · Rev ${sync.lastRev}`;
+
   return (
     <div className="stack-md">
       <header className="page-header">
         <div className="page-title-row">
-          <div>
-            <div className="page-eyebrow">System</div>
-            <h1>Einstellungen</h1>
-          </div>
+          <h1>Einstellungen</h1>
           <SceneCompanionSlot slot="settingsHeader" size="md" />
         </div>
       </header>
@@ -160,12 +172,12 @@ export function SettingsPage() {
         </div>
       )}
 
-      <section className="card card-framed tone-2" aria-label="Konto und Haushalt">
-        <div className="card-titlebar">
-          <h2>Konto &amp; Haushalt</h2>
-          <span className="badge badge-tone-2 mono">Mock · Lokal</span>
-        </div>
-        <div className="card-body stack-sm">
+      <Disclosure title="Als Geschenk verpacken" meta={<Icon name="gift" size={16} />} tone={3} id="gift-workshop">
+        <GiftWorkshop />
+      </Disclosure>
+
+      <Disclosure title="Konto und Haushalt" meta={account.activeAccount?.name ?? 'Gast'} tone={2}>
+        <div className="stack-sm">
           <div className="settings-row">
             <div className="account-settings-current">
               <span
@@ -255,16 +267,9 @@ export function SettingsPage() {
             })}
           </div>
         </div>
-      </section>
+      </Disclosure>
 
-      <section className="card card-framed tone-1" aria-label="Hintergrund und Stimmung">
-        <div className="card-titlebar">
-          <h2>Himmel, Wetter &amp; Ereignisse</h2>
-          <span className="badge badge-tone-1">
-            {sky.meta.emoji} {sky.meta.shortLabel}
-          </span>
-        </div>
-        <div className="card-body">
+      <Disclosure title="Himmel und Farben" meta={`${sky.meta.emoji} ${sky.meta.shortLabel}`} tone={1}>
           <div className="settings-row">
             <div style={{ flex: '1 1 200px' }}>
               <h3>Szene &amp; Edition</h3>
@@ -343,37 +348,10 @@ export function SettingsPage() {
               ))}
             </div>
           </div>
-        </div>
-      </section>
+      </Disclosure>
 
-      <section className="card card-framed tone-1" aria-label="Home-Server Synchronisation">
-        <div className="card-titlebar">
-          <h2>Home-Server &amp; Sync</h2>
-          <span
-            className={`badge mono ${
-              sync.status === 'error'
-                ? 'badge-danger'
-                : sync.status === 'offline'
-                  ? 'badge-warn'
-                  : sync.config.enabled
-                    ? 'badge-ok'
-                    : 'badge-tone-1'
-            }`}
-          >
-            {sync.status === 'disabled'
-              ? 'Nur lokal'
-              : sync.status === 'syncing'
-                ? 'Synchronisiere …'
-                : sync.status === 'offline'
-                  ? `Offline (${sync.pendingCount} offen)`
-                  : sync.status === 'error'
-                    ? 'Sync-Fehler'
-                    : sync.liveConnected
-                      ? `Live · Rev ${sync.lastRev}`
-                      : `Bereit · Rev ${sync.lastRev}`}
-          </span>
-        </div>
-        <div className="card-body stack-sm">
+      <Disclosure title="Home-Server" meta={syncLabel} tone={1}>
+        <div className="stack-sm">
           <div className="form-grid">
             <div className="field">
               <label htmlFor="sync-server-url">Server-URL (leer = gleicher Host)</label>
@@ -408,7 +386,7 @@ export function SettingsPage() {
           )}
 
           <div className="settings-row">
-            <div className="mono muted" style={{ fontSize: '0.78rem' }}>
+            <div className="mono muted" style={{ fontSize: '0.8rem' }}>
               {sync.lastSyncAt
                 ? `Letzter Sync: ${new Date(sync.lastSyncAt).toLocaleString('de-DE')}`
                 : 'Noch nicht synchronisiert'}
@@ -455,14 +433,9 @@ export function SettingsPage() {
             </div>
           </div>
         </div>
-      </section>
+      </Disclosure>
 
-      <section className="card card-framed tone-2" aria-label="Lokale Datensicherung">
-        <div className="card-titlebar">
-          <h2>Daten &amp; Backup</h2>
-          <span className="badge badge-tone-2 mono">IndexedDB</span>
-        </div>
-        <div className="card-body">
+      <Disclosure title="Daten und Backup" tone={2}>
           <div className="settings-row">
             <div>
               <h3>Backup exportieren</h3>
@@ -554,15 +527,10 @@ export function SettingsPage() {
               </PushableButton>
             </div>
           </div>
-        </div>
-      </section>
+      </Disclosure>
 
-      <section className="card card-framed tone-3" aria-label="Registrierte Module">
-        <div className="card-titlebar">
-          <h2>Registrierte Module ({modules.length})</h2>
-          <span className="badge mono">src/modules/index.ts</span>
-        </div>
-        <div className="card-body stack-sm">
+      <Disclosure title="Module" meta={modules.length} tone={3}>
+        <div className="stack-sm">
 
           <div className="list-stack">
             {modules.map((mod) => (
@@ -586,7 +554,7 @@ export function SettingsPage() {
             ))}
           </div>
         </div>
-      </section>
+      </Disclosure>
     </div>
   );
 }

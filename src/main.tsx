@@ -4,6 +4,7 @@ import App from './App';
 import { startHomeServerSync } from './core/sync';
 import { applyTheme, readStoredTheme } from './core/theme';
 import './index.css';
+import './styles/flow.css';
 
 applyTheme(readStoredTheme());
 startHomeServerSync();

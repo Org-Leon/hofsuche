@@ -1,13 +1,20 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Disclosure } from '../../components/Disclosure';
 import { Icon } from '../../components/Icon';
+import { PageCompanion } from '../../components/PageCompanion';
+import { PersonBadge } from '../../components/PersonBadge';
 import { PushableButton } from '../../components/PushableButton';
-import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
-import { useAccount } from '../../core/account';
-import { formatDate, todayIso } from '../../core/format';
+import { QuickAdd } from '../../components/QuickAdd';
+import { completeTask, reopenTask } from '../../core/actions';
+import { addDaysIso, localDayOf, matchResponsibility } from '../../core/bubbles';
+import { formatShortDay, todayIso } from '../../core/format';
+import { useHousehold } from '../../core/household';
 import { pushNotification } from '../../core/notifications';
+import { showToast } from '../../core/toast';
 import { PERSON_TONES } from '../../core/types';
-import type { HouseholdMember, PersonTone, TaskFrequency } from '../../core/types';
+import type { HouseholdMember, HouseholdTask, PersonTone, TaskFrequency } from '../../core/types';
+import { db } from '../../core/db';
 import { useCollection } from '../../core/useCollection';
 
 const TASK_AREAS = [
@@ -26,11 +33,27 @@ const FREQUENCY_LABELS: Record<TaskFrequency, string> = {
   monthly: 'Monatlich',
 };
 
-type TaskFilter = 'open' | 'all' | 'done';
+type TaskView = 'open' | 'done';
+
+/** Offene Aufgaben nach Dringlichkeit, jede Gruppe nur sichtbar, wenn sie etwas enthält */
+function groupByUrgency(tasks: readonly HouseholdTask[], today: string) {
+  const weekEnd = addDaysIso(today, 7);
+  const groups = [
+    { label: 'Überfällig', items: tasks.filter((t) => t.dueDate && t.dueDate < today) },
+    { label: 'Heute', items: tasks.filter((t) => t.dueDate === today) },
+    { label: 'Diese Woche', items: tasks.filter((t) => t.dueDate > today && t.dueDate <= weekEnd) },
+    { label: 'Später', items: tasks.filter((t) => t.dueDate > weekEnd) },
+    { label: 'Ohne Tag', items: tasks.filter((t) => !t.dueDate) },
+  ];
+  return groups.filter((group) => group.items.length > 0);
+}
 
 /** Personen-Filter: alle, eine Person (ID) oder unzugewiesen */
 const PERSON_ALL = '__alle__';
 const PERSON_OPEN = '__offen__';
+
+/** Blase wird aus dem Wortlaut erkannt */
+const BUBBLE_AUTO = '__auto__';
 
 interface AssigneePillProps {
   member: HouseholdMember | undefined;
@@ -51,7 +74,7 @@ function AssigneePill({ member, size = 'md' }: AssigneePillProps) {
 }
 
 export function TasksPage() {
-  const { activeAccount } = useAccount();
+  const { today, me, responsibilities, doneLog } = useHousehold();
   const { items, loading, add, update, remove } = useCollection('tasks');
   const { items: members, add: addMember } = useCollection('members');
   const [title, setTitle] = useState('');
@@ -59,7 +82,8 @@ export function TasksPage() {
   const [frequency, setFrequency] = useState<TaskFrequency>('weekly');
   const [dueDate, setDueDate] = useState(todayIso);
   const [assigneeId, setAssigneeId] = useState('');
-  const [filter, setFilter] = useState<TaskFilter>('open');
+  const [responsibilityId, setResponsibilityId] = useState(BUBBLE_AUTO);
+  const [view, setView] = useState<TaskView>('open');
   const [personFilter, setPersonFilter] = useState<string>(PERSON_ALL);
   const [showMemberForm, setShowMemberForm] = useState(false);
   const [memberName, setMemberName] = useState('');
@@ -84,6 +108,10 @@ export function TasksPage() {
       dueDate,
       done: false,
       assigneeId: assigneeId || null,
+      responsibilityId:
+        responsibilityId === BUBBLE_AUTO
+          ? (matchResponsibility(cleanTitle, responsibilities)?.id ?? null)
+          : responsibilityId || null,
     });
 
     if (targetMember) {
@@ -98,20 +126,24 @@ export function TasksPage() {
     setTitle('');
   }
 
-  async function handleToggle(id: string, currentlyDone: boolean) {
-    const task = items.find((t) => t.id === id);
-    await update(id, {
-      done: !currentlyDone,
-      lastCompletedAt: !currentlyDone ? new Date().toISOString() : undefined,
+  async function handleComplete(task: HouseholdTask) {
+    const { undo, nextDate } = await completeTask(task, me?.id ?? null);
+    showToast({
+      text: nextDate
+        ? `Erledigt. „${task.title}“ kommt ${formatShortDay(nextDate, today)} wieder.`
+        : `Erledigt: ${task.title}`,
+      actionLabel: 'Rückgängig',
+      onAction: () => void undo(),
     });
-    if (!currentlyDone && task) {
-      void pushNotification({
-        moduleId: 'tasks',
-        title: `Aufgabe erledigt: ${task.title}`,
-        detail: `${task.area} · ${FREQUENCY_LABELS[task.frequency]}`,
-        severity: 'ok',
-      });
-    }
+  }
+
+  function handleRemove(task: HouseholdTask) {
+    void remove(task.id);
+    showToast({
+      text: `Gelöscht: ${task.title}`,
+      actionLabel: 'Rückgängig',
+      onAction: () => void db.put('tasks', { ...task, updatedAt: new Date().toISOString() }),
+    });
   }
 
   async function handleAddMember(event: FormEvent) {
@@ -156,8 +188,23 @@ export function TasksPage() {
     return items.filter((t) => t.assigneeId === activePersonFilter);
   }, [items, activePersonFilter, memberById]);
 
-  const openCount = useMemo(() => personScoped.filter((t) => !t.done).length, [personScoped]);
-  const doneCount = personScoped.length - openCount;
+  const openTasks = useMemo(
+    () => personScoped.filter((t) => !t.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
+    [personScoped],
+  );
+  const groups = useMemo(() => groupByUrgency(openTasks, today), [openTasks, today]);
+  const doneEntries = useMemo(
+    () =>
+      doneLog
+        .filter(
+          (entry) =>
+            activePersonFilter === PERSON_ALL ||
+            (activePersonFilter === PERSON_OPEN ? !entry.memberId : entry.memberId === activePersonFilter),
+        )
+        .sort((a, b) => b.doneAt.localeCompare(a.doneAt))
+        .slice(0, 40),
+    [doneLog, activePersonFilter],
+  );
 
   /** Offene Aufgaben pro Person für die Filter-Chips */
   const openByPerson = useMemo(() => {
@@ -170,297 +217,323 @@ export function TasksPage() {
     return counts;
   }, [items, memberById]);
 
-  const visibleTasks = useMemo(() => {
-    const base =
-      filter === 'open'
-        ? personScoped.filter((t) => !t.done)
-        : filter === 'done'
-          ? personScoped.filter((t) => t.done)
-          : personScoped;
-
-    return [...base].sort((a, b) => {
-      if (a.done !== b.done) return a.done ? 1 : -1;
-      return (a.dueDate || '9999-99-99').localeCompare(b.dueDate || '9999-99-99');
-    });
-  }, [personScoped, filter]);
-
   return (
     <div className="stack-md">
       <header className="page-header">
         <div className="page-title-row">
-          <div>
-            <div className="page-eyebrow">Organisation</div>
-            <h1>Aufgaben</h1>
-          </div>
-          <SceneCompanionSlot slot="tasksPeek" size="md" />
+          <h1>Aufgaben</h1>
+          <PageCompanion slot="tasksPeek" moduleId="tasks" />
         </div>
       </header>
 
-      <section className="card card-framed tone-3" aria-label="Neue Aufgabe">
-        <div className="card-titlebar">
-          <h2>Aufgabe anlegen</h2>
-          <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-            {openCount} offen
-          </span>
-        </div>
-        <div className="card-body">
-          <form className="form-grid" onSubmit={(e) => void handleAdd(e)}>
-            <div className="field" style={{ gridColumn: '1 / -1' }}>
-              <label htmlFor="task-title">Aufgabe</label>
-              <input
-                id="task-title"
-                className="input"
-                type="text"
-                placeholder="z. B. Fenster putzen, Waschmaschine entkalken …"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-              />
-            </div>
+      <QuickAdd
+        id="task-quick-add"
+        kind="task"
+        label="Aufgabe notieren"
+        placeholder="Freitag Fenster putzen"
+        preset={memberById.has(activePersonFilter) ? { memberId: activePersonFilter } : undefined}
+      />
 
-            <div className="field">
-              <label htmlFor="task-area">Bereich</label>
-              <select
-                id="task-area"
-                className="select"
-                value={area}
-                onChange={(e) => setArea(e.target.value)}
-              >
-                {TASK_AREAS.map((a) => (
-                  <option key={a} value={a}>
-                    {a}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="field">
-              <label htmlFor="task-frequency">Turnus</label>
-              <select
-                id="task-frequency"
-                className="select"
-                value={frequency}
-                onChange={(e) => setFrequency(e.target.value as TaskFrequency)}
-              >
-                {(Object.keys(FREQUENCY_LABELS) as TaskFrequency[]).map((key) => (
-                  <option key={key} value={key}>
-                    {FREQUENCY_LABELS[key]}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="field">
-              <label htmlFor="task-due">Fällig am (optional)</label>
-              <input
-                id="task-due"
-                className="input"
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="task-assignee">Zuständig</label>
-              <select
-                id="task-assignee"
-                className="select"
-                value={memberById.has(assigneeId) ? assigneeId : ''}
-                onChange={(e) => setAssigneeId(e.target.value)}
-              >
-                <option value="">Offen</option>
-                {members.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end' }}>
-              <PushableButton type="submit" id="btn-add-task" fullWidth>
-                <Icon name="plus" size={16} />
-                Hinzufügen
-              </PushableButton>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <section className="stack-sm" aria-label="Aufgabenliste">
-        <div className="row-between">
-          <h2>
-            Aufgaben <span className="muted mono">({openCount} offen)</span>
-          </h2>
-          <div className="toolbar" role="group" aria-label="Aufgaben filtern">
-            {(
-              [
-                ['open', `Offen (${openCount})`],
-                ['all', `Alle (${personScoped.length})`],
-                ['done', `Erledigt (${doneCount})`],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                className="chip"
-                aria-pressed={filter === key}
-                onClick={() => setFilter(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="person-filter-bar" role="group" aria-label="Nach Person filtern">
+      <div className="person-filter-bar scroll-row" role="group" aria-label="Nach Person filtern">
+        <button
+          type="button"
+          className="chip"
+          aria-pressed={activePersonFilter === PERSON_ALL}
+          onClick={() => handlePersonFilter(PERSON_ALL)}
+        >
+          Alle
+        </button>
+        {members.map((m) => (
           <button
-            type="button"
-            className="chip"
-            aria-pressed={activePersonFilter === PERSON_ALL}
-            onClick={() => handlePersonFilter(PERSON_ALL)}
-          >
-            Alle
-          </button>
-          {members.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className="chip person-chip"
-              aria-pressed={activePersonFilter === m.id}
-              onClick={() => handlePersonFilter(m.id)}
-            >
-              <span className={`person-chip-dot mono tone-${m.tone}`} aria-hidden="true">
-                {m.initials}
-              </span>
-              {m.name}
-              {activeAccount?.memberId === m.id ? ' (Ich)' : ''}
-              <span className="mono person-chip-count">{openByPerson.get(m.id) ?? 0}</span>
-            </button>
-          ))}
-          <button
+            key={m.id}
             type="button"
             className="chip person-chip"
-            aria-pressed={activePersonFilter === PERSON_OPEN}
-            onClick={() => handlePersonFilter(PERSON_OPEN)}
+            aria-pressed={activePersonFilter === m.id}
+            onClick={() => handlePersonFilter(m.id)}
           >
-            <span className="person-chip-dot mono tone-person-open" aria-hidden="true">
-              ?
+            <span className={`person-chip-dot mono tone-${m.tone}`} aria-hidden="true">
+              {m.initials}
             </span>
-            Offen
-            <span className="mono person-chip-count">{openByPerson.get(PERSON_OPEN) ?? 0}</span>
+            {m.name}
+            {me?.id === m.id ? ' (Ich)' : ''}
+            <span className="mono person-chip-count">{openByPerson.get(m.id) ?? 0}</span>
           </button>
+        ))}
+        <button
+          type="button"
+          className="chip person-chip"
+          aria-pressed={activePersonFilter === PERSON_OPEN}
+          onClick={() => handlePersonFilter(PERSON_OPEN)}
+        >
+          <span className="person-chip-dot mono tone-person-open" aria-hidden="true">
+            ?
+          </span>
+          Offen
+          <span className="mono person-chip-count">{openByPerson.get(PERSON_OPEN) ?? 0}</span>
+        </button>
 
-          {showMemberForm ? (
-            <form className="person-add-form" onSubmit={(e) => void handleAddMember(e)}>
-              <label htmlFor="task-member-name" className="sr-only">
-                Name der Person
-              </label>
-              <input
-                id="task-member-name"
-                className="input"
-                type="text"
-                placeholder="Name"
-                value={memberName}
-                onChange={(e) => setMemberName(e.target.value)}
-                autoFocus
-                required
-              />
-              <PushableButton type="submit" size="sm">
-                <Icon name="plus" size={14} />
-                Hinzufügen
-              </PushableButton>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => {
-                  setShowMemberForm(false);
-                  setMemberName('');
-                }}
-              >
-                Abbrechen
-              </button>
-            </form>
-          ) : (
+        {showMemberForm ? (
+          <form className="person-add-form" onSubmit={(e) => void handleAddMember(e)}>
+            <label htmlFor="task-member-name" className="sr-only">
+              Name der Person
+            </label>
+            <input
+              id="task-member-name"
+              className="input"
+              type="text"
+              placeholder="Name"
+              value={memberName}
+              onChange={(e) => setMemberName(e.target.value)}
+              autoFocus
+              required
+            />
+            <PushableButton type="submit" size="sm">
+              <Icon name="plus" size={14} />
+              Hinzufügen
+            </PushableButton>
             <button
               type="button"
-              className="chip person-add-chip"
-              onClick={() => setShowMemberForm(true)}
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setShowMemberForm(false);
+                setMemberName('');
+              }}
             >
-              <Icon name="plus" size={14} />
-              Person
+              Abbrechen
             </button>
-          )}
-        </div>
+          </form>
+        ) : (
+          <button
+            type="button"
+            className="chip person-add-chip"
+            onClick={() => setShowMemberForm(true)}
+          >
+            <Icon name="plus" size={14} />
+            Person
+          </button>
+        )}
+      </div>
 
-        {loading ? (
-          <div className="card muted">Lade Aufgaben …</div>
-        ) : visibleTasks.length === 0 ? (
+      <div className="segmented" role="group" aria-label="Ansicht">
+        <button type="button" aria-pressed={view === 'open'} onClick={() => setView('open')}>
+          Offen <span className="mono">{openTasks.length}</span>
+        </button>
+        <button type="button" aria-pressed={view === 'done'} onClick={() => setView('done')}>
+          Erledigt
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="card muted">Lade Aufgaben …</div>
+      ) : view === 'done' ? (
+        doneEntries.length === 0 ? (
           <div className="empty-state">
-            <h3>{filter === 'open' ? 'Keine offenen Aufgaben' : 'Noch keine Aufgaben angelegt'}</h3>
+            <h2>Noch nichts erledigt</h2>
           </div>
         ) : (
-          <div className="list-stack">
-            {visibleTasks.map((task) => {
-              const assignee = resolveAssignee(task.assigneeId);
+          <ul className="card day-list" aria-label="Erledigte Aufgaben">
+            {doneEntries.map((entry) => {
+              const task = items.find((t) => t.id === entry.taskId && t.done);
               return (
-                <article key={task.id} className={`list-row ${task.done ? 'is-done' : ''}`}>
-                  <div className="list-row-main">
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={task.done}
-                      aria-label={`${task.title} als erledigt markieren`}
-                      className="check-btn"
-                      onClick={() => void handleToggle(task.id, task.done)}
-                    >
-                      {task.done ? '✓' : ''}
-                    </button>
-                    <div className="list-row-content">
-                      <span className="list-row-title">{task.title}</span>
-                      <span className="list-row-meta">
-                        <span className="badge badge-accent">{task.area}</span>
-                        <span className="badge">{FREQUENCY_LABELS[task.frequency]}</span>
-                        {task.dueDate && (
-                          <span className="mono">Fällig: {formatDate(task.dueDate)}</span>
-                        )}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="list-row-end">
-                    <label className="overlay-select assignee-switch">
-                      <AssigneePill member={assignee} />
-                      <span className="sr-only">Zuständigkeit für {task.title} ändern</span>
-                      <select
-                        value={assignee?.id ?? ''}
-                        onChange={(e) =>
-                          void update(task.id, { assigneeId: e.target.value || null })
-                        }
-                      >
-                        <option value="">Offen</option>
-                        {members.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                <li key={entry.id} className="day-row">
+                  <PersonBadge member={resolveAssignee(entry.memberId)} />
+                  <span className="day-title">{entry.title}</span>
+                  <span className="mono muted day-stamp">{formatShortDay(localDayOf(entry.doneAt), today)}</span>
+                  {task && (
                     <button
                       type="button"
                       className="btn btn-ghost btn-icon"
-                      aria-label={`${task.title} löschen`}
-                      onClick={() => void remove(task.id)}
+                      aria-label={`${entry.title} wieder öffnen`}
+                      onClick={() => void reopenTask(task)}
                     >
-                      <Icon name="trash" size={16} />
+                      <Icon name="refresh" size={16} />
                     </button>
-                  </div>
-                </article>
+                  )}
+                </li>
               );
             })}
+          </ul>
+        )
+      ) : groups.length === 0 ? (
+        <div className="empty-state">
+          <h2>Keine offenen Aufgaben</h2>
+        </div>
+      ) : (
+        groups.map((group) => (
+          <section key={group.label} className="stack-sm" aria-label={group.label}>
+            <h2 className="list-group-title">
+              {group.label} <span className="muted mono">{group.items.length}</span>
+            </h2>
+            <div className="list-stack">
+              {group.items.map((task) => {
+                const assignee = resolveAssignee(task.assigneeId);
+                const bubble = responsibilities.find((r) => r.id === task.responsibilityId);
+                return (
+                  <article key={task.id} className="list-row">
+                    <div className="list-row-main">
+                      <button
+                        type="button"
+                        className="check-btn"
+                        aria-label={`${task.title} erledigen`}
+                        onClick={() => void handleComplete(task)}
+                      />
+                      <div className="list-row-content">
+                        <span className="list-row-title">{task.title}</span>
+                        <span className="list-row-meta">
+                          {bubble && (
+                            <span className="badge badge-accent">
+                              <Icon name="bubbles" size={13} />
+                              {bubble.title}
+                            </span>
+                          )}
+                          {!bubble && task.area !== 'Allgemein' && (
+                            <span className="badge badge-accent">{task.area}</span>
+                          )}
+                          {task.frequency !== 'once' && (
+                            <span className="badge">{FREQUENCY_LABELS[task.frequency]}</span>
+                          )}
+                          {task.dueDate && task.dueDate !== today && (
+                            <span className="mono">{formatShortDay(task.dueDate, today)}</span>
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="list-row-end">
+                      <label className="overlay-select assignee-switch">
+                        <AssigneePill member={assignee} />
+                        <span className="sr-only">Zuständigkeit für {task.title} ändern</span>
+                        <select
+                          value={assignee?.id ?? ''}
+                          onChange={(e) =>
+                            void update(task.id, { assigneeId: e.target.value || null })
+                          }
+                        >
+                          <option value="">Offen</option>
+                          {members.map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-icon"
+                        aria-label={`${task.title} löschen`}
+                        onClick={() => handleRemove(task)}
+                      >
+                        <Icon name="trash" size={16} />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ))
+      )}
+
+      <Disclosure title="Aufgabe mit allen Angaben" tone={3}>
+        <form className="form-grid" onSubmit={(e) => void handleAdd(e)}>
+          <div className="field form-wide">
+            <label htmlFor="task-title">Aufgabe</label>
+            <input
+              id="task-title"
+              className="input"
+              type="text"
+              placeholder="z. B. Fenster putzen, Waschmaschine entkalken …"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
           </div>
-        )}
-      </section>
+
+          <div className="field">
+            <label htmlFor="task-area">Bereich</label>
+            <select
+              id="task-area"
+              className="select"
+              value={area}
+              onChange={(e) => setArea(e.target.value)}
+            >
+              {TASK_AREAS.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="task-frequency">Turnus</label>
+            <select
+              id="task-frequency"
+              className="select"
+              value={frequency}
+              onChange={(e) => setFrequency(e.target.value as TaskFrequency)}
+            >
+              {(Object.keys(FREQUENCY_LABELS) as TaskFrequency[]).map((key) => (
+                <option key={key} value={key}>
+                  {FREQUENCY_LABELS[key]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="task-due">Fällig am (optional)</label>
+            <input
+              id="task-due"
+              className="input"
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="task-assignee">Zuständig</label>
+            <select
+              id="task-assignee"
+              className="select"
+              value={memberById.has(assigneeId) ? assigneeId : ''}
+              onChange={(e) => setAssigneeId(e.target.value)}
+            >
+              <option value="">Offen</option>
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="task-bubble">Blase</label>
+            <select
+              id="task-bubble"
+              className="select"
+              value={responsibilityId}
+              onChange={(e) => setResponsibilityId(e.target.value)}
+            >
+              <option value={BUBBLE_AUTO}>Automatisch</option>
+              {responsibilities.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.title}
+                </option>
+              ))}
+              <option value="">Keine</option>
+            </select>
+          </div>
+
+          <div className="form-wide">
+            <PushableButton type="submit" id="btn-add-task" fullWidth>
+              <Icon name="plus" size={16} />
+              Hinzufügen
+            </PushableButton>
+          </div>
+        </form>
+      </Disclosure>
     </div>
   );
 }

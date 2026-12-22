@@ -141,6 +141,40 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M13.2 12.8 15.3 12l.9 2.1-2 .7Z" />
     </>
   ),
+  scale: (
+    <>
+      <path d="M12 3v17.5" />
+      <path d="M8 20.5h8" />
+      <path d="m4 7 16-1.5" />
+      <path d="m5 7-2.5 6.5a2.8 2.8 0 0 0 5 0Z" />
+      <path d="m19 5.6-2.5 6.4a2.8 2.8 0 0 0 5 0Z" />
+    </>
+  ),
+  gift: (
+    <>
+      <rect x="4" y="11" width="16" height="9.5" rx="1.5" />
+      <rect x="3" y="7.5" width="18" height="3.8" rx="1" />
+      <path d="M12 7.5v13" />
+      <path d="M12 7.5C10 3 6 3.5 7 6.2c.4 1 2.6 1.3 5 1.3Z" />
+      <path d="M12 7.5c2-4.5 6-4 5-1.3-.4 1-2.6 1.3-5 1.3Z" />
+    </>
+  ),
+  note: (
+    <>
+      <path d="M5 4h14v11l-5 5H5Z" />
+      <path d="M14 20v-5h5" />
+      <path d="M8.5 8.5h7" />
+      <path d="M8.5 12h4" />
+    </>
+  ),
+  heart: <path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20Z" />,
+  close: (
+    <>
+      <path d="m6 6 12 12" />
+      <path d="M18 6 6 18" />
+    </>
+  ),
+  chevronDown: <path d="m6 9 6 6 6-6" />,
 };
 
 export function Icon({ name, size = 19 }: IconProps) {

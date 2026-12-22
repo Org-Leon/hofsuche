@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Disclosure } from '../../components/Disclosure';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
-import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
+import { PageCompanion } from '../../components/PageCompanion';
 import {
   currentMonthIso,
   formatCurrency,
@@ -189,11 +190,8 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
     <div className="stack-md">
       <header className="page-header">
         <div className="page-title-row">
-          <div>
-            <div className="page-eyebrow">Finanzen</div>
-            <h1>Budgetplaner</h1>
-          </div>
-          <SceneCompanionSlot slot="financeHeader" size="md" />
+          <h1>Budgetplaner</h1>
+          <PageCompanion slot="financeHeader" moduleId="finance" />
         </div>
 
         <div className="month-nav" aria-label="Monat wählen">
@@ -221,7 +219,7 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
       <section className="stat-grid" aria-label="Budget-Kennzahlen">
         <div className="card stat-card tone-1">
           <span className="stat-label">
-            <span>Geplant · {formatMonthLabel(month)}</span>
+            <span>Geplant</span>
             <span className="stat-icon-badge" aria-hidden="true">
               <Icon name="piggyBank" size={17} />
             </span>
@@ -349,7 +347,7 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
       <section className="card card-framed tone-2" aria-label="Spar- und Projekttöpfe">
         <div className="card-titlebar">
           <h2>Spar- &amp; Projekttöpfe</h2>
-          <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+          <span className="mono" style={{ fontSize: '0.8rem', fontWeight: 700 }}>
             {formatCurrency(totalProjectsSaved)} / {formatCurrency(totalProjectsTarget)}
           </span>
         </div>
@@ -447,9 +445,8 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
       </section>
 
       {/* Neuen Budget- oder Spartopf anlegen */}
-      <section className="card card-framed tone-3" aria-label="Neuen Budgettopf anlegen">
-        <div className="card-titlebar">
-          <h2>Neuer Topf</h2>
+      <Disclosure title="Neuer Topf" tone={3}>
+        <div className="stack-sm">
           <div className="segmented" role="group" aria-label="Budget-Art wählen">
             <button
               type="button"
@@ -468,8 +465,6 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
               Spartopf
             </button>
           </div>
-        </div>
-        <div className="card-body">
           <form className="form-grid" onSubmit={(e) => void handleCreateBudget(e)}>
             {kind === 'monthly' ? (
               <>
@@ -578,7 +573,7 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
             </div>
           </form>
         </div>
-      </section>
+      </Disclosure>
     </div>
   );
 }

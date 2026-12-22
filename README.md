@@ -12,17 +12,22 @@ Ein persönlicher, modularer **Haushaltsplaner** als **Offline-first Progressive
 - **JSON-Backup**: Versionierter Voll-Export und validierter Import (Modi *Ersetzen* und *Ergänzen*) über alle registrierten Stores.
 - **Design-System „Sky & Tactile“ (Retro × Modern)**: Schwebende Pill-Navigation (Desktop), mobile Bottom-Bar mit Safe-Area, dynamischer Wetter-/Jahreszeiten-/Ereignis-Hintergrund inkl. **Weihnachts-Edition v1.0** (Rot & Tannengrün), Hell/Dunkel-Modus und verbindlicher Leitfaden in [`docs/DESIGN_GUIDE.md`](docs/DESIGN_GUIDE.md).
 
-### Enthaltene Starter-Module
+- **Mental Load als Kreislauf**: Abladen, Einsortieren, Tragen, Machen, Durchatmen, Wochenrunde. Goal, Ist-Stand und Zielbild stehen in [`docs/KONZEPT.md`](docs/KONZEPT.md).
+- **Die App als Geschenk**: *Einstellungen → Als Geschenk verpacken* erzeugt Link, QR-Code und druckbare Karte; beim Öffnen wird die App ausgepackt und eingerichtet.
+
+### Enthaltene Module
 
 | Modul | Beschreibung | IndexedDB-Store |
 |---|---|---|
-| **Übersicht** (`overview`) | Startseite mit Monatssaldo, offenen Einkäufen & Aufgaben sowie Beispieldaten-Import | *(aggregiert)* |
+| **Übersicht** (`overview`) | Zuhause: klickbares Zimmer mit dem Stand aller Bereiche, Hinweis des Begleiters und „Heute“ | *(aggregiert)* |
 | **Haushaltsbuch** (`finance`) | Einnahmen, Ausgaben, Fixkosten-Markierung, Monatswechsel und segmentierte Kategorie-Balken | `transactions` |
-| **Einkaufsliste** (`shopping`) | Kategorisierte Einkaufsliste mit Mengen, Filterung und schnellem Abhaken | `shoppingItems` |
+| **Einkaufsliste** (`shopping`) | Einkaufsliste mit Schnelleingabe, Läden, Filtern und direktem Eintragen des Einkaufsbetrags | `shoppingItems` |
 | **Kalender** (`calendar`) | Tag-, Wochen-, Monats- & Jahresansicht, Block-Drag-&-Drop, 15-Min-Resize, `.ics`-Import & Geburtstags-Geschenkideen | `calendarEvents`, `members` |
-| **Aufgaben** (`tasks`) | Haushaltsaufgaben und wiederkehrende Routinen nach Wohnbereich & Turnus | `tasks` |
-| **Mental Load** (`mentalload`) | Zuständigkeiten, Personen-Profile, Mental-Load-Bewertung (1–5) & animierte Bubble-Ansicht | `members`, `responsibilities` |
-| **Einstellungen** (`settings`) | Himmel-Stimmung & Weihnachts-Edition, Farbschema, JSON-Export/Import, Reset und Modul-Übersicht | – |
+| **Aufgaben** (`tasks`) | Aufgaben nach Fälligkeit; Wiederkehrendes kommt nach dem Abhaken von selbst wieder | `tasks` |
+| **Mental Load** (`mentalload`) | Balance: Blasen wachsen mit offenen Aufgaben und Terminen; getrennt nach Kopf und Händen | `members`, `responsibilities` |
+| **Wochenrunde** (`checkin`) | Fünf gemeinsame Schritte: Danke, Zettel, Woche, Balance, Zeit zu zweit | `checkins` |
+| **Ideen-Glas** (`ideas`) | Zettel ziehen und direkt an einem freien Abend einplanen | `ideas` |
+| **Einstellungen** (`settings`) | Geschenk verpacken, Himmel-Stimmung & Weihnachts-Edition, Farbschema, JSON-Export/Import, Reset und Modul-Übersicht | – |
 
 ## Lokal starten
 
@@ -58,11 +63,20 @@ src/
     theme.ts          System/Hell/Dunkel-Modus
     usePwa.ts         Service-Worker-, Offline- & Installations-Status
     format.ts         Deutsche Datums-, Monats- und Währungsformatierung
+    capture.ts        Erkennt aus einem Satz Art, Tag, Person und Blase
+    actions.ts        Speichern, Abhaken, Einplanen – jeweils mit Rückgängig
+    bubbles.ts        Mental-Load-Berechnung (Kopf & Hände)
+    hints.ts          Vorausschauende Hinweise der Begleiter
+    gift.ts           Geschenk-Link kodieren, prüfen & Öffnungsdatum
+    moveIn.ts         Gerät für eine Person einrichten (inkl. Home-Server)
     __tests__/        Vitest-Tests
   components/
     AppShell.tsx      Schwebende Pill-Navigation, App-Sheet & mobile Bottom-Bar
     SkyBackdrop.tsx   Wolken-Kulisse & reduzierte Partikel-Effekte
     Icon.tsx          Leichtgewichtige SVG-Icons
+    CaptureSheet.tsx  „Abladen“ von jeder Seite aus
+    room/             Klickbares Zimmer der Startseite
+    gift/             Geschenk-Werkstatt, Paket & Auspacken
   modules/
     index.ts          Zentrale Registrierung aller aktiven Module
     overview/         Startseite / Übersicht
@@ -70,8 +84,10 @@ src/
     shopping/         Einkaufsliste
     tasks/            Aufgaben
     mentalload/       Zuständigkeiten & Mental Load (Bubble-Ansicht)
-    settings/         Einstellungen, Stimmung & Backup
+    checkin/          Wochenrunde
+    settings/         Einstellungen, Geschenk, Stimmung & Backup
   index.css           Design-System (Tokens, Szenen, Weihnachts-Theme, Dark Mode)
+  styles/flow.css     Zimmer, Abladen, Wochenrunde & Geschenk
 public/               PWA-Icons (SVG, PNG 192/512, Maskable, Apple Touch Icon)
 archive/hofsuche/     Archivierte ursprüngliche Hofsuche-Anwendung
 ```

@@ -17,6 +17,9 @@ export const STORE_NAMES = [
   'chessGames',
   'notifications',
   'ideas',
+  'notes',
+  'doneLog',
+  'checkins',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
@@ -68,6 +71,8 @@ export interface HouseholdTask extends BaseRecord {
   lastCompletedAt?: string;
   /** Zuständige Person aus `members`, `null`/fehlend = offen */
   assigneeId?: string | null;
+  /** Mental-Load-Blase, zu der die Aufgabe gehört; fehlend = automatisch über den Titel erkannt */
+  responsibilityId?: string | null;
 }
 
 export const PERSON_TONES = ['person-1', 'person-2', 'person-3', 'person-4'] as const;
@@ -111,6 +116,8 @@ export interface CalendarEvent extends BaseRecord {
   memberId?: string | null;
   note: string;
   gifts?: GiftIdea[];
+  /** Mental-Load-Blase, zu der der Termin gehört; fehlend = automatisch über den Titel erkannt */
+  responsibilityId?: string | null;
 }
 
 export type ChessMode = 'local' | 'ai-easy' | 'ai-medium';
@@ -165,6 +172,30 @@ export interface IdeaItem extends BaseRecord {
   authorName?: string;
 }
 
+/** Zettel am Kühlschrank: abgeladen, aber noch nicht einsortiert */
+export interface FridgeNote extends BaseRecord {
+  text: string;
+  authorName?: string;
+}
+
+/** Protokoll erledigter Aufgaben – Grundlage für „Hände“ und das Danke in der Wochenrunde */
+export interface DoneLogEntry extends BaseRecord {
+  taskId: string;
+  title: string;
+  area: string;
+  memberId: string | null;
+  doneAt: string;
+  thanked?: boolean;
+}
+
+/** Abgeschlossene Wochenrunde inkl. Momentaufnahme der Kopf-Verteilung */
+export interface CheckIn extends BaseRecord {
+  date: string; // YYYY-MM-DD
+  shares: { memberId: string; points: number }[];
+  doneCount: number;
+  plannedIdea?: string;
+}
+
 export interface StoreTypeMap {
   transactions: Transaction;
   shoppingItems: ShoppingItem;
@@ -176,6 +207,9 @@ export interface StoreTypeMap {
   chessGames: ChessGameRecord;
   notifications: AppNotification;
   ideas: IdeaItem;
+  notes: FridgeNote;
+  doneLog: DoneLogEntry;
+  checkins: CheckIn;
 }
 
 export interface BackupPayload {
@@ -208,9 +242,15 @@ export type IconName =
   | 'chess'
   | 'user'
   | 'bell'
-  | 'jar';
+  | 'jar'
+  | 'scale'
+  | 'gift'
+  | 'note'
+  | 'heart'
+  | 'close'
+  | 'chevronDown';
 
-export const NAV_SECTION_IDS = ['start', 'shopping', 'tasks', 'calendar', 'finance'] as const;
+export const NAV_SECTION_IDS = ['home', 'daily', 'we', 'money'] as const;
 export type NavSectionId = (typeof NAV_SECTION_IDS)[number];
 
 export interface ModulePageProps {
@@ -225,7 +265,7 @@ export interface AppModule {
   icon: IconName;
   order: number;
   navGroup: 'main' | 'system';
-  /** Zuordnung zu einem der 5 festen Haupt-Tabs; System-Module (z. B. Einstellungen) bleiben leer */
+  /** Zuordnung zu einem der 4 festen Haupt-Tabs; System-Module (z. B. Einstellungen) bleiben leer */
   navSection?: NavSectionId;
   stores?: readonly StoreName[];
   component: ComponentType<ModulePageProps>;

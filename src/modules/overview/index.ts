@@ -3,12 +3,12 @@ import { OverviewPage } from './OverviewPage';
 
 export const overviewModule: AppModule = {
   id: 'overview',
-  title: 'Übersicht',
-  shortTitle: 'Übersicht',
-  description: 'Startseite mit Kennzahlen und Schnellzugriff auf alle Haushaltsbereiche.',
+  title: 'Zuhause',
+  shortTitle: 'Zuhause',
+  description: 'Das Zimmer mit allen Bereichen und allem, was heute ansteht.',
   icon: 'home',
   order: 0,
   navGroup: 'main',
-  navSection: 'start',
+  navSection: 'home',
   component: OverviewPage,
 };

@@ -7,9 +7,9 @@ export const tasksModule: AppModule = {
   shortTitle: 'Aufgaben',
   description: 'Haushaltsaufgaben und wiederkehrende Routinen mit Personen-Zuweisung.',
   icon: 'checkSquare',
-  order: 3,
+  order: 1,
   navGroup: 'main',
-  navSection: 'tasks',
+  navSection: 'daily',
   stores: ['tasks', 'members'],
   component: TasksPage,
 };

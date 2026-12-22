@@ -151,38 +151,21 @@ describe('Formatierungs- und Registry-Helfer', () => {
     expect(getModuleById('a')?.title).toBe('A');
   });
 
-  it('bündelt alle Hauptmodule in genau 5 feste Navigationsbereiche', async () => {
-    const { buildNavGroups, findNavSectionForModule, NAV_SECTIONS } = await import(
+  it('bündelt alle Hauptmodule in genau 4 feste Navigationsbereiche', async () => {
+    const { buildNavGroups, findNavSectionForModule, resolveSectionTarget } = await import(
       '../navigation'
     );
     const { appModules } = await import('../../modules');
 
-    expect(NAV_SECTIONS).toHaveLength(5);
     const groups = buildNavGroups(appModules);
-    expect(groups.map((g) => g.id)).toEqual(['start', 'shopping', 'tasks', 'calendar', 'finance']);
-
-    expect(groups.find((g) => g.id === 'start')?.modules.map((m) => m.id)).toEqual([
-      'overview',
-      'weather',
-      'chess',
-    ]);
-    expect(groups.find((g) => g.id === 'tasks')?.modules.map((m) => m.id)).toEqual([
-      'tasks',
-      'mentalload',
-    ]);
-    expect(groups.find((g) => g.id === 'calendar')?.modules.map((m) => m.id)).toEqual([
-      'calendar',
-      'ideas',
-    ]);
-    expect(groups.find((g) => g.id === 'finance')?.modules.map((m) => m.id)).toEqual([
-      'finance',
-      'budgets',
-    ]);
-    expect(findNavSectionForModule(groups, 'weather')?.id).toBe('start');
-    expect(findNavSectionForModule(groups, 'chess')?.id).toBe('start');
-    expect(findNavSectionForModule(groups, 'ideas')?.id).toBe('calendar');
-    expect(findNavSectionForModule(groups, 'mentalload')?.id).toBe('tasks');
-    expect(findNavSectionForModule(groups, 'budgets')?.id).toBe('finance');
+    expect(Object.fromEntries(groups.map((g) => [g.id, g.modules.map((m) => m.id)]))).toEqual({
+      home: ['overview', 'weather'],
+      daily: ['tasks', 'shopping', 'calendar'],
+      we: ['mentalload', 'checkin', 'ideas', 'chess'],
+      money: ['finance', 'budgets'],
+    });
+    expect(groups.map(resolveSectionTarget)).toEqual(['overview', 'tasks', 'mentalload', 'finance']);
+    expect(findNavSectionForModule(groups, 'budgets')?.id).toBe('money');
     expect(findNavSectionForModule(groups, 'settings')).toBeNull();
   });
 
