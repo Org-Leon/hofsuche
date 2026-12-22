@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { useSkyScene } from '../../core/skyScene';
 import type { RoomArtState } from './RoomObjectArt';
 import { RoomObjectArt } from './RoomObjectArt';
 import { RoomBackdrop } from './RoomBackdrop';
+import { RoomDecor } from './RoomDecor';
 import { ROOM_HEIGHT, ROOM_OBJECTS, ROOM_WIDTH } from './roomMeta';
 import type { RoomObjectId } from './roomMeta';
 
@@ -21,6 +23,8 @@ interface RoomProps {
   onSelect?: (moduleId: string) => void;
   /** Gerade ausgepackter Gegenstand, fliegt an seinen Platz */
   arriving?: RoomObjectId | null;
+  /** Katze, Lampe, Uhr und Radio: erst wenn jemand eingezogen ist */
+  lived?: boolean;
   children?: ReactNode;
 }
 
@@ -33,13 +37,14 @@ function placement(id: RoomObjectId): CSSProperties {
     height: `${(h / ROOM_HEIGHT) * 100}%`,
     // Startpunkt des Flugs: die Kiste auf dem Teppich, relativ zur eigenen Größe
     '--fly-x': `${((ROOM_WIDTH / 2 - (x + w / 2)) / w) * 100}%`,
-    '--fly-y': `${((280 - (y + h / 2)) / h) * 100}%`,
+    '--fly-y': `${((320 - (y + h / 2)) / h) * 100}%`,
   } as CSSProperties;
 }
 
-export function Room({ state, objects, labels = {}, onSelect, arriving = null, children }: RoomProps) {
+export function Room({ state, objects, labels = {}, onSelect, arriving = null, lived = true, children }: RoomProps) {
+  const { calmBackdrop } = useSkyScene();
   return (
-    <div className="room" data-room-scene={state.scene}>
+    <div className={`room ${calmBackdrop ? 'is-calm' : ''}`} data-room-scene={state.scene}>
       <RoomBackdrop scene={state.scene} />
       {objects.map((id) => {
         const spec = ROOM_OBJECTS[id];
@@ -76,6 +81,7 @@ export function Room({ state, objects, labels = {}, onSelect, arriving = null, c
           </span>
         );
       })}
+      {lived && <RoomDecor scene={state.scene} />}
       {children}
     </div>
   );

@@ -10,6 +10,7 @@ import { db } from './core/db';
 import { createId, todayIso } from './core/format';
 import { readGiftFromHash, readPendingGift, storePendingGift } from './core/gift';
 import type { GiftPayload } from './core/gift';
+import { storeGiftProgress } from './core/giftGame';
 import { settleIn } from './core/moveIn';
 import { buildNavGroups, findNavSectionForModule, rememberVisit } from './core/navigation';
 import { pushNotification } from './core/notifications';
@@ -155,6 +156,7 @@ export function App() {
       });
     }
     storePendingGift(null);
+    storeGiftProgress('', null);
     setGift(null);
     navigate('overview');
     showToast({ text: `Willkommen zuhause, ${opened.to}!` });

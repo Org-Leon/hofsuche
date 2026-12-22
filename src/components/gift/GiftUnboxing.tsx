@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ReactElement } from 'react';
 import { buildInitials } from '../../core/account';
 import type { PersonLoad } from '../../core/bubbles';
 import { formatDate } from '../../core/format';
-import { daysUntilOpen } from '../../core/gift';
+import { daysUntilOpen, encodeGift } from '../../core/gift';
 import type { GiftPayload } from '../../core/gift';
+import { formatPlayTime, GIFT_LAYERS, readGiftProgress, storeGiftProgress } from '../../core/giftGame';
+import type { GiftLayer } from '../../core/giftGame';
 import { useSkyScene } from '../../core/skyScene';
 import { PERSON_TONES } from '../../core/types';
 import { launchFullscreenConfetti } from '../AmbientConfetti';
@@ -12,7 +15,13 @@ import { PushableButton } from '../PushableButton';
 import { Room } from '../room/Room';
 import { EMPTY_ROOM_STATE, ROOM_OBJECTS, ROOM_OBJECT_IDS } from '../room/roomMeta';
 import { SkyBackdrop } from '../SkyBackdrop';
+import type { RoomObjectId } from '../room/roomMeta';
 import { GiftBoxArt } from './GiftBoxArt';
+import type { GameProps } from './games/GameFrame';
+import { KnotGame } from './games/KnotGame';
+import { LockGame } from './games/LockGame';
+import { PaperGame } from './games/PaperGame';
+import { SealGame } from './games/SealGame';
 
 interface GiftUnboxingProps {
   gift: GiftPayload;
@@ -23,19 +32,25 @@ interface GiftUnboxingProps {
   onClose?: () => void;
 }
 
-const BOX_STAGES = ['bow', 'ribbon', 'lid'] as const;
-type Stage = (typeof BOX_STAGES)[number] | 'card' | 'room';
-
-const BOX_ACTION: Record<(typeof BOX_STAGES)[number], string> = {
-  bow: 'Schleife lösen',
-  ribbon: 'Band abziehen',
-  lid: 'Deckel öffnen',
+const LAYERS: Record<GiftLayer, { action: string; gone: string; Game: (props: GameProps) => ReactElement }> = {
+  knot: { action: 'Knoten entwirren', gone: 'no-bow', Game: KnotGame },
+  seal: { action: 'Siegel brechen', gone: 'no-ribbon', Game: SealGame },
+  paper: { action: 'Papier abreißen', gone: 'no-paper', Game: PaperGame },
+  lock: { action: 'Schloss knacken', gone: 'no-lid', Game: LockGame },
 };
+
+/** Inhalt der Kiste; „home“ sind Katze, Lampe, Uhr und Radio. Das Glas kommt zuletzt. */
+type CrateItem = RoomObjectId | 'home';
+const CRATE: CrateItem[] = [...ROOM_OBJECT_IDS.filter((id) => id !== 'jar'), 'home', 'jar'];
+
+function crateText(item: CrateItem): { label: string; caption: string } {
+  return item === 'home' ? { label: 'Katze', caption: 'War nicht bestellt. Bleibt aber.' } : ROOM_OBJECTS[item];
+}
 
 const RATTLES = ['Klappert.', 'Da ist was drin.', 'Riecht nach Zuhause.', 'Nicht schummeln!'] as const;
 
-/** So lange dauert die Bewegung, bevor der nächste Schritt gilt */
-const STEP_MS = 520;
+/** So lange fliegt eine gelöste Schicht davon */
+const LAYER_MS = 700;
 
 /** Beide Personen hängen schon am Mobile, noch ganz im Gleichgewicht */
 function residents(gift: GiftPayload): PersonLoad[] {
@@ -52,23 +67,40 @@ function residents(gift: GiftPayload): PersonLoad[] {
 
 export function GiftUnboxing({ gift, today, preview = false, onMoveIn, onClose }: GiftUnboxingProps) {
   const sky = useSkyScene();
-  const [stage, setStage] = useState<Stage>('bow');
-  const [leaving, setLeaving] = useState(false);
+  const giftKey = encodeGift(gift);
+  const [progress, setProgress] = useState(() => (preview ? { solved: 0, seconds: 0 } : readGiftProgress(giftKey)));
+  const [playing, setPlaying] = useState(false);
+  /** Gelöste Schichten, die schon vom Paket verschwunden sind */
+  const [removed, setRemoved] = useState(progress.solved);
+  const [entered, setEntered] = useState(false);
   const [rattles, setRattles] = useState(0);
   const [unpacked, setUnpacked] = useState(0);
   const boxRef = useRef<HTMLButtonElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const startedRef = useRef(0);
 
   const waitDays = preview ? 0 : daysUntilOpen(gift, today);
   const locked = waitDays > 0;
-  const inBox = stage !== 'card' && stage !== 'room';
-  const current = unpacked > 0 ? ROOM_OBJECT_IDS[unpacked - 1] : null;
-  const allUnpacked = unpacked === ROOM_OBJECT_IDS.length;
+  const stage = playing ? 'game' : removed < GIFT_LAYERS.length ? 'box' : entered ? 'room' : 'card';
+  const layer = LAYERS[GIFT_LAYERS[Math.min(removed, GIFT_LAYERS.length - 1)]];
+  const leaving = progress.solved > removed;
+  const crated = CRATE.slice(0, unpacked);
+  const current = crated.at(-1) ?? null;
+  const allUnpacked = unpacked === CRATE.length;
 
   // Beim Szenenwechsel springt der Fokus auf die neue Überschrift
   useEffect(() => {
-    if (stage === 'card' || stage === 'room') headingRef.current?.focus();
+    if (stage !== 'game') headingRef.current?.focus();
   }, [stage]);
+
+  // Die gelöste Schicht fliegt weg, unter der letzten kommt die Karte zum Vorschein
+  useEffect(() => {
+    if (!leaving || playing) return;
+    const last = progress.solved === GIFT_LAYERS.length;
+    if (last && boxRef.current) launchFullscreenConfetti(boxRef.current);
+    const timer = window.setTimeout(() => setRemoved(progress.solved), last ? LAYER_MS + 500 : LAYER_MS);
+    return () => window.clearTimeout(timer);
+  }, [leaving, playing, progress.solved]);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -83,26 +115,25 @@ export function GiftUnboxing({ gift, today, preview = false, onMoveIn, onClose }
       setRattles((prev) => prev + 1);
       return;
     }
-    if (leaving || !inBox) return;
-    setLeaving(true);
-    if (stage === 'lid' && boxRef.current) launchFullscreenConfetti(boxRef.current);
-    window.setTimeout(
-      () => {
-        setLeaving(false);
-        setStage(stage === 'bow' ? 'ribbon' : stage === 'ribbon' ? 'lid' : 'card');
-      },
-      stage === 'lid' ? STEP_MS + 260 : STEP_MS,
-    );
+    if (leaving) return;
+    startedRef.current = Date.now();
+    setPlaying(true);
   }
 
-  const stageIndex = inBox ? BOX_STAGES.indexOf(stage as (typeof BOX_STAGES)[number]) : BOX_STAGES.length;
+  function handleSolved() {
+    const next = {
+      solved: Math.min(GIFT_LAYERS.length, removed + 1),
+      seconds: progress.seconds + (Date.now() - startedRef.current) / 1000,
+    };
+    if (!preview) storeGiftProgress(giftKey, next);
+    setProgress(next);
+    setPlaying(false);
+  }
+
   const boxClass = [
     'unbox-box',
     locked ? 'is-locked' : '',
-    // Bereits entfernte Teile bleiben weg, das aktuelle fliegt gerade
-    stageIndex > 0 || (leaving && stage === 'bow') ? 'no-bow' : '',
-    stageIndex > 1 || (leaving && stage === 'ribbon') ? 'no-ribbon' : '',
-    leaving && stage === 'lid' ? 'no-lid' : '',
+    ...GIFT_LAYERS.slice(0, progress.solved).map((id) => LAYERS[id].gone),
   ]
     .filter(Boolean)
     .join(' ');
@@ -118,15 +149,17 @@ export function GiftUnboxing({ gift, today, preview = false, onMoveIn, onClose }
           </button>
         )}
 
-        {inBox && (
+        {stage === 'game' && <layer.Game canSkip={preview} onSolved={handleSolved} />}
+
+        {stage === 'box' && (
           <>
-            <h1 className="unbox-title">Für {gift.to}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="unbox-title">Für {gift.to}</h1>
             <button
               ref={boxRef}
               type="button"
               id="btn-gift-box"
               className={boxClass}
-              aria-label={locked ? 'Paket schütteln' : BOX_ACTION[stage as (typeof BOX_STAGES)[number]]}
+              aria-label={locked ? 'Paket schütteln' : layer.action}
               onClick={handleBox}
             >
               <span key={rattles} className={rattles > 0 ? 'unbox-rattle' : undefined}>
@@ -141,9 +174,16 @@ export function GiftUnboxing({ gift, today, preview = false, onMoveIn, onClose }
                 <span className="unbox-say">{rattles > 0 ? RATTLES[(rattles - 1) % RATTLES.length] : `Ab ${formatDate(gift.openFrom)}`}</span>
               </div>
             ) : (
-              <PushableButton id="btn-gift-step" tone="warm" onClick={handleBox}>
-                {BOX_ACTION[stage as (typeof BOX_STAGES)[number]]}
-              </PushableButton>
+              <>
+                <ol className="unbox-layers" aria-label={`${progress.solved} von ${GIFT_LAYERS.length} Schichten geschafft`}>
+                  {GIFT_LAYERS.map((id, index) => (
+                    <li key={id} className={index < progress.solved ? 'is-done' : index === progress.solved ? 'is-current' : ''} />
+                  ))}
+                </ol>
+                <PushableButton id="btn-gift-step" tone="warm" disabled={leaving} onClick={handleBox}>
+                  {layer.action}
+                </PushableButton>
+              </>
             )}
           </>
         )}
@@ -157,7 +197,8 @@ export function GiftUnboxing({ gift, today, preview = false, onMoveIn, onClose }
               {gift.message || 'Ein Zuhause, das mitdenkt. Damit mehr Platz im Kopf ist, für uns.'}
             </p>
             {gift.from && <p className="unbox-from">{gift.from}</p>}
-            <PushableButton id="btn-gift-enter" onClick={() => setStage('room')}>
+            {progress.seconds > 0 && <span className="retro-lcd unbox-time">Ausgepackt in {formatPlayTime(progress.seconds)}</span>}
+            <PushableButton id="btn-gift-enter" onClick={() => setEntered(true)}>
               Weiter auspacken
             </PushableButton>
           </article>
@@ -176,8 +217,9 @@ export function GiftUnboxing({ gift, today, preview = false, onMoveIn, onClose }
                 jarCount: gift.slips.length,
                 people: residents(gift),
               }}
-              objects={ROOM_OBJECT_IDS.slice(0, unpacked)}
-              arriving={current}
+              objects={crated.filter((item) => item !== 'home')}
+              arriving={current === 'home' ? null : current}
+              lived={crated.includes('home')}
             >
               {!allUnpacked && (
                 <button
@@ -185,21 +227,21 @@ export function GiftUnboxing({ gift, today, preview = false, onMoveIn, onClose }
                   id="btn-gift-unpack"
                   className="unbox-crate"
                   aria-label="Nächstes Stück auspacken"
-                  onClick={() => setUnpacked((prev) => Math.min(prev + 1, ROOM_OBJECT_IDS.length))}
+                  onClick={() => setUnpacked((prev) => Math.min(prev + 1, CRATE.length))}
                 >
                   <svg key={unpacked} viewBox="0 0 96 74" aria-hidden="true">
                     <path d="M8 26L2 8h34l8 16ZM88 26l6-18H60l-8 16Z" fill="var(--room-wood)" stroke="var(--contour)" strokeWidth="3" strokeLinejoin="round" />
                     <path d="M8 24h80v42a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5Z" fill="var(--room-wood)" stroke="var(--contour)" strokeWidth="3.4" strokeLinejoin="round" />
                     <path d="M40 24h16v14l-8-5-8 5Z" fill="var(--room-paper)" stroke="var(--contour)" strokeWidth="2.4" strokeLinejoin="round" />
                   </svg>
-                  <span className="unbox-crate-count mono">{ROOM_OBJECT_IDS.length - unpacked}</span>
+                  <span className="unbox-crate-count mono">{CRATE.length - unpacked}</span>
                 </button>
               )}
             </Room>
             <div className="unbox-caption" aria-live="polite">
               {current ? (
                 <p key={current}>
-                  <strong>{ROOM_OBJECTS[current].label}</strong> {ROOM_OBJECTS[current].caption}
+                  <strong>{crateText(current).label}</strong> {crateText(current).caption}
                 </p>
               ) : (
                 <p>Tippe auf die Kiste.</p>
@@ -220,7 +262,7 @@ export function GiftUnboxing({ gift, today, preview = false, onMoveIn, onClose }
                 </PushableButton>
               </>
             ) : (
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setUnpacked(ROOM_OBJECT_IDS.length)}>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setUnpacked(CRATE.length)}>
                 Alles auf einmal auspacken
               </button>
             )}

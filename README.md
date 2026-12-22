@@ -13,7 +13,7 @@ Ein persönlicher, modularer **Haushaltsplaner** als **Offline-first Progressive
 - **Design-System „Sky & Tactile“ (Retro × Modern)**: Schwebende Pill-Navigation (Desktop), mobile Bottom-Bar mit Safe-Area, dynamischer Wetter-/Jahreszeiten-/Ereignis-Hintergrund inkl. **Weihnachts-Edition v1.0** (Rot & Tannengrün), Hell/Dunkel-Modus und verbindlicher Leitfaden in [`docs/DESIGN_GUIDE.md`](docs/DESIGN_GUIDE.md).
 
 - **Mental Load als Kreislauf**: Abladen, Einsortieren, Tragen, Machen, Durchatmen, Wochenrunde. Goal, Ist-Stand und Zielbild stehen in [`docs/KONZEPT.md`](docs/KONZEPT.md).
-- **Die App als Geschenk**: *Einstellungen → Als Geschenk verpacken* erzeugt Link, QR-Code und druckbare Karte; beim Öffnen wird die App ausgepackt und eingerichtet.
+- **Die App als Geschenk**: *Einstellungen → Als Geschenk verpacken* erzeugt Link, QR-Code und druckbare Karte; beim Öffnen wird die App in vier Rätseln ausgepackt und eingerichtet.
 
 ### Enthaltene Module
 
@@ -68,6 +68,8 @@ src/
     bubbles.ts        Mental-Load-Berechnung (Kopf & Hände)
     hints.ts          Vorausschauende Hinweise der Begleiter
     gift.ts           Geschenk-Link kodieren, prüfen & Öffnungsdatum
+    giftGame.ts       Regeln der vier Auspack-Rätsel & Fortschritt
+    roomTune.ts       Melodien fürs Radio (Web Audio)
     moveIn.ts         Gerät für eine Person einrichten (inkl. Home-Server)
     __tests__/        Vitest-Tests
   components/

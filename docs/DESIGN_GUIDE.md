@@ -106,8 +106,8 @@ Der Hintergrund ist ein eigenes, entkoppeltes Layer (`z-0`) hinter der App-Shell
 | **Aufklapper (`Disclosure`)** | Ausführliche Formulare und Einstellungen liegen zugeklappt unter dem Inhalt; der Kopf nennt den aktuellen Stand (z. B. `Nur lokal`). |
 | **Rückmeldung (`showToast`)** | Kurzer Satz unten, bei jeder umkehrbaren Aktion mit „Rückgängig“ statt Sicherheitsabfrage davor. |
 | **Hinweis (`HintCard`, `PageCompanion`)** | Der Begleiter der Szene spricht: ein Hinweis, eine Aktion, „Später“. Nie mehrere Hinweise gleichzeitig. |
-| **Zimmer (`components/room/`)** | Startseite als Bild. Jeder Gegenstand ist ein Bereich, zeigt dessen echten Zustand und trägt ein lesbares Schild. Kein Gegenstand ohne Funktion. |
-| **Geschenk (`components/gift/`)** | Vollbild in der aktuellen Szene. Ein Tipp je Schritt, jederzeit abkürzbar, ohne Bewegung vollständig bedienbar. |
+| **Zimmer (`components/room/`)** | Startseite als Bild. Jeder Gegenstand ist ein Bereich, zeigt dessen echten Zustand und trägt ein lesbares Schild. **Mitbewohner** (Katze, Lampe, Uhr, Radio) tragen kein Schild: Sie reagieren auf Antippen, führen aber nirgendwohin. Von selbst bewegt sich nur wenig und langsam; Ton gibt es nur nach einem Tipp. |
+| **Geschenk (`components/gift/`)** | Vollbild in der aktuellen Szene. Jede Schicht ist ein Rätsel im gemeinsamen Rahmen (`GameFrame`): Titel, eine Zeile Regel, Stand, Tipp. Nie eine Sackgasse, per Tastatur spielbar. |
 | **Interaktive Visualisierungen** | Z. B. Mental-Load-Bubbles: flächenproportionale Kreise mit klarer `2px`-Kontur, gut lesbaren Labels und sanfter Feder-Animation. |
 
 ---

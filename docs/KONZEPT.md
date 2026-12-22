@@ -76,6 +76,8 @@ Die Startseite ist ein Zimmer. Jeder Gegenstand ist ein Bereich und zeigt dessen
 | Sparschwein | Geld | wird rot, wenn ein Budget überzogen ist |
 | Schachbrett | Schach | laufende Partie |
 
+Dazu wohnen vier Dinge im Zimmer, die nirgendwohin führen, sondern nur reagieren: Die **Katze** schläft und schnurrt beim Streicheln, die **Stehlampe** taucht das Zimmer in warmes Licht (abends ist sie schon an), die **Kuckucksuhr** zeigt die echte Zeit und ruft, das **Radio** spielt leise eine Melodie passend zur Szene. Von selbst bewegen sich nur Kleinigkeiten: Schnee vor dem Fenster, Dampf über der Tasse, ein Springer, der einen Zug probiert.
+
 Darunter steht **Heute**: Termine und Aufgaben in einer Liste, direkt abhakbar.
 
 ### 3.3 Lebende Blasen
@@ -97,8 +99,17 @@ Fünf Schritte, etwa zehn Minuten: **Danke** (was wurde erledigt) → **Zettel**
 
 1. **Verpacken** — Einstellungen → „Als Geschenk verpacken“: Für, Von, Widmung, Öffnen ab, bis zu drei persönliche Zettel fürs Ideen-Glas. Ergebnis: Link, QR-Code und druckbare Karte.
 2. **Warten** — Vor dem Datum lässt sich das Paket schütteln, aber nicht öffnen.
-3. **Auspacken** — Schleife lösen, Band abziehen, Deckel auf, Widmung lesen.
-4. **Einziehen** — Das leere Zimmer: Aus dem Karton kommt Gegenstand für Gegenstand an seinen Platz. Das ist zugleich die Einführung in die App. Zuletzt kommt das Ideen-Glas mit den persönlichen Zetteln.
+3. **Auspacken** — Vier Schichten, vier Rätsel, zusammen etwa fünf Minuten:
+
+   | Schicht | Rätsel | Was es schwer macht |
+   |---|---|---|
+   | Schleife | **Knoten entwirren:** Perlen ziehen, bis sich keine Schnur kreuzt | zwei Runden mit 7 und 10 Perlen |
+   | Band | **Siegel brechen:** im richtigen Moment tippen | drei Siegel à vier Treffer, immer schneller, daneben heilt ein Riss |
+   | Papier | **Papier abreißen:** gleiche Gegenstände aus dem Zimmer finden | zehn Paare |
+   | Schloss | **Schloss knacken:** vier Zeichen durch Kombinieren finden | es zählt nur, *wie viele* sitzen, nicht *welche* |
+
+   Niemand bleibt stecken: Nach 40 Sekunden gibt es einen Tipp, nach drei Tipps lässt sich die Schicht überspringen. Der Fortschritt bleibt nach dem Schließen erhalten. Danach springt die Truhe auf, und die Widmung nennt die Zeit.
+4. **Einziehen** — Das leere Zimmer: Aus dem Karton kommt Gegenstand für Gegenstand an seinen Platz. Das ist zugleich die Einführung in die App. Dann zieht eine Katze ein, und zuletzt kommt das Ideen-Glas mit den persönlichen Zetteln.
 5. **Zuhause** — Die beschenkte Person ist angemeldet und steht im eingerichteten Zimmer. Kommt die App von einem offenen Home-Server, verbindet sich das leere Gerät von selbst: Personen, Aufgaben und Einkauf sind sofort da.
 
 **Datenschutz:** Der Inhalt steckt vollständig im Teil hinter `#` des Links. Browser senden diesen Teil nicht an den Server. Wer den Link hat, kann die Widmung lesen; das Datum ist eine Überraschungs-Sperre, kein Schutz.
@@ -119,7 +130,7 @@ Danach `http://localhost:4173` öffnen. Diese Vorschau läuft ohne Home-Server, 
 2. **Abladen:** `＋` → `Mittwoch 15 Uhr Zahnarzt @Leon`, `Jeden Montag Müll rausbringen`, `Milch, 6 Eier, Brot`.
 3. **Tragen:** *Wir → Balance*: Die Blase „Küche & Müll“ ist gewachsen. Aufgabe abhaken und noch einmal nachsehen.
 4. **Wochenrunde:** *Wir → Runde* einmal durchgehen; am Ende steht ein Abend im Kalender.
-5. **Geschenk ohne Risiko ansehen:** *Einstellungen → Als Geschenk verpacken → Probe-Auspacken*. Dabei wird nichts gespeichert.
+5. **Geschenk ohne Risiko ansehen:** *Einstellungen → Als Geschenk verpacken → Probe-Auspacken*. Dabei wird nichts gespeichert, und jedes Rätsel lässt sich sofort überspringen.
 6. **Geschenk wie echt:** „Öffnen ab“ auf heute stellen und den Link in einem privaten Fenster öffnen. Danach das Datum wieder zurückstellen und den endgültigen Link verschicken.
 
 ## 6. Ideen für danach
