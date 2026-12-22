@@ -17,6 +17,7 @@ import { db } from '../../core/db';
 import { formatShortDay, formatTodayLong } from '../../core/format';
 import { useHousehold } from '../../core/household';
 import { settleIn } from '../../core/moveIn';
+import { useHomeServerSync } from '../../core/sync';
 import { useSkyScene } from '../../core/skyScene';
 import { showToast } from '../../core/toast';
 import type { HouseholdTask, ModulePageProps } from '../../core/types';
@@ -27,6 +28,7 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
   const household = useHousehold();
   const { today, me, members, memberById, tasks, events, shopping, ideas, notes, load, hints, loading } = household;
   const { accounts, activeAccount } = useAccount();
+  const { status: syncStatus } = useHomeServerSync();
   const { snapshot } = useWeather();
   const { resolved: scene } = useSkyScene();
   const [seeding, setSeeding] = useState(false);
@@ -162,15 +164,18 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
                   <Icon name="plus" size={16} />
                   Ersten Gedanken abladen
                 </PushableButton>
-                <button
-                  type="button"
-                  id="btn-load-demo-overview"
-                  className="btn"
-                  disabled={seeding}
-                  onClick={() => void handleLoadDemo()}
-                >
-                  {seeding ? 'Lade Beispiele …' : 'Beispieldaten laden'}
-                </button>
+                {/* Mit Home-Server würden Beispiele im gemeinsamen Haushalt landen */}
+                {syncStatus === 'disabled' && (
+                  <button
+                    type="button"
+                    id="btn-load-demo-overview"
+                    className="btn"
+                    disabled={seeding}
+                    onClick={() => void handleLoadDemo()}
+                  >
+                    {seeding ? 'Lade Beispiele …' : 'Beispieldaten laden'}
+                  </button>
+                )}
               </div>
             </section>
           ) : (

@@ -488,19 +488,22 @@ export function SettingsPage() {
             </div>
           </div>
 
-          <div className="settings-row">
-            <div>
-              <h3>Beispieldaten</h3>
+          {/* Mit Home-Server würden Beispiele im gemeinsamen Haushalt landen */}
+          {sync.status === 'disabled' && (
+            <div className="settings-row">
+              <div>
+                <h3>Beispieldaten</h3>
+              </div>
+              <PushableButton
+                id="btn-load-demo-settings"
+                tone="warm"
+                onClick={() => void handleLoadDemo()}
+              >
+                <Icon name="sparkles" size={16} />
+                Beispieldaten laden
+              </PushableButton>
             </div>
-            <PushableButton
-              id="btn-load-demo-settings"
-              tone="warm"
-              onClick={() => void handleLoadDemo()}
-            >
-              <Icon name="sparkles" size={16} />
-              Beispieldaten laden
-            </PushableButton>
-          </div>
+          )}
 
           <div className="settings-row">
             <div>

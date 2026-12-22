@@ -109,10 +109,11 @@ Fünf Schritte, etwa zehn Minuten: **Danke** (was wurde erledigt) → **Zettel**
 
 ```bash
 npm ci
-npm run start
+npm run build
+npm run preview
 ```
 
-Danach `http://localhost:3000` öffnen.
+Danach `http://localhost:4173` öffnen. Diese Vorschau läuft ohne Home-Server, der echte Haushalt bleibt unberührt. „Beispieldaten laden“ gibt es aus demselben Grund nur ohne aktiven Home-Server.
 
 1. **Ankommen:** Person wählen, „Beispieldaten laden“.
 2. **Abladen:** `＋` → `Mittwoch 15 Uhr Zahnarzt @Leon`, `Jeden Montag Müll rausbringen`, `Milch, 6 Eier, Brot`.
