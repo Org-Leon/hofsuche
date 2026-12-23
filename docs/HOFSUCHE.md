@@ -1,0 +1,78 @@
+# Hofsuche neu gedacht — Bestand, Recherche, Empfehlung
+
+> Stand: 23.12.2026 · Entwurf zur Entscheidung, noch nichts davon ist gebaut.
+
+## 1. Was es schon gibt
+
+Die ursprüngliche Hofsuche liegt vollständig unter [`archive/hofsuche/`](../archive/hofsuche/) und ihre Tests laufen noch (11 von 11). Übernehmen lohnt sich:
+
+| Baustein | Inhalt | Wert für den Neubau |
+|---|---|---|
+| `config.example.toml` | Muss-Kriterien, Budget, Gewichte, Sanierungskosten je Zustand | Startwerte |
+| `scoring.py` | Punkte für Budget, Bahn, Fahrzeit, Nebengelass, Ruhe, Zustand, ILB, Region | fast 1:1 übertragbar |
+| `parse.py` | Exposé-Links aus Mails erkennen (auch hinter Tracking-Links), Angaben aus Text lesen | Kern der neuen Lösung |
+| `sources/mail.py` | Suchauftrag-Mails per IMAP lesen, ohne etwas zu verändern | Kern der neuen Lösung |
+| `data/startliste.json` | 34 Inserate vom 01.11.2026 (22 Brandenburg, 12 Sachsen) | Testdaten, vermutlich teils veraltet |
+| `data/ilb_orte.txt` | 166 Gemeinden mit ILB-Gebietskulisse | vor Nutzung aktualisieren |
+
+Schon damals war das Ergebnis: ImmoScout24 blockt Abrufe praktisch immer, der verlässliche Weg sind die Suchaufträge per Mail.
+
+## 2. Wie kommt man an die Angebote?
+
+| Weg | Geht das? | Bewertung |
+|---|---|---|
+| **Suchaufträge per Mail** | Ja. [Kleinanzeigen](https://hilfe.kleinanzeigen.de/hc/de/articles/17102975598492) bietet sie offiziell an, ImmoScout24 laut [Ratgeber](https://www.searchplace.ai/blog/immobilien-suchagent-einrichten) sofort, stündlich oder täglich. | **Empfohlen.** Vorgesehener Weg der Portale, stabil, kostenlos. |
+| Portale automatisch abrufen | Technisch teils, erlaubt nein. | Die [ImmoScout24-AGB](https://www.immobilienscout24.de/agb/verbraucher-agb.html) untersagen Abfragen durch Skripte, Bots und Crawler; Kleinanzeigen schließt Crawler laut [Nutzungsbedingungen](https://themen.kleinanzeigen.de/nutzungsbedingungen/) ohne Zustimmung aus. |
+| Fertige Software ([Fredy](https://github.com/orangecoding/fredy)) | Ja, deckt 38 Portale ab. | Bequem, arbeitet aber gegen die Regeln der Portale und an deren Bot-Schutz vorbei. Der Quellcode vermerkt, dass Immowelt seine Suchschnittstelle seit November 2026 sperrt. Risiko: Sperre, ständiges Nachbessern. |
+| Offizielle ImmoScout24-Schnittstelle | Nur mit Registrierung und Freigabe, auf Partner ausgerichtet. | Für Privatleute kein realistischer Weg. |
+| Offizielle KI-Anbindung | ImmoScout24 hat seit Januar 2026 eine [App in ChatGPT](https://www.scout24.com/fileadmin/user_upload/IS24_20260130_ChatGPT.pdf). Für Claude war im Verzeichnis keine Anbindung deutscher Portale zu finden. | Gut zum Stöbern von Hand, kein Baustein für die App. |
+| Websuche durch einen Agenten | Im Test: einzelne passende Höfe, aber ohne verlässlichen Preis, Grundstücksgröße oder Datum. | Nur als Ergänzung. |
+
+**Folge:** Der Engpass ist nicht die Intelligenz, sondern der Zugang. Auch ein Agent darf und kann die Portale nicht einfach öffnen. Die Suchauftrag-Mails sind für jede Variante der Eingang.
+
+## 3. Was kann ein Agent übernehmen?
+
+[Geplante Aufgaben in Claude Code](https://code.claude.com/docs/en/routines) laufen in der Cloud, auch wenn kein Rechner an ist. Alle 12 Stunden ist möglich (Mindestabstand eine Stunde), nötig ist ein bezahltes Abo, und jeder Lauf zählt auf dessen Nutzung.
+
+| | A · Server liest Mails | B · Agent liest Mails |
+|---|---|---|
+| Einrichtung | Postfach + App-Passwort | Postfach + Gmail-Anbindung + privates Repository + Zugangsschlüssel für den Server |
+| Kosten | keine | Abo-Nutzung je Lauf |
+| Verlässlichkeit | feste Regeln, immer gleich | versteht Freitext besser, Ergebnis schwankt |
+| Zugriff | bleibt auf dem eigenen Server | Die [Gmail-Anbindung](https://support.claude.com/en/articles/10166901-use-google-workspace-connectors) gilt für das ganze Konto und kann auch senden und weiterleiten |
+
+Mails und Inserate sind fremder Text und können Anweisungen an einen Agenten enthalten. Deshalb: nie das private Postfach anbinden und dem Agenten nur geben, was er wirklich braucht.
+
+## 4. Empfehlung: A holt, der Agent recherchiert
+
+```text
+Portale ──Suchauftrag──▶ eigenes Postfach ──▶ Home-Server ──▶ App
+                         nur für die Suche    2× täglich:      Rangliste,
+                                              lesen, Doppelte   merken, Notiz
+                                              entfernen,            │
+                                              bewerten              │ gemerkte Höfe
+                                                  ▲                 ▼
+                                                  └── Recherche ◀─ Agent
+                                                      zurück       1× täglich
+```
+
+1. **Holen (ohne KI):** Der Home-Server liest morgens und abends das Postfach, erkennt neue Inserate, entfernt Doppelte und vergibt Punkte.
+2. **Ansehen:** Ein neuer Bereich „Hofsuche“ zeigt die Rangliste. Ihr öffnet ein Inserat selbst beim Portal und könnt den Text einfügen; die App liest fehlende Angaben heraus.
+3. **Recherchieren (Agent, Stufe 2):** Für gemerkte Höfe prüft der Agent, was nicht im Inserat steht: nächster Bahnhof und Takt, Ort, Förderung, Besonderheiten.
+
+**Abschottung des Agenten:** Er arbeitet nur in einem eigenen privaten Repository mit der Liste der gemerkten Höfe. Keine Mails, keine Haushaltsdaten, kein Zugang zum Heimnetz. Der Server holt die Antworten dort ab und übernimmt nur erwartete Felder.
+
+## 5. Reihenfolge
+
+1. **Sofort möglich:** neues Postfach anlegen und Suchaufträge auf ImmoScout24, Immowelt, Kleinanzeigen und ohne-makler.net einrichten. Filter etwas weiter fassen als die Muss-Kriterien, weil Privatinserate oft Angaben weglassen.
+2. Home-Server einrichten (siehe [`HOMESERVER.md`](HOMESERVER.md)).
+3. Stufe 1 bauen: Abruf, Bewertung, Bereich in der App, Hinweis des Begleiters bei guten neuen Treffern.
+4. Stufe 2 bauen: Recherche-Agent.
+
+## 6. Noch zu prüfen
+
+- **Echte Suchauftrag-Mails:** Welche Angaben stehen je Portal wirklich darin? Davon hängt ab, wie gut die automatische Bewertung ohne Nachtragen ist. Zwei bis drei Beispielmails je Portal genügen.
+- **Portalregeln:** Die Bedingungen wurden nur über Suchergebnisse gelesen, nicht im Original. Zu Immowelt war kein Wortlaut zu finden.
+- **App-Passwörter bei Gmail:** laut Suchergebnissen weiter nutzbar, von Google selbst nicht bestätigt gefunden.
+- **ILB-Förderung:** Die Richtlinie vom 13.02.2026 gilt laut [ILB](https://www.ilb.de/de/presse/pressemitteilungen/pressemitteilung_2078720.html) für 2026 bis 2028; Beträge und Ortsliste vor der Übernahme abgleichen.
+- **Weitere Quellen** wie Zwangsversteigerungen und kommunale Leerstandsbörsen: in dieser Runde nichts Belastbares gefunden.
