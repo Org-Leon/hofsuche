@@ -14,12 +14,20 @@ async function isFreshHousehold(): Promise<boolean> {
 }
 
 /**
+ * Neues Gerät ohne Daten: verbindet es mit dem Home-Server, von dem die App kommt,
+ * damit „Wer bist du?“ gleich die Personen aus dem Haushalt anbietet.
+ */
+export async function findHousehold(): Promise<void> {
+  if (await isFreshHousehold()) await homeServerSync.connectSameOrigin();
+}
+
+/**
  * Richtet ein Gerät für eine Person ein. Ein leeres Gerät verbindet sich zuerst mit dem
  * Home-Server, von dem die App geladen wurde, damit vorhandene Personen nicht doppelt entstehen.
  * `household` legt bei einem neuen Haushalt Reihenfolge und Farben der Personen fest.
  */
 export async function settleIn(activeName: string, household: readonly string[]): Promise<void> {
-  if (await isFreshHousehold()) await homeServerSync.connectSameOrigin();
+  await findHousehold();
 
   const members = await db.getAll('members');
   const missing = members.length === 0 ? household : [activeName];

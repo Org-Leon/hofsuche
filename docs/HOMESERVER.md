@@ -26,6 +26,8 @@ docker compose up -d --build
 curl http://localhost:3000/api/health
 ```
 
+- **Unter Windows mit WSL:** Schritt für Schritt in [`SETUP_WSL.md`](SETUP_WSL.md).
+- Startet der Server immer wieder neu und meldet `unable to open database file`, darf er nicht in `./data` schreiben: `sudo chown -R 1000:1000 data`.
 - Die App ist danach unter `http://<SERVER-IP>:3000` erreichbar.
 - Alle Daten und Backups liegen dauerhaft im Ordner `./data/`.
 - **Updates einspielen:**

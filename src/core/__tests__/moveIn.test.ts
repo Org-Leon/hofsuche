@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../db';
-import { settleIn } from '../moveIn';
+import { findHousehold, settleIn } from '../moveIn';
 
 describe('Einziehen', () => {
   beforeEach(async () => {
@@ -29,5 +29,10 @@ describe('Einziehen', () => {
     await settleIn('Leon', ['Leon']);
     await settleIn('Kim', ['Alex', 'Kim']);
     expect(await names()).toEqual(['Kim', 'Leon']);
+  });
+
+  it('sucht ohne Server vergeblich, ohne etwas anzulegen', async () => {
+    await findHousehold();
+    expect(await names()).toEqual([]);
   });
 });

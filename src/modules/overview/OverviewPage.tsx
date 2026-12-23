@@ -17,18 +17,18 @@ import { openCapture } from '../../core/captureSheet';
 import { db } from '../../core/db';
 import { formatShortDay, formatTodayLong } from '../../core/format';
 import { useHousehold } from '../../core/household';
-import { settleIn } from '../../core/moveIn';
 import { useHomeServerSync } from '../../core/sync';
 import { useSkyScene } from '../../core/skyScene';
 import { showToast } from '../../core/toast';
 import type { HouseholdTask, ModulePageProps } from '../../core/types';
 import { formatTemperature, useWeather } from '../../core/weather';
 import { computeMonthlyBudgetOverview } from '../budgets/budgetMath';
+import { IdentityCard } from './IdentityCard';
 
 export function OverviewPage({ onNavigate }: ModulePageProps) {
   const household = useHousehold();
   const { today, me, members, memberById, tasks, events, shopping, ideas, notes, load, hints, loading } = household;
-  const { accounts, activeAccount } = useAccount();
+  const { activeAccount } = useAccount();
   const { status: syncStatus } = useHomeServerSync();
   const { snapshot } = useWeather();
   const { resolved: scene } = useSkyScene();
@@ -109,30 +109,10 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
     <div className="stack-md">
       <header className="home-head">
         <div className="page-eyebrow">{formatTodayLong()}</div>
-        <h1>{activeAccount ? `Hallo, ${activeAccount.name}` : 'Zuhause'}</h1>
+        <h1>{activeAccount && !needsIdentity() ? `Hallo, ${activeAccount.name}` : 'Willkommen'}</h1>
       </header>
 
-      {needsIdentity() && (
-        <section className="card identity-card" aria-labelledby="identity-title">
-          <h2 id="identity-title">Wer bist du?</h2>
-          <div className="toolbar">
-            {accounts.map((account) => (
-              <button
-                key={account.id}
-                type="button"
-                className="chip person-chip"
-                aria-pressed={account.id === activeAccount?.id}
-                onClick={() => void settleIn(account.name, accounts.map((other) => other.name))}
-              >
-                <span className={`person-chip-dot mono tone-${account.tone}`} aria-hidden="true">
-                  {account.initials}
-                </span>
-                {account.name}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+      {needsIdentity() && <IdentityCard members={members} />}
 
       <div className="home-grid">
         <div className="home-stage">
