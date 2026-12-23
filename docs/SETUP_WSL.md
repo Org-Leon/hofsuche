@@ -8,6 +8,8 @@ Handy 1 ─┐
 Handy 2 ─┘
 ```
 
+**Zwei Wege:** Mit Tailscale (Schritte 1 bis 8) läuft alles, auch unterwegs. Lässt sich das andere Handy vorher nicht vorbereiten, gilt [Nur im WLAN](#nur-im-wlan); Tailscale kommt dann später dazu.
+
 Reihenfolge einhalten: Die Adresse aus Schritt 3 steckt im QR-Code. Ändert sie sich später, funktioniert die gedruckte Karte nicht mehr.
 
 ## 1. PC vorbereiten
@@ -140,20 +142,29 @@ Ohne Tailscale erreicht ihr Handy die App nicht. Das ist der einzige Schritt, de
 | Falscher Name oder Datum im Geschenk | Neu ausfüllen und neu drucken; der Inhalt steckt im Code selbst |
 | Daten auf dem Server zurücksetzen | Nicht nur `data` leeren: Geräte, die schon verbunden waren, übertragen danach nicht mehr alles. Dort auch die Websitedaten löschen |
 
-### Notfallweg ohne Tailscale, nur im eigenen WLAN
+## Nur im WLAN
 
-Das Auspacken und der Abgleich funktionieren, aber nicht die Installation als App und kein Öffnen ohne Netz.
+Auspacken, zwei Personen, Abgleich in Echtzeit, Schach und Höfe funktionieren. Erst mit Tailscale kommen dazu: Installation als App, Öffnen ohne Netz, Zugriff von unterwegs.
 
-1. In `.env` `BIND=0.0.0.0` setzen, dann `docker compose up -d`.
-2. PowerShell als Administrator:
+1. **PC vorbereiten** wie in Schritt 1.
+2. **App starten** wie in Schritt 2, aber ohne den `sed`-Befehl. In `.env` muss `BIND=0.0.0.0` stehen (Vorgabe).
+3. **Feste Adresse:** In PowerShell `ipconfig` ausführen und die IPv4-Adresse des WLAN- oder LAN-Adapters ablesen, zum Beispiel `192.168.178.20`. Nicht die von „vEthernet (WSL)“. Im Router einstellen, dass der PC immer diese Adresse bekommt (FRITZ!Box: *Heimnetz → Netzwerk → PC bearbeiten*). Sie steckt im QR-Code.
+4. **Windows-Firewall öffnen.** Das Netzwerk muss in Windows als *Privat* eingestellt sein. PowerShell als Administrator:
 
    ```powershell
    New-NetFirewallRule -DisplayName "Haushaltsplaner" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
    ```
 
-3. Mit `ipconfig` die WLAN-Adresse des PCs ablesen, `http://192.168.…:3000` öffnen und das Geschenk **von dort** neu verpacken.
+   **Passt, wenn** das eigene Handy im WLAN `http://192.168.…:3000` öffnet.
+5. **Personen und Geschenk** wie in Schritt 4 und 5, am PC ebenfalls über `http://192.168.…:3000`, nicht über `localhost`. Der Hinweis „nur im selben WLAN“ ist richtig so. Noch nichts auf den Startbildschirm legen, die Adresse ändert sich später.
+6. **Generalprobe:** PC neu starten, anmelden, kein Terminal öffnen. Den gedruckten Code mit dem eigenen Handy in einem privaten Tab scannen: „Morgen ist es so weit“.
+7. **Am Tag selbst:** Das andere Handy muss im selben WLAN sein, nicht im Gastnetz, und ohne VPN.
 
-Alle im WLAN können die Daten dann sehen. Später auf Tailscale umziehen geht ohne Verlust: neue Adresse öffnen, Namen antippen.
+Erreicht das Handy die App nicht, obwohl sie am PC läuft: *Windows-Sicherheit → Firewall → App durch Firewall zulassen* und dort nachsehen, ob Docker Desktop für private Netze erlaubt ist. Eine Sperre geht der Freigabe aus Punkt 4 vor.
+
+Alle im selben WLAN können die Daten öffnen.
+
+**Später auf Tailscale umziehen:** Schritt 3 nachholen, in `.env` `BIND=127.0.0.1` setzen, `docker compose up -d`. Danach auf jedem Handy die neue Adresse öffnen, den eigenen Namen antippen und die App installieren. Die Daten liegen auf dem Server und sind sofort wieder da.
 
 ## Hofsuche mit Fredy (optional)
 
