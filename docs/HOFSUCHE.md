@@ -1,6 +1,32 @@
 # Hofsuche neu gedacht — Bestand, Recherche, Empfehlung
 
-> Stand: 23.12.2026 · Entwurf zur Entscheidung, noch nichts davon ist gebaut.
+> Stand: 23.12.2026 · **Entschieden: Wir starten mit Fredy.** Der Mail-Weg aus Abschnitt 4 bleibt die Alternative, falls die Portale Fredy aussperren.
+
+## Fredy starten
+
+[Fredy](https://github.com/orangecoding/fredy) ist eine eigenständige, selbst gehostete Haussuche. Sie läuft neben dem Haushaltsplaner und hat keinen Zugriff auf dessen Daten. Nötig ist nur ein Gerät mit Docker; ein normaler PC reicht zum Ausprobieren.
+
+1. In `.env` (Vorlage: `.env.example`) ein eigenes `FREDY_PASSWORT` eintragen.
+2. Starten und einrichten:
+
+   ```bash
+   docker compose up -d fredy
+   docker compose exec fredy node /hofsuche/einrichten.mjs
+   ```
+
+3. `http://localhost:9998` öffnen, als `admin` anmelden, unter *Jobs* auf *Run* klicken. Deutsch gibt es in den *User Settings*.
+
+Das Skript setzt das Passwort, stellt den Abstand auf 12 Stunden, schaltet die Nutzungsstatistik ab und legt die Suchen aus [`fredy/suchen.json`](../fredy/suchen.json) an. Eigene Suchen: im Browser beim Portal filtern, nach Datum sortieren, Adresse kopieren und in Fredy als neuen Job einfügen.
+
+**Vom Handy erreichbar machen:** erst einrichten, dann `FREDY_BIND=0.0.0.0` in `.env` setzen und `docker compose up -d fredy` erneut ausführen. Nur im Heimnetz, nicht ins Internet stellen.
+
+**Gut zu wissen**
+- Fredy ruft Portale automatisch ab. ImmoScout24 und Kleinanzeigen untersagen das (Abschnitt 2). Ein Portal kann die Internetadresse zeitweise sperren. Deshalb nur zweimal täglich, nur privat, keine Proxys.
+- Fredy schreibt abgelehnte Passwörter im Klartext ins Protokoll. Dort kein Passwort verwenden, das auch woanders gilt, und Protokolle nicht weitergeben.
+- Die Grundstücksgröße filtert nur ImmoScout24 über den Link. Bei den anderen Portalen steht sie im Inserat.
+- Lizenz: für den eigenen Gebrauch frei, Verkauf nicht erlaubt.
+
+**Nächster Schritt:** Fredy kann neue Treffer per Webhook an den Haushaltsplaner schicken. Damit lassen sich Rangliste und eure Kriterien in der App ergänzen.
 
 ## 1. Was es schon gibt
 
@@ -43,7 +69,7 @@ Schon damals war das Ergebnis: ImmoScout24 blockt Abrufe praktisch immer, der ve
 
 Mails und Inserate sind fremder Text und können Anweisungen an einen Agenten enthalten. Deshalb: nie das private Postfach anbinden und dem Agenten nur geben, was er wirklich braucht.
 
-## 4. Empfehlung: A holt, der Agent recherchiert
+## 4. Alternative ohne Portalabruf: Mails lesen, der Agent recherchiert
 
 ```text
 Portale ──Suchauftrag──▶ eigenes Postfach ──▶ Home-Server ──▶ App
@@ -75,4 +101,5 @@ Portale ──Suchauftrag──▶ eigenes Postfach ──▶ Home-Server ──
 - **Portalregeln:** Die Bedingungen wurden nur über Suchergebnisse gelesen, nicht im Original. Zu Immowelt war kein Wortlaut zu finden.
 - **App-Passwörter bei Gmail:** laut Suchergebnissen weiter nutzbar, von Google selbst nicht bestätigt gefunden.
 - **ILB-Förderung:** Die Richtlinie vom 13.02.2026 gilt laut [ILB](https://www.ilb.de/de/presse/pressemitteilungen/pressemitteilung_2078720.html) für 2026 bis 2028; Beträge und Ortsliste vor der Übernahme abgleichen.
-- **Weitere Quellen** wie Zwangsversteigerungen und kommunale Leerstandsbörsen: in dieser Runde nichts Belastbares gefunden.
+- **Zwangsversteigerungen:** Fredy unterstützt das [ZVG-Portal](https://www.zvg-portal.de/) der Justiz. Die Länderkürzel `br` und `sn` in `suchen.json` sind noch nicht am echten Portal geprüft.
+- **Kommunale Leerstandsbörsen:** in dieser Runde nichts Belastbares gefunden.

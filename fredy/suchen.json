@@ -1,0 +1,29 @@
+{
+  "abstandMinuten": 720,
+  "hoechstpreis": 400000,
+  "suchen": [
+    {
+      "name": "Höfe Brandenburg",
+      "quellen": [
+        { "portal": "immoscout", "url": "https://www.immobilienscout24.de/Suche/de/brandenburg/haus-kaufen?price=-400000.0&livingspace=120.0-&ground=3000.0-&sorting=2" },
+        { "portal": "kleinanzeigen", "url": "https://www.kleinanzeigen.de/s-haus-kaufen/brandenburg/vierseitenhof/k0c208l7711" },
+        { "portal": "kleinanzeigen", "url": "https://www.kleinanzeigen.de/s-haus-kaufen/brandenburg/resthof/k0c208l7711" },
+        { "portal": "immowelt", "url": "https://www.immowelt.de/suche/kaufen/landwirtschaft/farm/brandenburg/ad04de12" }
+      ]
+    },
+    {
+      "name": "Höfe Sachsen",
+      "quellen": [
+        { "portal": "immoscout", "url": "https://www.immobilienscout24.de/Suche/de/sachsen/haus-kaufen?price=-400000.0&livingspace=120.0-&ground=3000.0-&sorting=2" },
+        { "portal": "kleinanzeigen", "url": "https://www.kleinanzeigen.de/s-haus-kaufen/sachsen/dreiseitenhof/k0c208l3799" }
+      ]
+    },
+    {
+      "name": "Zwangsversteigerungen",
+      "quellen": [
+        { "portal": "zvgPortal", "url": "https://www.zvg-portal.de/index.php?button=Suchen&land_abk=br&obj_arr=3" },
+        { "portal": "zvgPortal", "url": "https://www.zvg-portal.de/index.php?button=Suchen&land_abk=sn&obj_arr=3" }
+      ]
+    }
+  ]
+}

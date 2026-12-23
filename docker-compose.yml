@@ -17,3 +17,32 @@ services:
       - ./data:/app/data
       # Optional: Lokale HTTPS-Zertifikate (z. B. von mkcert)
       # - ./certs:/app/certs:ro
+
+  # Haussuche mit Fredy (eigenständige Software, https://github.com/orangecoding/fredy).
+  # Startet nur auf Wunsch: docker compose up -d fredy
+  # Anleitung und Hinweise zu den Portalregeln: docs/HOFSUCHE.md
+  fredy:
+    image: ghcr.io/orangecoding/fredy:32.3.0
+    container_name: fredy
+    profiles: ["hofsuche"]
+    restart: unless-stopped
+    ports:
+      # Standard: nur auf diesem Gerät. Für das Heimnetz FREDY_BIND=0.0.0.0 in .env setzen,
+      # aber erst nach dem Einrichten, weil Fredy mit dem Passwort „admin“ startet.
+      - "${FREDY_BIND:-127.0.0.1}:9998:9998"
+    environment:
+      NODE_ENV: "production"
+      TZ: "Europe/Berlin"
+      FREDY_PASSWORT: "${FREDY_PASSWORT:-}"
+    volumes:
+      - fredy_conf:/conf
+      - fredy_db:/db
+      - ./fredy:/hofsuche:ro
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+volumes:
+  fredy_conf:
+  fredy_db:
