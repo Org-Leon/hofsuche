@@ -22,6 +22,7 @@ export const STORE_NAMES = [
   'checkins',
   'homes',
   'homeVotes',
+  'homeCriteria',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
@@ -248,6 +249,21 @@ export interface HomeVote extends BaseRecord {
   choice: HomeChoice;
 }
 
+export const SCORE_PARTS = ['budget', 'plot', 'train', 'drive', 'outbuildings', 'quiet', 'condition', 'ilb'] as const;
+export type ScorePart = (typeof SCORE_PARTS)[number];
+
+/** Eure gemeinsamen Kriterien, genau ein Eintrag für den ganzen Haushalt */
+export interface HomeCriteria extends BaseRecord {
+  minPlot: number;
+  minLivingSpace: number;
+  /** Kaufpreis plus geschätzte Sanierung */
+  budget: number;
+  /** Ab dieser Fahrzeit in Minuten gibt es keine Punkte mehr */
+  maxDrive: number;
+  /** Wichtigkeit 0–3 */
+  weights: Record<ScorePart, number>;
+}
+
 export interface StoreTypeMap {
   transactions: Transaction;
   shoppingItems: ShoppingItem;
@@ -264,6 +280,7 @@ export interface StoreTypeMap {
   checkins: CheckIn;
   homes: HomeListing;
   homeVotes: HomeVote;
+  homeCriteria: HomeCriteria;
 }
 
 export interface BackupPayload {

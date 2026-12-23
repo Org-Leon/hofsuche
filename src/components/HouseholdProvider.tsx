@@ -7,7 +7,7 @@ import { db } from '../core/db';
 import { createId, todayIso } from '../core/format';
 import { computeHints, readSnoozedHints, snoozeHint as persistSnooze } from '../core/hints';
 import type { Hint } from '../core/hints';
-import { rateHomes, swipeDeck } from '../core/homes';
+import { normalizeCriteria, rateHomes, swipeDeck } from '../core/homes';
 import { HouseholdContext } from '../core/household';
 import type { HouseholdState } from '../core/household';
 import { showToast } from '../core/toast';
@@ -53,6 +53,7 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
   const transactions = useCollection('transactions');
   const homes = useCollection('homes');
   const homeVotes = useCollection('homeVotes');
+  const homeCriteria = useCollection('homeCriteria');
   const [snoozed, setSnoozed] = useState(() => readSnoozedHints(today));
 
   const hasStuckRecurring = tasks.items.some((t) => t.done && t.frequency !== 'once');
@@ -62,7 +63,7 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
 
   const loading = [
     members, tasks, events, shopping, responsibilities, ideas, notes, doneLog, checkins, budgets, transactions,
-    homes, homeVotes,
+    homes, homeVotes, homeCriteria,
   ].some((collection) => collection.loading);
 
   const memberById = useMemo(() => new Map(members.items.map((m) => [m.id, m])), [members.items]);
@@ -83,9 +84,10 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
   );
 
   const myId = me?.id;
+  const criteria = useMemo(() => normalizeCriteria(homeCriteria.items[0]), [homeCriteria.items]);
   const homesWaiting = useMemo(
-    () => (myId ? swipeDeck(rateHomes(homes.items), homeVotes.items, myId).length : 0),
-    [homes.items, homeVotes.items, myId],
+    () => (myId ? swipeDeck(rateHomes(homes.items, criteria), homeVotes.items, myId).length : 0),
+    [homes.items, criteria, homeVotes.items, myId],
   );
 
   const allHints = useMemo(
@@ -181,6 +183,7 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
     transactions: transactions.items,
     homes: homes.items,
     homeVotes: homeVotes.items,
+    homeCriteria: criteria,
     homesWaiting,
   };
 

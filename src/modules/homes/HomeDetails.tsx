@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
-import { CONDITION_LABEL, homeBio, homeKind, parseGermanNumber, readHomeText, SCORE_LABEL, SCORE_PARTS } from '../../core/homes';
+import { CONDITION_LABEL, homeBio, homeKind, parseGermanNumber, readHomeText, SCORE_LABEL } from '../../core/homes';
 import type { RatedHome } from '../../core/homes';
-import { HOME_CONDITIONS } from '../../core/types';
+import { HOME_CONDITIONS, SCORE_PARTS } from '../../core/types';
 import type { HomeCondition, HomeFacts, HomeListing } from '../../core/types';
 import { euro, factRows } from './homeText';
 import { HomePhoto } from './HomePhoto';
+import { IlbSection } from './IlbSection';
 
 interface HomeDetailsProps {
   rated: RatedHome;
@@ -63,6 +64,8 @@ export function HomeDetails({ rated, year, onSave, onClose }: HomeDetailsProps) 
     if (condition !== facts.condition) next.condition = condition;
     const town = String(form.get('town') ?? '').trim() || undefined;
     if (town !== facts.town) next.town = town;
+    const postcode = String(form.get('postcode') ?? '').trim() || undefined;
+    if (postcode !== facts.postcode) next.postcode = postcode;
     onSave({ facts: next });
     setEditing(false);
   }
@@ -122,6 +125,10 @@ export function HomeDetails({ rated, year, onSave, onClose }: HomeDetailsProps) 
               <input id="home-town" name="town" className="input" defaultValue={facts.town ?? ''} />
             </div>
             <div className="field">
+              <label htmlFor="home-postcode">Postleitzahl</label>
+              <input id="home-postcode" name="postcode" className="input mono" inputMode="numeric" pattern="\d{5}" maxLength={5} defaultValue={facts.postcode ?? ''} />
+            </div>
+            <div className="field">
               <label htmlFor="home-condition">Zustand</label>
               <select id="home-condition" name="condition" className="input" defaultValue={facts.condition ?? ''}>
                 <option value="">Unbekannt</option>
@@ -153,6 +160,8 @@ export function HomeDetails({ rated, year, onSave, onClose }: HomeDetailsProps) 
             <div className="is-total"><dt>Zusammen</dt><dd className="mono">{facts.price ? euro(facts.price + score.renovation + score.extras) : '?'}</dd></div>
           </dl>
         </section>
+
+        <IlbSection facts={facts} />
 
         <section className="stack-sm" aria-label="Bewertung">
           <h3>Passt zu euch <span className="mono">{score.total === null ? '? %' : `${score.total} %`}</span></h3>

@@ -7,6 +7,7 @@ import type {
   CheckIn,
   DoneLogEntry,
   FridgeNote,
+  HomeCriteria,
   HomeListing,
   HomeVote,
   HouseholdMember,
@@ -36,6 +37,7 @@ export interface HouseholdState {
   transactions: Transaction[];
   homes: HomeListing[];
   homeVotes: HomeVote[];
+  homeCriteria: HomeCriteria;
   /** Höfe, die ich noch nicht gewischt habe */
   homesWaiting: number;
   load: HouseholdLoad;

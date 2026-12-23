@@ -27,7 +27,7 @@ Ein persönlicher, modularer **Haushaltsplaner** als **Offline-first Progressive
 | **Mental Load** (`mentalload`) | Balance: Blasen wachsen mit offenen Aufgaben und Terminen; getrennt nach Kopf und Händen | `members`, `responsibilities` |
 | **Wochenrunde** (`checkin`) | Fünf gemeinsame Schritte: Danke, Zettel, Woche, Balance, Zeit zu zweit | `checkins` |
 | **Ideen-Glas** (`ideas`) | Zettel ziehen und direkt an einem freien Abend einplanen | `ideas` |
-| **Hofsuche** (`homes`) | Höfe wischen, gemeinsames Match, Kosten und Bewertung; Funde kommen von Fredy (siehe [`docs/HOFSUCHE.md`](docs/HOFSUCHE.md)) | `homes`, `homeVotes` |
+| **Hofsuche** (`homes`) | Höfe wischen, gemeinsames Match, Kosten und Bewertung; Funde kommen von Fredy (siehe [`docs/HOFSUCHE.md`](docs/HOFSUCHE.md)) | `homes`, `homeVotes`, `homeCriteria` |
 | **Einstellungen** (`settings`) | Geschenk verpacken, Himmel-Stimmung & Weihnachts-Edition, Farbschema, JSON-Export/Import, Reset und Modul-Übersicht | – |
 
 ## Lokal starten
@@ -68,6 +68,7 @@ src/
     actions.ts        Speichern, Abhaken, Einplanen – jeweils mit Rückgängig
     bubbles.ts        Mental-Load-Berechnung (Kopf & Hände)
     homes.ts          Hofsuche: Inserate lesen, bewerten, Stapel & Match
+    ilb.ts            Erste Einschätzung zur ILB-Förderung samt Gebietsliste
     hints.ts          Vorausschauende Hinweise der Begleiter
     gift.ts           Geschenk-Link kodieren, prüfen & Öffnungsdatum
     giftGame.ts       Regeln der vier Auspack-Rätsel & Fortschritt

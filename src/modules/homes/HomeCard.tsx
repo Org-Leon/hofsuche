@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '../../components/Icon';
+import { checkIlb } from '../../core/ilb';
 import { homeBio, homeKind } from '../../core/homes';
 import type { RatedHome } from '../../core/homes';
 import { euro, factRows, sqm } from './homeText';
@@ -19,6 +20,7 @@ export function HomeCard({ rated, others, active, year, onDetails }: HomeCardPro
   const { home, facts, score } = rated;
   const [photo, setPhoto] = useState(0);
   const count = home.images.length;
+  const ilbPossible = checkIlb(facts)?.result === 'possible';
   const age = facts.buildYear ? year - facts.buildYear : null;
   const chips = factRows(facts).filter((row) => row.value && ['condition', 'train', 'outbuildings', 'quiet', 'broker'].includes(row.key));
 
@@ -54,7 +56,8 @@ export function HomeCard({ rated, others, active, year, onDetails }: HomeCardPro
           {homeBio(rated, year).slice(0, 2).map((line) => <li key={line}>{line}</li>)}
         </ul>
         <div className="home-chips">
-          {chips.slice(0, 3).map((row) => <span key={row.key} className="badge badge-tone-2">{row.value}</span>)}
+          {ilbPossible && <span className="badge badge-tone-1">ILB möglich</span>}
+          {chips.slice(0, ilbPossible ? 2 : 3).map((row) => <span key={row.key} className="badge badge-tone-2">{row.value}</span>)}
           <button type="button" className="btn btn-sm home-more" onClick={onDetails}>
             <Icon name="chevronDown" size={15} />
             Alles sehen

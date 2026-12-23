@@ -35,6 +35,19 @@ Unter *Wir → Höfe* (oder über das Bild an der Wohnzimmerwand) kommen die Fun
 - **Alles sehen** zeigt Bilder, alle Angaben samt Lücken, geschätzte Gesamtkosten, Bewertung und Originaltext. Fehlendes lässt sich eintragen oder als Inseratstext einfügen.
 - Die Prozentzahl erscheint erst ab drei bekannten Kriterien. Höfe, die ein Muss-Kriterium sicher verfehlen, stehen nur unter *Alle*. Regeln: `src/core/homes.ts`.
 
+**Suche anpassen** – an zwei Stellen:
+
+1. *Was gesucht wird* bestimmt Fredy. In der Fredy-Oberfläche unter *Jobs* eine Suche bearbeiten: beim Portal im Browser filtern, nach Datum sortieren, Adresse kopieren, einfügen. Oder `fredy/suchen.json` ändern und übernehmen:
+
+   ```bash
+   docker compose exec fredy node /hofsuche/einrichten.mjs --aktualisieren
+   ```
+
+   Das ersetzt gleichnamige Suchen, auch wenn sie in der Oberfläche geändert wurden.
+2. *Was ihr davon seht und in welcher Reihenfolge* bestimmt die App unter *Höfe → Unsere Kriterien*: Budget, Mindestgrößen, Fahrzeit und wie wichtig welcher Punkt ist. Gilt für beide.
+
+**ILB-Förderung:** Bei Höfen in Brandenburg schätzt die App ein, ob Gebiet, Sanierungsbedarf, Wohnfläche und Baujahr passen (`src/core/ilb.ts`), und verlinkt ILB, Richtlinie und Gebietskarte. Bestätigt über die offiziellen Seiten: mindestens 500 € Baukosten je m², 20 % mehr Wohnfläche beim Bestandserwerb, Baujahr vor Oktober 2009, und dass beim Bestandserwerb ein Gebiet irgendwo im Ort genügt. **Noch im Original zu prüfen:** die Grenze von 140 bzw. 200 m² speziell für den Bestandserwerb sowie die Gemeindeliste (Stand 30.06.2026).
+
 **Fredy mit der App verbinden:** Der Haushaltsplaner muss über Docker laufen. In `.env` ein `HOFSUCHE_TOKEN` mit mindestens 16 Zeichen setzen, dann:
 
 ```bash
@@ -118,6 +131,5 @@ Portale ──Suchauftrag──▶ eigenes Postfach ──▶ Home-Server ──
 - **Echte Suchauftrag-Mails:** Welche Angaben stehen je Portal wirklich darin? Davon hängt ab, wie gut die automatische Bewertung ohne Nachtragen ist. Zwei bis drei Beispielmails je Portal genügen.
 - **Portalregeln:** Die Bedingungen wurden nur über Suchergebnisse gelesen, nicht im Original. Zu Immowelt war kein Wortlaut zu finden.
 - **App-Passwörter bei Gmail:** laut Suchergebnissen weiter nutzbar, von Google selbst nicht bestätigt gefunden.
-- **ILB-Förderung:** Die Richtlinie vom 13.02.2026 gilt laut [ILB](https://www.ilb.de/de/presse/pressemitteilungen/pressemitteilung_2078720.html) für 2026 bis 2028; Beträge und Ortsliste vor der Übernahme abgleichen.
 - **Zwangsversteigerungen:** Fredy unterstützt das [ZVG-Portal](https://www.zvg-portal.de/) der Justiz. Die Länderkürzel `br` und `sn` in `suchen.json` sind noch nicht am echten Portal geprüft.
 - **Kommunale Leerstandsbörsen:** in dieser Runde nichts Belastbares gefunden.

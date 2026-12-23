@@ -10,6 +10,6 @@ export const homesModule: AppModule = {
   order: 6.5,
   navGroup: 'main',
   navSection: 'we',
-  stores: ['homes', 'homeVotes'],
+  stores: ['homes', 'homeVotes', 'homeCriteria'],
   component: HomesPage,
 };

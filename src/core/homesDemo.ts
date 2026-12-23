@@ -1,15 +1,15 @@
 import { voteId } from './homes';
 import type { HomeListing, HomeVote } from './types';
 
-/** Erfundene Höfe zum Ausprobieren. Orte, Preise und Adressen gibt es nicht. */
+/** Erfundene Höfe zum Ausprobieren. Nur Kyritz gibt es wirklich, damit die ILB-Prüfung etwas zu zeigen hat. */
 const SAMPLES: { key: string; title: string; address: string; description: string; mira?: HomeVote['choice'] }[] = [
   {
     key: 'traeumen', title: 'Vierseitenhof für Selbstversorger', address: '14999 Klein Träumen', mira: 'super',
     description: 'Kaufpreis: 239.000 €. Wohnfläche ca. 165 m², Grundstück: 8.200 m², 7 Zimmer, Baujahr 1907. Gepflegt, Dach erneuert. Scheune, Stallung und Werkstatt. Sackgasse am Waldrand. Bahnhof 1,5 km entfernt. Provisionsfrei von privat.',
   },
   {
-    key: 'schiefdach', title: 'Resthof mit Charakter und Schieflage', address: '16998 Groß Schiefdach', mira: 'yes',
-    description: 'Kaufpreis: 119.000 €. Wohnfläche 140 m², Grundstücksfläche: 12.400 m², 6 Zimmer, Baujahr 1889. Sanierungsbedürftig, Handwerkerobjekt. Große Scheune, Remise. Alleinlage. Bushaltestelle im Dorf. Käuferprovision 3,57 %.',
+    key: 'schiefdach', title: 'Resthof mit Charakter und Schieflage', address: '16866 Kyritz', mira: 'yes',
+    description: 'Erfundenes Beispiel. Kaufpreis: 119.000 €. Wohnfläche 140 m², Grundstücksfläche: 12.400 m², 6 Zimmer, Baujahr 1889. Sanierungsbedürftig, Handwerkerobjekt. Große Scheune, Remise. Alleinlage. Bushaltestelle im Dorf. Käuferprovision 3,57 %.',
   },
   {
     key: 'bimmelbahn', title: 'Bauernhaus direkt am Haltepunkt', address: '01998 Bimmelbahnhausen', mira: 'no',

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { homeBio, homeFacts, homeKind, isMatch, parseGermanNumber, rateHomes, readHomeText, scoreHome, swipeDeck, voteId } from '../homes';
+import { checkIlb } from '../ilb';
+import { DEFAULT_CRITERIA, homeBio, homeFacts, homeKind, isMatch, normalizeCriteria, parseGermanNumber, rateHomes, readHomeText, scoreHome, swipeDeck, voteId } from '../homes';
 import { createDemoHomes } from '../homesDemo';
 import type { HomeChoice, HomeListing, HomeVote, HouseholdMember } from '../types';
 
@@ -89,5 +90,46 @@ describe('Steckbrief', () => {
     expect(rateHomes(homes)).toHaveLength(7);
     expect(homes.map((h) => homeFacts(h).price).every(Boolean)).toBe(true);
     expect(swipeDeck(rateHomes(homes), homeVotes, 'leon')).toHaveLength(6);
+  });
+});
+
+describe('ILB-Förderung', () => {
+  const fits = { postcode: '16866', town: 'Kyritz', condition: 'saniebed', livingSpace: 140, buildYear: 1889 } as const;
+  it('sagt nur möglich, wenn alles Bekannte passt', () => {
+    expect(checkIlb(fits)?.result).toBe('possible');
+    expect(checkIlb({ ...fits, buildYear: undefined })?.result).toBe('open');
+    expect(checkIlb({ ...fits, livingSpace: 200 })?.result).toBe('open');
+    expect(checkIlb({ ...fits, condition: 'saniert' })?.result).toBe('unlikely');
+    expect(checkIlb({ ...fits, buildYear: 2015 })?.result).toBe('unlikely');
+  });
+
+  it('kennt Namenszusätze und lässt Ortsteile offen statt sie auszuschließen', () => {
+    for (const town of ['Lindow', 'Lindow (Mark)', 'Wiesenburg/Mark', 'Stadt Kyritz']) expect(checkIlb({ ...fits, town })?.result).toBe('possible');
+    expect(checkIlb({ ...fits, town: 'Klein Dorfteil' })?.result).toBe('open');
+  });
+
+  it('gilt nur in Brandenburg', () => {
+    expect(checkIlb({ ...fits, postcode: '04758' })).toBeNull();
+    expect(checkIlb({ ...fits, postcode: undefined })).toBeNull();
+    expect(scoreHome({ ...fits, postcode: '04758' }).parts.ilb).toBe(0);
+    expect(scoreHome(fits).parts.ilb).toBe(1);
+  });
+});
+
+describe('Eigene Kriterien', () => {
+  it('ändern Muss-Grenzen, Budget und Gewichtung', () => {
+    const facts = { price: 300000, livingSpace: 100, plot: 2000, train: 3, quiet: 1, condition: 'gepflegt' } as const;
+    expect(scoreHome(facts).misses).toHaveLength(2);
+    const own = normalizeCriteria({ minPlot: 1500, minLivingSpace: 80, budget: 250000 });
+    expect(scoreHome(facts, own)).toMatchObject({ misses: [], overBudget: true });
+    const off = Object.fromEntries(Object.keys(DEFAULT_CRITERIA.weights).map((key) => [key, 0])) as typeof DEFAULT_CRITERIA.weights;
+    expect(scoreHome(facts, normalizeCriteria({ weights: { ...off, train: 3 } })).total).toBe(100);
+    expect(scoreHome(facts, normalizeCriteria({ weights: off })).total).toBeNull();
+  });
+
+  it('fängt unbrauchbare Werte ab', () => {
+    expect(normalizeCriteria({ budget: Number.NaN, minPlot: -5, weights: { budget: 99 } as never })).toMatchObject({
+      budget: 400000, minPlot: 3000, weights: { budget: 3, train: 2 },
+    });
   });
 });

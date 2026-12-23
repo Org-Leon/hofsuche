@@ -664,3 +664,74 @@
     animation: none;
   }
 }
+
+/* ---------- ILB und Kriterien ---------- */
+
+.home-ilb.is-possible {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.home-ilb-rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-ilb-rows li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.home-ilb-rows svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.home-ilb-rows .is-yes svg {
+  color: var(--ok);
+}
+
+.home-ilb-rows .is-no svg {
+  color: var(--danger-solid);
+}
+
+.criteria-weights {
+  display: grid;
+  gap: 2px 28px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.criteria-weights legend {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.criteria-weights label {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 62px;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+}
+
+.criteria-weights input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.criteria-value {
+  font-weight: 700;
+  text-align: right;
+}
+
+@media (min-width: 780px) {
+  .criteria-weights {
+    grid-template-columns: 1fr 1fr;
+  }
+}

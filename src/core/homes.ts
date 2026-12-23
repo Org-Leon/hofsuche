@@ -1,17 +1,36 @@
-import type { HomeChoice, HomeCondition, HomeFacts, HomeListing, HomeVote, HouseholdMember } from './types';
+import { checkIlb, isBrandenburg } from './ilb';
+import { SCORE_PARTS } from './types';
+import type {
+  HomeChoice, HomeCondition, HomeCriteria, HomeFacts, HomeListing, HomeVote, HouseholdMember, ScorePart,
+} from './types';
 
 /** Hofsuche: Angaben aus Inseratstexten lesen, bewerten, wischen. Regeln stammen aus archive/hofsuche. */
 
-export const HOME_CRITERIA = {
-  minPlot: 3000,
-  minLivingSpace: 120,
-  /** Kaufpreis plus geschätzte Sanierung */
-  budget: 400_000,
-  budgetFull: 250_000,
-  budgetZero: 450_000,
-  driveFull: 45,
-  driveZero: 120,
-} as const;
+export const HOME_CRITERIA_ID = 'kriterien';
+
+/** Startwerte aus der alten Hofsuche, in der App unter „Unsere Kriterien“ änderbar */
+export const DEFAULT_CRITERIA: HomeCriteria = {
+  id: HOME_CRITERIA_ID, createdAt: '', updatedAt: '',
+  minPlot: 3000, minLivingSpace: 120, budget: 400_000, maxDrive: 120,
+  weights: { budget: 3, train: 2, drive: 2, plot: 1, outbuildings: 1, quiet: 1, condition: 1, ilb: 1 },
+};
+
+/** Nimmt nur brauchbare Zahlen an, sonst gilt der Startwert */
+export function normalizeCriteria(raw: Partial<HomeCriteria> | null | undefined): HomeCriteria {
+  const positive = (value: unknown, fallback: number, max: number) =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.min(value, max) : fallback;
+  const base = DEFAULT_CRITERIA;
+  return {
+    ...base,
+    ...raw,
+    id: HOME_CRITERIA_ID,
+    minPlot: positive(raw?.minPlot, base.minPlot, 5_000_000),
+    minLivingSpace: positive(raw?.minLivingSpace, base.minLivingSpace, 2000),
+    budget: positive(raw?.budget, base.budget, 50_000_000) || base.budget,
+    maxDrive: positive(raw?.maxDrive, base.maxDrive, 600) || base.maxDrive,
+    weights: Object.fromEntries(SCORE_PARTS.map((part) => [part, positive(raw?.weights?.[part], base.weights[part], 3)])) as HomeCriteria['weights'],
+  };
+}
 
 /** Geschätzte Sanierung in Euro je m² Wohnfläche */
 export const RENOVATION_RATE: Record<HomeCondition, number> = {
@@ -129,12 +148,9 @@ export function homeFacts(home: HomeListing): HomeFacts {
 
 /* ---------- Bewertung ---------- */
 
-export const SCORE_PARTS = ['budget', 'plot', 'train', 'drive', 'outbuildings', 'quiet', 'condition'] as const;
-export type ScorePart = (typeof SCORE_PARTS)[number];
 export const SCORE_LABEL: Record<ScorePart, string> = {
-  budget: 'Budget', plot: 'Grundstück', train: 'Bahn', drive: 'Fahrzeit', outbuildings: 'Nebengelass', quiet: 'Ruhe', condition: 'Zustand',
+  budget: 'Budget', plot: 'Grundstück', train: 'Bahn', drive: 'Fahrzeit', outbuildings: 'Nebengelass', quiet: 'Ruhe', condition: 'Zustand', ilb: 'ILB-Förderung',
 };
-const WEIGHTS: Record<ScorePart, number> = { budget: 25, plot: 10, train: 20, drive: 15, outbuildings: 10, quiet: 10, condition: 10 };
 
 /** Ab so vielen bekannten Kriterien gibt es eine Prozentzahl */
 const MIN_KNOWN = 3;
@@ -160,27 +176,36 @@ export function isSaxony(postcode: string | undefined): boolean {
   return (code >= 1000 && code <= 2999) || (code >= 4000 && code <= 4899) || (code >= 8000 && code <= 9999);
 }
 
-export function scoreHome(facts: HomeFacts): HomeScore {
-  const c = HOME_CRITERIA;
+/** Punkte für die Förderung: Außerhalb Brandenburgs gibt es sie sicher nicht */
+function ilbPoints(facts: HomeFacts): number | undefined {
+  if (!facts.postcode) return undefined;
+  if (!isBrandenburg(facts.postcode)) return 0;
+  return { possible: 1, open: 0.5, unlikely: 0 }[checkIlb(facts)?.result ?? 'open'];
+}
+
+export function scoreHome(facts: HomeFacts, c: HomeCriteria = DEFAULT_CRITERIA): HomeScore {
   const rate = facts.condition ? RENOVATION_RATE[facts.condition] : RENOVATION_UNKNOWN;
   const renovation = Math.round((facts.livingSpace ?? 150) * rate);
   const base = facts.price === undefined ? undefined : facts.price + renovation;
   const parts: HomeScore['parts'] = {
-    budget: base === undefined ? undefined : falling(base, c.budgetFull, c.budgetZero),
-    plot: facts.plot === undefined ? undefined : clamp(facts.plot / (c.minPlot * 2)),
+    budget: base === undefined ? undefined : falling(base, c.budget * 0.625, c.budget * 1.125),
+    plot: facts.plot === undefined ? undefined : clamp(facts.plot / Math.max(1, c.minPlot * 2)),
     train: facts.train === undefined ? undefined : clamp(facts.train / 3),
-    drive: facts.drive === undefined ? undefined : falling(facts.drive, c.driveFull, c.driveZero),
+    drive: facts.drive === undefined ? undefined : falling(facts.drive, c.maxDrive * 0.375, c.maxDrive),
     outbuildings: facts.outbuildings === undefined ? undefined : clamp(facts.outbuildings / 2),
     quiet: facts.quiet === undefined ? undefined : clamp(facts.quiet / 3),
     condition: facts.condition ? clamp(1 - (rate - RENOVATION_RATE.saniert) / (RENOVATION_RATE.rohbau - RENOVATION_RATE.saniert)) : undefined,
+    ilb: ilbPoints(facts),
   };
-  const known = SCORE_PARTS.filter((part) => parts[part] !== undefined);
-  const weight = known.reduce((sum, part) => sum + WEIGHTS[part], 0);
+  const known = SCORE_PARTS.filter((part) => parts[part] !== undefined && c.weights[part] > 0);
+  // Wer nur zwei Dinge wichtig findet, bekommt mit diesen zweien eine Zahl
+  const counted = SCORE_PARTS.filter((part) => c.weights[part] > 0).length || MIN_KNOWN;
+  const weight = known.reduce((sum, part) => sum + c.weights[part], 0);
   const misses: string[] = [];
-  if (facts.livingSpace !== undefined && facts.livingSpace < c.minLivingSpace) misses.push(`Unter ${c.minLivingSpace} m² Wohnfläche`);
+  if (facts.livingSpace !== undefined && facts.livingSpace < c.minLivingSpace) misses.push(`Unter ${c.minLivingSpace.toLocaleString('de-DE')} m² Wohnfläche`);
   if (facts.plot !== undefined && facts.plot < c.minPlot) misses.push(`Unter ${c.minPlot.toLocaleString('de-DE')} m² Grundstück`);
   return {
-    total: known.length >= MIN_KNOWN ? Math.round((known.reduce((sum, part) => sum + (parts[part] ?? 0) * WEIGHTS[part], 0) / weight) * 100) : null,
+    total: known.length >= Math.min(MIN_KNOWN, counted) ? Math.round((known.reduce((sum, part) => sum + (parts[part] ?? 0) * c.weights[part], 0) / weight) * 100) : null,
     parts,
     renovation,
     extras: Math.round((facts.price ?? 0) * ((isSaxony(facts.postcode) ? 0.055 : 0.065) + 0.02 + (facts.broker === false ? 0 : 0.0357))),
@@ -200,11 +225,11 @@ export interface RatedHome {
 /** Ohne Zahl landet ein Hof in der Mitte des Stapels, nicht ganz hinten */
 const UNRATED = 50;
 
-export function rateHomes(homes: readonly HomeListing[]): RatedHome[] {
+export function rateHomes(homes: readonly HomeListing[], criteria: HomeCriteria = DEFAULT_CRITERIA): RatedHome[] {
   return homes
     .map((home) => {
       const facts = homeFacts(home);
-      return { home, facts, score: scoreHome(facts) };
+      return { home, facts, score: scoreHome(facts, criteria) };
     })
     .sort((a, b) => (b.score.total ?? UNRATED) - (a.score.total ?? UNRATED) || b.home.createdAt.localeCompare(a.home.createdAt));
 }
@@ -255,7 +280,7 @@ export function homeBio({ home, facts, score }: RatedHome, year: number): string
   else if (facts.condition)
     lines.push(say('zustand', ['Frisch gemacht. Nur für euch.', 'Ich weiß, dass ich gut aussehe.']));
   if ((facts.plot ?? 0) >= 10_000) lines.push(say('land', ['Sucht ihr Abstand? Ich habe Hektar.', 'Rasenmähen dauert hier bis Dienstag.']));
-  else if ((facts.plot ?? 0) >= HOME_CRITERIA.minPlot) lines.push(say('land', ['Platz für Hühner, Obst und große Pläne.', 'Mein Garten hat einen Garten.']));
+  else if ((facts.plot ?? 0) >= DEFAULT_CRITERIA.minPlot) lines.push(say('land', ['Platz für Hühner, Obst und große Pläne.', 'Mein Garten hat einen Garten.']));
   if ((facts.outbuildings ?? 0) >= 2) lines.push(say('scheune', ['Ich bringe eine Scheune mit in die Beziehung.', 'Stauraum? Ihr ahnt es nicht.']));
   if (facts.train === 3) lines.push(say('bahn', ['Die Bahn hält bei mir. Meistens.', 'Man kommt sogar wieder weg von mir.']));
   else if (facts.train !== undefined && facts.train <= 1) lines.push(say('bahn', ['Bahnhof? Welcher Bahnhof?', 'Hier sagen sich Fuchs und Bus gute Nacht.']));

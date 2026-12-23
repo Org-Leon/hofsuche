@@ -13,6 +13,7 @@ import type { RatedHome } from '../../core/homes';
 import { useHousehold } from '../../core/household';
 import { showToast } from '../../core/toast';
 import type { HomeChoice, HomeListing, ModulePageProps } from '../../core/types';
+import { CriteriaForm } from './CriteriaForm';
 import { HomeDetails } from './HomeDetails';
 import { HomePhoto } from './HomePhoto';
 import { euro, NO_QUIPS, sqm, SUPER_QUIPS, YES_QUIPS } from './homeText';
@@ -43,14 +44,14 @@ function storeSeenMatches(ids: ReadonlySet<string>): void {
 }
 
 export function HomesPage({ onNavigate }: ModulePageProps) {
-  const { homes, homeVotes, members, me, loading, today } = useHousehold();
+  const { homes, homeVotes, homeCriteria, members, me, loading, today } = useHousehold();
   const [view, setView] = useState<View>('swipe');
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [seen, setSeen] = useState(readSeenMatches);
   const [history, setHistory] = useState<string[]>([]);
   const [quip, setQuip] = useState('');
 
-  const rated = useMemo(() => rateHomes(homes), [homes]);
+  const rated = useMemo(() => rateHomes(homes, homeCriteria), [homes, homeCriteria]);
   const deck = useMemo(() => (me ? swipeDeck(rated, homeVotes, me.id) : []), [rated, homeVotes, me]);
   const byId = (id: string | null) => rated.find((entry) => entry.home.id === id) ?? null;
   const choiceOf = (homeId: string, memberId: string) =>
@@ -199,6 +200,8 @@ export function HomesPage({ onNavigate }: ModulePageProps) {
       )}
 
       <p className="home-quip" aria-live="polite">{view === 'swipe' ? quip : ''}</p>
+
+      <CriteriaForm key={homeCriteria.updatedAt} criteria={homeCriteria} />
 
       <Disclosure title="Hof selbst hinzufügen" tone={2}>
         <form className="form-grid" onSubmit={(event) => void addHome(event)}>

@@ -3,6 +3,7 @@
  * wenn HOFSUCHE_TOKEN gesetzt ist, die Verbindung zum Haushaltsplaner.
  * Läuft im Fredy-Container: docker compose exec fredy node /hofsuche/einrichten.mjs
  * Mehrfach ausführen ist unbedenklich, vorhandene Suchen bleiben, wie sie sind.
+ * Mit --aktualisieren werden gleichnamige Suchen durch den Stand aus suchen.json ersetzt.
  */
 import { readFile } from 'node:fs/promises';
 
@@ -11,6 +12,7 @@ const password = (process.env.FREDY_PASSWORT || '').trim();
 const inboxToken = (process.env.HOFSUCHE_TOKEN || '').trim();
 const inboxUrl = process.env.HOFSUCHE_URL || 'http://haushaltsplaner:3000/api/homes/inbox';
 const CHANNEL = 'Haushaltsplaner';
+const replace = process.argv.includes('--aktualisieren');
 let cookie = '';
 
 async function call(method, path, body) {
@@ -99,29 +101,32 @@ async function main() {
 
   const known = new Map((await must('Portale lesen', 'GET', '/api/jobs/provider')).map((entry) => [entry.id, entry]));
   const existing = new Map((await must('Suchen lesen', 'GET', '/api/jobs')).map((job) => [job.name, job]));
+  const toProviders = (quellen) =>
+    quellen.map(({ portal, url }) => {
+      if (!known.has(portal)) throw new Error(`Unbekanntes Portal in suchen.json: ${portal}`);
+      return { id: portal, name: known.get(portal).name, url };
+    });
   for (const { name, quellen } of config.suchen) {
     const job = existing.get(name);
     if (job) {
       const missing = channelId && !job.notificationAdapter.some((entry) => entry.configuredAdapterId === channelId);
-      if (missing) {
-        await must(`Suche „${name}“ verbinden`, 'POST', '/api/jobs', {
+      if (missing || replace) {
+        await must(`Suche „${name}“ aktualisieren`, 'POST', '/api/jobs', {
           ...job,
+          ...(replace ? { provider: toProviders(quellen), specFilter: { ...job.specFilter, maxPrice: config.hoechstpreis } } : {}),
           jobId: job.id,
           shareWithUsers: job.shared_with_user ?? [],
-          notificationAdapter: [...job.notificationAdapter, { configuredAdapterId: channelId }],
+          notificationAdapter: missing ? [...job.notificationAdapter, { configuredAdapterId: channelId }] : job.notificationAdapter,
         });
       }
-      console.log(`Schon vorhanden: ${name}${missing ? ', jetzt mit der App verbunden' : ''}`);
+      console.log(`${replace ? 'Aktualisiert' : 'Schon vorhanden'}: ${name}${missing ? ', jetzt mit der App verbunden' : ''}`);
       continue;
     }
     await must(`Suche „${name}“ anlegen`, 'POST', '/api/jobs', {
       name,
       enabled: true,
       dealType: 'buy',
-      provider: quellen.map(({ portal, url }) => {
-        if (!known.has(portal)) throw new Error(`Unbekanntes Portal in suchen.json: ${portal}`);
-        return { id: portal, name: known.get(portal).name, url };
-      }),
+      provider: toProviders(quellen),
       notificationAdapter: channelId ? [{ configuredAdapterId: channelId }] : [],
       specFilter: { maxPrice: config.hoechstpreis },
     });
