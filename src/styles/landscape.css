@@ -561,7 +561,7 @@
   top: 26px;
   left: 0;
   width: 42px;
-  transform: translateX(-260px);
+  transform: translateX(-420px);
   animation: sky-flyer 64s linear 4s infinite;
 }
 
@@ -580,7 +580,35 @@
   overflow: visible;
 }
 
+.sky-flyer.is-sleigh {
+  top: 47px;
+  width: 180px;
+  animation-name: sky-sleigh;
+}
+
+/* Bleibt zwischen Kopfzeile und Girlande, damit man alles sieht */
+@keyframes sky-sleigh {
+  0% {
+    transform: translate(-420px, 8px);
+  }
+  12% {
+    transform: translate(calc(30vw - 100px), -2px);
+  }
+  26% {
+    transform: translate(calc(65vw - 60px), 5px);
+  }
+  40%,
+  100% {
+    transform: translate(calc(100vw + 90px), -4px);
+  }
+}
+
 @media (min-width: 780px) {
+  .sky-flyer.is-sleigh {
+    top: 78px;
+    width: 276px;
+  }
+
   .sky-flyer {
     top: 62px;
     width: 68px;
@@ -595,14 +623,14 @@
 /* Ein Drittel der Zeit unterwegs, danach ist der Himmel wieder leer */
 @keyframes sky-flyer {
   0% {
-    transform: translate(-260px, 26px);
+    transform: translate(-420px, 26px);
   }
   20% {
     transform: translate(calc(50vw - 75px), -8px);
   }
   40%,
   100% {
-    transform: translate(calc(100vw + 40px), 14px);
+    transform: translate(calc(100vw + 90px), 14px);
   }
 }
 
@@ -621,8 +649,128 @@
   }
 }
 
-.flyer-stars {
-  animation: room-twinkle 0.8s ease-in-out infinite alternate;
+/* Weihnachtsschlitten: Galopp, wippender Schlitten, Sternenstaub */
+.sleigh-body {
+  transform-origin: 66px 100px;
+  animation: sleigh-rock 1.7s ease-in-out infinite alternate;
+}
+
+@keyframes sleigh-rock {
+  from {
+    transform: translateY(1.5px) rotate(-1.6deg);
+  }
+  to {
+    transform: translateY(-2px) rotate(1.4deg);
+  }
+}
+
+.sleigh-sack {
+  transform-origin: 36px 74px;
+  animation: room-breathe 0.85s ease-in-out infinite;
+}
+
+.sleigh-hat {
+  transform-origin: 96px 22px;
+  animation: flyer-swing 0.7s ease-in-out infinite alternate;
+}
+
+.sleigh-wave {
+  transform-origin: 84px 50px;
+  animation: sleigh-wave 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes sleigh-wave {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+.sleigh-deer {
+  transform-origin: 36px 40px;
+  animation: sleigh-gallop 0.62s ease-in-out infinite alternate;
+}
+
+@keyframes sleigh-gallop {
+  from {
+    transform: translateY(2px) rotate(3deg);
+  }
+  to {
+    transform: translateY(-3px) rotate(-4deg);
+  }
+}
+
+.sleigh-leg {
+  transform-origin: 20px 34px;
+  animation: sleigh-leg 0.62s ease-in-out infinite alternate;
+}
+
+.sleigh-leg:nth-child(even) {
+  transform-origin: 46px 34px;
+}
+
+.sleigh-leg-b {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes sleigh-leg {
+  from {
+    transform: rotate(-17deg);
+  }
+  to {
+    transform: rotate(19deg);
+  }
+}
+
+.sleigh-ear {
+  transform-origin: 57px 14px;
+  animation: flyer-swing 0.62s ease-in-out infinite alternate;
+}
+
+.sleigh-nose {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: companion-halo 0.9s ease-in-out infinite alternate;
+}
+
+.sleigh-dust {
+  animation: sleigh-dust 1.5s ease-in-out infinite;
+}
+
+@keyframes sleigh-dust {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.4) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(60deg);
+  }
+}
+
+.sleigh-drop {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0;
+  animation: sleigh-drop 5.5s ease-in infinite;
+}
+
+@keyframes sleigh-drop {
+  0%,
+  45% {
+    opacity: 0;
+    transform: none;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translate(-70px, 150px) rotate(-220deg);
+  }
 }
 
 .flyer-swing {

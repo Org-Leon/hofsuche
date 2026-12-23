@@ -1,46 +1,10 @@
 import type { ReactNode } from 'react';
 import type { ResolvedSkyScene } from '../core/skyScene';
 import { Face } from './CompanionArt';
+import { SleighArt } from './SleighArt';
 
 const INK = 'var(--contour)';
 const SHINE = 'var(--art-shine)';
-
-function Sleigh() {
-  const deer = (x: number, y: number, nose: string) => (
-    <g key={x} transform={`translate(${x} ${y})`}>
-      <path className="flyer-legs" d="M8 22l-6 8M14 23l-3 9M26 22l7 7M31 20l8 5" fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
-      <path d="M4 14q0-6 10-6h16l8-9q4-5 10-2l6 5q1 4-4 5l-6 1-5 9q-2 6-9 6H12q-8 0-8-9Z" fill="var(--art-fur)" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M42-3l-3-9M41-8l-5-2M46-4l2-9M47-9l5-3" fill="none" stroke="var(--art-antler)" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="54" cy="3" r="2.8" fill={`var(${nose})`} stroke={INK} strokeWidth="1.4" />
-      <circle cx="46.5" cy="1" r="1.5" fill={INK} />
-      <path d="M30 8l6 12" stroke="var(--art-red)" strokeWidth="3" />
-    </g>
-  );
-  return (
-    <svg viewBox="0 0 230 70">
-      <g className="flyer-stars" fill="var(--art-gold)" stroke={INK} strokeWidth="1">
-        <path d="M6 44l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1ZM22 60l1.5 3 3 .5-2 2 .5 3-3-1.5-3 1.5.5-3-2-2 3-.5Z" />
-      </g>
-      <path d="M92 38Q130 26 160 30T212 24" fill="none" stroke={INK} strokeWidth="1.8" />
-      {deer(112, 24, '--art-dark')}
-      {deer(170, 18, '--art-red')}
-      <g stroke={INK} strokeWidth="2.3" strokeLinejoin="round">
-        <path d="M46 22q8-12 20-6 2 12-6 22H44Z" fill="var(--art-green)" />
-        <path d="M50 18l5-6 5 3" fill="none" stroke="var(--art-gold)" />
-        <path d="M70 34q0-16 11-16t11 16Z" fill="var(--art-red)" />
-        <path d="M73 22q8 5 17 0l-1 8q-8 6-15 0Z" fill="var(--art-snow)" />
-        <circle cx="81.5" cy="13" r="7" fill="var(--art-fur-light)" />
-        <path d="M74 11q0-10 9-10 8 1 13 9-4 2-7-1l-1 3Z" fill="var(--art-red)" />
-        <circle cx="95" cy="11" r="3" fill="var(--art-snow)" strokeWidth="1.7" />
-        <path d="M74 13q8-4 15 0" stroke="var(--art-snow)" strokeWidth="3.5" />
-        <path d="M34 26q-4 10 4 16 6 10 18 10h32q12-1 12-16-8 2-12-3-22 4-40 0-8-1-14-7Z" fill="var(--art-red)" />
-        <path d="M44 42q22 6 48-1" fill="none" stroke="var(--art-gold)" strokeWidth="2.6" />
-        <path d="M50 52v7M84 52v7" />
-        <path d="M34 60h62q9 0 9-8" fill="none" strokeWidth="4" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
 
 function HotAirBalloon() {
   return (
@@ -119,7 +83,7 @@ function BannerPlane() {
 }
 
 const FLYERS: Record<ResolvedSkyScene, { Art: () => ReactNode; className: string }> = {
-  christmas: { Art: Sleigh, className: 'is-wide' },
+  christmas: { Art: SleighArt, className: 'is-sleigh' },
   sunny: { Art: HotAirBalloon, className: 'is-slow' },
   rain: { Art: UmbrellaCat, className: 'is-slow' },
   autumn: { Art: Geese, className: 'is-wide' },

@@ -79,7 +79,8 @@ src/
     CaptureSheet.tsx  „Abladen“ von jeder Seite aus
     CompanionArt.tsx  Zeichnungen der Szenen-Begleiter und Tiere
     SceneLandscape.tsx  Landschaft mit Haus am Ende jeder Seite
-    SkyFlyer.tsx      Schlitten, Ballon & Co. am Himmel
+    SkyFlyer.tsx      Ballon, Gänse & Co. am Himmel
+    SleighArt.tsx     Weihnachtsschlitten mit Rentieren
     room/             Klickbares Zimmer der Startseite
     gift/             Geschenk-Werkstatt, Paket & Auspacken
   modules/
