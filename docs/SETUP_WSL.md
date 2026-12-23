@@ -88,7 +88,7 @@ Tailscale auf **Windows** installieren, nicht in WSL.
 
 Konten mit Passwort gibt es nicht. Jedes Gerät merkt sich, wer es benutzt; die Daten liegen gemeinsam auf dem Server.
 
-1. Am PC die `https://…ts.net`-Adresse öffnen. Bei „Wer bist du?“ den eigenen Namen wählen oder über **Andere Namen** beide Namen eintragen.
+1. Am PC die `https://…ts.net`-Adresse öffnen. Bei „Wer bist du?“ den eigenen Namen wählen oder über **Andere Namen** beide Namen eintragen. Später ergänzen oder umbenennen: Namenskreis oben rechts → *Wer wohnt hier?*
 2. Auf dem eigenen Handy dieselbe Adresse öffnen und den eigenen Namen antippen. Dann installieren:
    - **Android (Chrome):** Menü → *App installieren*
    - **iPhone (Safari):** Teilen → *Zum Home-Bildschirm*. Die App fragt dort noch einmal, wer du bist.

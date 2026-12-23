@@ -8,11 +8,11 @@ import type { SkySceneState } from '../core/skyScene';
 import type { AppModule, AppNotification } from '../core/types';
 import type { PwaState } from '../core/usePwa';
 import { formatTemperature } from '../core/weather';
-import { AccountModal } from './AccountModal';
 import { AmbientLedge } from './AmbientLedge';
 import { ChristmasGarland } from './ChristmasGarland';
 import { Icon } from './Icon';
 import { NotificationModal } from './NotificationModal';
+import { PeopleModal } from './PeopleModal';
 import { PushableButton } from './PushableButton';
 import { SceneLandscape } from './SceneLandscape';
 import { SkyBackdrop } from './SkyBackdrop';
@@ -150,13 +150,13 @@ export function AppShell({
                 className={`header-avatar-btn mono tone-${account.activeAccount?.tone ?? 'person-open'}`}
                 title={
                   account.activeAccount
-                    ? `Konto: ${account.activeAccount.name} (${account.activeAccount.email}) – wechseln`
-                    : 'Als Gast – Konto anmelden'
+                    ? `${account.activeAccount.name} · Wer wohnt hier?`
+                    : 'Wer wohnt hier?'
                 }
                 aria-label={
                   account.activeAccount
-                    ? `Aktives Konto ${account.activeAccount.name} wechseln`
-                    : 'Konto anmelden'
+                    ? `Du bist ${account.activeAccount.name}. Personen öffnen`
+                    : 'Personen öffnen'
                 }
                 onClick={() => setAccountModalOpen(true)}
               >
@@ -289,10 +289,12 @@ export function AppShell({
         ))}
       </nav>
 
-      <AccountModal
+      <PeopleModal
         open={accountModalOpen || account.signedOut}
-        account={account}
-        onClose={() => setAccountModalOpen(false)}
+        onClose={() => {
+          if (account.signedOut) account.continueAsGuest();
+          setAccountModalOpen(false);
+        }}
       />
 
       <NotificationModal

@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react';
 import { Disclosure } from '../../components/Disclosure';
 import { GiftWorkshop } from '../../components/gift/GiftWorkshop';
 import { Icon } from '../../components/Icon';
+import { PeopleList } from '../../components/PeopleList';
 import { PushableButton } from '../../components/PushableButton';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { useAccount } from '../../core/account';
@@ -176,97 +177,8 @@ export function SettingsPage() {
         <GiftWorkshop />
       </Disclosure>
 
-      <Disclosure title="Konto und Haushalt" meta={account.activeAccount?.name ?? 'Gast'} tone={2}>
-        <div className="stack-sm">
-          <div className="settings-row">
-            <div className="account-settings-current">
-              <span
-                className={`account-avatar mono tone-${account.activeAccount?.tone ?? 'person-open'}`}
-                aria-hidden="true"
-              >
-                {account.activeAccount ? account.activeAccount.initials : '?'}
-              </span>
-              <div>
-                <h3>{account.activeAccount ? account.activeAccount.name : 'Gast-Modus'}</h3>
-                <div className="muted mono" style={{ fontSize: '0.8rem' }}>
-                  {account.activeAccount
-                    ? `${account.activeAccount.email} · ${account.activeAccount.role === 'admin' ? 'Admin' : 'Mitglied'}`
-                    : 'Nicht angemeldet'}
-                </div>
-              </div>
-            </div>
-            <div className="toolbar">
-              {account.activeAccount ? (
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => account.signOut()}
-                >
-                  Abmelden (Mock)
-                </button>
-              ) : (
-                <PushableButton
-                  size="sm"
-                  onClick={() => account.switchAccount(account.accounts[0]?.id ?? '')}
-                >
-                  Anmelden
-                </PushableButton>
-              )}
-            </div>
-          </div>
-
-          <div className="account-list">
-            {account.accounts.map((acc) => {
-              const isActive = account.activeAccount?.id === acc.id;
-              return (
-                <div key={acc.id} className="list-row">
-                  <div className="list-row-main">
-                    <span className={`account-avatar mono tone-${acc.tone}`} aria-hidden="true">
-                      {acc.initials}
-                    </span>
-                    <div className="list-row-content">
-                      <span className="list-row-title">
-                        {acc.name}{' '}
-                        {isActive && <span className="badge badge-ok">Aktiv</span>}
-                      </span>
-                      <span className="list-row-meta mono">{acc.email}</span>
-                    </div>
-                  </div>
-                  <div className="list-row-end">
-                    <button
-                      type="button"
-                      className="chip"
-                      onClick={() =>
-                        account.updateAccountRole(acc.id, acc.role === 'admin' ? 'member' : 'admin')
-                      }
-                    >
-                      {acc.role === 'admin' ? 'Admin' : 'Mitglied'}
-                    </button>
-                    {!isActive && (
-                      <button
-                        type="button"
-                        className="btn btn-sm"
-                        onClick={() => account.switchAccount(acc.id)}
-                      >
-                        Wechseln
-                      </button>
-                    )}
-                    {account.accounts.length > 1 && (
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-icon"
-                        aria-label={`${acc.name} entfernen`}
-                        onClick={() => account.removeAccount(acc.id)}
-                      >
-                        <Icon name="trash" size={15} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <Disclosure title="Wer wohnt hier?" meta={account.activeAccount?.name ?? ''} tone={2} id="people">
+        <PeopleList />
       </Disclosure>
 
       <Disclosure title="Himmel und Farben" meta={`${sky.meta.emoji} ${sky.meta.shortLabel}`} tone={1}>

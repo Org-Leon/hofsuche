@@ -71,7 +71,7 @@
   - **Akku-Schutz:** 80-%-Ladelimit am Tablet oder zeitgesteuerte Steckdose für schonenden Dauerbetrieb.
 
 ### 2.10 Konten & Benachrichtigungen *(lokal als Mock umgesetzt; echter Sync offen)*
-- **Mock-Accounts:** Lokaler Kontowechsler, Gast-Modus, Rollen (Admin/Mitglied) und persönliche Begrüßung/Filter.
+- **Personen:** „Wer wohnt hier?“ mit Wechseln, Hinzufügen und Umbenennen, dazu persönliche Begrüßung/Filter.
 - **Benachrichtigungs-Center:** Glocke im Header mit Ungelesen-Badge und automatischen Meldungen bei Budget-Überschreitungen, Sparzielen, Aufgaben, Schachzügen, Terminen, Unwetterwarnungen und Backup-Importen.
 
 ---

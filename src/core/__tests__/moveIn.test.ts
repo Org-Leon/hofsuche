@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getActiveAccountName } from '../account';
 import { db } from '../db';
-import { findHousehold, settleIn } from '../moveIn';
+import { addPerson, findHousehold, renamePerson, settleIn } from '../moveIn';
 
 describe('Einziehen', () => {
   beforeEach(async () => {
@@ -34,5 +35,22 @@ describe('Einziehen', () => {
   it('sucht ohne Server vergeblich, ohne etwas anzulegen', async () => {
     await findHousehold();
     expect(await names()).toEqual([]);
+  });
+
+  it('fügt später jemanden hinzu, ohne die angemeldete Person zu wechseln', async () => {
+    await settleIn('Toni', ['Toni']);
+    expect((await addPerson(' Sascha '))?.id).toBe('person-sascha');
+    expect(await addPerson('sascha')).toBeNull();
+    expect(await names()).toEqual(['Sascha', 'Toni']);
+    expect(getActiveAccountName()).toBe('Toni');
+  });
+
+  it('benennt um, ohne Personen zu verwechseln', async () => {
+    await settleIn('Toni', ['Toni', 'Sasha']);
+    expect(await renamePerson('person-sasha', 'Toni')).toBe(false);
+    expect(await renamePerson('person-sasha', 'Sascha')).toBe(true);
+    // Der alte Name ist wieder frei und überschreibt niemanden
+    await addPerson('Sasha');
+    expect(await names()).toEqual(['Sascha', 'Sasha', 'Toni']);
   });
 });

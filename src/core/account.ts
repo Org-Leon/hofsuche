@@ -165,13 +165,15 @@ export function syncAccountsWithMembers(members: readonly HouseholdMember[]): vo
       members.find((m) => m.id === acc.memberId) ??
       members.find((m) => m.name.toLocaleLowerCase('de') === acc.name.toLocaleLowerCase('de'));
     if (!match) return acc;
-    if (acc.memberId === match.id && acc.tone === match.tone && acc.initials === match.initials) {
+    if (acc.memberId === match.id && acc.name === match.name && acc.tone === match.tone && acc.initials === match.initials) {
       return acc;
     }
     changed = true;
     return {
       ...acc,
       memberId: match.id,
+      // Umbenennungen von anderen Geräten übernehmen
+      name: match.name,
       tone: match.tone,
       initials: match.initials,
     };

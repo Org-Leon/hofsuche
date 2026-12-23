@@ -4962,12 +4962,6 @@ code {
   gap: 8px;
 }
 
-.account-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .account-card {
   width: 100%;
   display: flex;
@@ -5008,68 +5002,49 @@ code {
   flex-shrink: 0;
 }
 
-.account-card-info {
+.people-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people-list li,
+.people-edit {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.people-list li {
+  align-items: center;
+}
+
+.people-edit {
   flex: 1;
 }
 
-.account-card-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.94rem;
+.people-edit .field,
+.people-edit > .input {
+  flex: 1;
+  min-width: 0;
 }
 
-.account-card-email {
-  font-size: 0.8rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.people-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.account-modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 6px;
-  border-top: 1.5px solid var(--line);
-}
-
-.account-settings-current {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.account-tone-picker {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 42px;
-}
-
-.account-tone-swatch {
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  border: 2px solid var(--contour);
-  cursor: pointer;
-  padding: 0;
-  transition: transform 0.12s ease;
-}
-
-.account-tone-swatch.is-selected {
-  box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 5px var(--contour);
-  transform: scale(1.06);
+.people-pick {
+  color: var(--muted);
+  font-size: 0.86rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .header-avatar-btn,
-  .account-card,
-  .account-tone-swatch {
+  .account-card {
     transition: none;
   }
 }

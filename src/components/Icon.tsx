@@ -176,6 +176,12 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M9 21v-7h6v7M9 14l6 7M15 14l-6 7" />
     </>
   ),
+  pencil: (
+    <>
+      <path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5Z" />
+      <path d="m14.5 6 3.5 3.5" />
+    </>
+  ),
   undo: (
     <>
       <path d="M4 9h10a6 6 0 0 1 0 12h-4" />

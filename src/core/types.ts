@@ -322,7 +322,8 @@ export type IconName =
   | 'chevronDown'
   | 'star'
   | 'barn'
-  | 'undo';
+  | 'undo'
+  | 'pencil';
 
 export const NAV_SECTION_IDS = ['home', 'daily', 'we', 'money'] as const;
 export type NavSectionId = (typeof NAV_SECTION_IDS)[number];
