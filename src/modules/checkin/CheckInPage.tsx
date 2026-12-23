@@ -7,6 +7,7 @@ import { PersonBadge } from '../../components/PersonBadge';
 import { PushableButton } from '../../components/PushableButton';
 import { RoomObjectArt } from '../../components/room/RoomObjectArt';
 import { EMPTY_ROOM_STATE } from '../../components/room/roomMeta';
+import { cheer } from '../../core/cheer';
 import { planIdea } from '../../core/actions';
 import { addDaysIso, isTaskThisWeek, localDayOf, nextBirthday, nextFreeEvening, suggestSwap } from '../../core/bubbles';
 import { openCapture } from '../../core/captureSheet';
@@ -103,6 +104,7 @@ export function CheckInPage({ onNavigate }: ModulePageProps) {
 
   async function handleFinish(event: MouseEvent<HTMLButtonElement>) {
     launchFullscreenConfetti(event.currentTarget);
+    cheer();
     const now = new Date().toISOString();
     const existing = checkins.find((c) => c.date === today);
     await db.put('checkins', {

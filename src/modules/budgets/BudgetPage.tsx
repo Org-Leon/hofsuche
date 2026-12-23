@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { EmptyState } from '../../components/EmptyState';
 import { Disclosure } from '../../components/Disclosure';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
@@ -287,9 +288,9 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
           {loading ? (
             <div className="muted">Lade Budgets …</div>
           ) : monthlyOverview.items.length === 0 ? (
-            <div className="empty-state">
+            <EmptyState>
               <h3>Noch keine Monatsbudgets angelegt</h3>
-            </div>
+            </EmptyState>
           ) : (
             <div className="budget-wallet-grid">
               {monthlyOverview.items.map((item) => (
@@ -353,9 +354,9 @@ export function BudgetPage({ onNavigate }: ModulePageProps) {
         </div>
         <div className="card-body">
           {projectItems.length === 0 ? (
-            <div className="empty-state">
+            <EmptyState>
               <h3>Noch keine Spartöpfe angelegt</h3>
-            </div>
+            </EmptyState>
           ) : (
             <div className="budget-project-grid">
               {projectItems.map((proj) => (

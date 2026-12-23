@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { EmptyState } from '../../components/EmptyState';
 import { Disclosure } from '../../components/Disclosure';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
@@ -353,11 +354,11 @@ export function IdeasPage() {
 
             <div className="card-body">
               {visibleList.length === 0 ? (
-                <div className="empty-state">
+                <EmptyState>
                   {listTab === 'jar'
                     ? 'Noch keine Zettel im Glas.'
                     : 'Noch keine gezogene Idee abgehakt.'}
-                </div>
+                </EmptyState>
               ) : (
                 <div className="list-stack ideas-list-scroll">
                   {visibleList.map((idea) => {

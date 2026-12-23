@@ -106,6 +106,11 @@ Der Hintergrund ist ein eigenes, entkoppeltes Layer (`z-0`) hinter der App-Shell
 | **Aufklapper (`Disclosure`)** | Ausführliche Formulare und Einstellungen liegen zugeklappt unter dem Inhalt; der Kopf nennt den aktuellen Stand (z. B. `Nur lokal`). |
 | **Rückmeldung (`showToast`)** | Kurzer Satz unten, bei jeder umkehrbaren Aktion mit „Rückgängig“ statt Sicherheitsabfrage davor. |
 | **Begleiter (`CompanionArt`, `ChristmasGarland`)** | Kleine Figuren aus gemeinsamen Bausteinen (`Face`, `Holly`, `Flame`, `Bauble`): dunkle Kontur (`--contour`), Glanz oben links (`--art-shine`), Schatten rechts (`--art-shade`), Farben nur aus der `--art-*`-Palette in `src/styles/companions.css`. Jede Figur hat eine ruhige Eigenbewegung und **eine eigene** Reaktion aufs Antippen. Neue Figuren müssen bei 48 px lesbar bleiben. |
+| **Landschaft (`SceneLandscape`)** | Jede Seite endet auf dem Boden der Szene (`--ground*`): Haus, Bäume, Zaun und die Bewohner. Figuren schweben nie frei im Verlauf, sie stehen, hängen oder fliegen erkennbar. Außer Sicht pausiert alles. |
+| **Seitentitel (`PageCompanion`)** | Überschrift und Figur teilen sich eine Bodenlinie; die Figur steht rechts auf einem kleinen Hügel. |
+| **Leere Liste (`EmptyState`)** | Die schlafende Katze und ein kurzer Satz, was leer ist. |
+| **Mitfreuen (`cheer()`)** | Nach echten Erfolgen (Aufgabe erledigt, Einkauf fertig, Wochenrunde geschafft) hüpfen alle sichtbaren Figuren. Nicht für gewöhnliche Klicks. |
+| **Himmel (`SkyFlyer`)** | Höchstens ein Flieger je Szene, hinter der App, mit langen Pausen dazwischen. |
 | **Hinweis (`HintCard`, `PageCompanion`)** | Der Begleiter der Szene spricht: ein Hinweis, eine Aktion, „Später“. Nie mehrere Hinweise gleichzeitig. |
 | **Zimmer (`components/room/`)** | Startseite als Bild. Jeder Gegenstand ist ein Bereich, zeigt dessen echten Zustand und trägt ein lesbares Schild. **Mitbewohner** (Katze, Lampe, Uhr, Radio) tragen kein Schild: Sie reagieren auf Antippen, führen aber nirgendwohin. Von selbst bewegt sich nur wenig und langsam; Ton gibt es nur nach einem Tipp. |
 | **Geschenk (`components/gift/`)** | Vollbild in der aktuellen Szene. Jede Schicht ist ein Rätsel im gemeinsamen Rahmen (`GameFrame`): Titel, eine Zeile Regel, Stand, Tipp. Nie eine Sackgasse, per Tastatur spielbar. |

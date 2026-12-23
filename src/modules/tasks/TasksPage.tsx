@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { EmptyState } from '../../components/EmptyState';
 import { Disclosure } from '../../components/Disclosure';
 import { Icon } from '../../components/Icon';
 import { PageCompanion } from '../../components/PageCompanion';
@@ -7,6 +8,7 @@ import { PersonBadge } from '../../components/PersonBadge';
 import { PushableButton } from '../../components/PushableButton';
 import { QuickAdd } from '../../components/QuickAdd';
 import { completeTask, reopenTask } from '../../core/actions';
+import { cheer } from '../../core/cheer';
 import { addDaysIso, localDayOf, matchResponsibility } from '../../core/bubbles';
 import { formatShortDay, todayIso } from '../../core/format';
 import { useHousehold } from '../../core/household';
@@ -128,6 +130,7 @@ export function TasksPage() {
 
   async function handleComplete(task: HouseholdTask) {
     const { undo, nextDate } = await completeTask(task, me?.id ?? null);
+    cheer();
     showToast({
       text: nextDate
         ? `Erledigt. „${task.title}“ kommt ${formatShortDay(nextDate, today)} wieder.`
@@ -327,9 +330,9 @@ export function TasksPage() {
         <div className="card muted">Lade Aufgaben …</div>
       ) : view === 'done' ? (
         doneEntries.length === 0 ? (
-          <div className="empty-state">
+          <EmptyState>
             <h2>Noch nichts erledigt</h2>
-          </div>
+          </EmptyState>
         ) : (
           <ul className="card day-list" aria-label="Erledigte Aufgaben">
             {doneEntries.map((entry) => {
@@ -355,9 +358,9 @@ export function TasksPage() {
           </ul>
         )
       ) : groups.length === 0 ? (
-        <div className="empty-state">
+        <EmptyState>
           <h2>Keine offenen Aufgaben</h2>
-        </div>
+        </EmptyState>
       ) : (
         groups.map((group) => (
           <section key={group.label} className="stack-sm" aria-label={group.label}>

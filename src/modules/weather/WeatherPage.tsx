@@ -127,7 +127,7 @@ export function WeatherPage() {
       <header className="page-header">
         <div className="page-title-row">
           <h1>Wetter</h1>
-          <SceneCompanionSlot slot="overviewHeader" size="md" />
+          <span className="page-companion"><SceneCompanionSlot slot="overviewHeader" size="md" placement="title" /></span>
         </div>
         <PushableButton
           id="btn-refresh-weather"

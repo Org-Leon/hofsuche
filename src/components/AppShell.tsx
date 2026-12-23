@@ -14,6 +14,7 @@ import { ChristmasGarland } from './ChristmasGarland';
 import { Icon } from './Icon';
 import { NotificationModal } from './NotificationModal';
 import { PushableButton } from './PushableButton';
+import { SceneLandscape } from './SceneLandscape';
 import { SkyBackdrop } from './SkyBackdrop';
 
 interface AppShellProps {
@@ -191,7 +192,7 @@ export function AppShell({
 
           {/* Schwebende helle App-Fläche mit natürlich verteilten Umgebungs-Begleitern */}
           <div className="ambient-stage">
-            <AmbientLedge scene={sky.resolved} position="top" calm={sky.calmBackdrop} />
+            <AmbientLedge scene={sky.resolved} calm={sky.calmBackdrop} />
 
             <main
               className={`app-sheet ${sky.resolved === 'christmas' ? 'has-garland' : ''}`}
@@ -253,9 +254,10 @@ export function AppShell({
               {children}
             </main>
 
-            <AmbientLedge scene={sky.resolved} position="bottom" calm={sky.calmBackdrop} />
           </div>
         </div>
+
+        <SceneLandscape key={sky.resolved} scene={sky.resolved} calm={sky.calmBackdrop} />
       </div>
 
       {/* Mobile Bottom-Navigation: zwei Bereiche, „Abladen“, zwei Bereiche */}

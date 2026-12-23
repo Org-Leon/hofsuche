@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { onCheer } from '../core/cheer';
 import { launchFullscreenConfetti } from './AmbientConfetti';
 import { CompanionArt } from './CompanionArt';
 import type { CompanionId } from './CompanionArt';
@@ -28,6 +29,11 @@ const COMPANION_LABELS: Record<CompanionId, string> = {
   cake: 'Geburtstagstorte',
   partyHat: 'Partyhut',
   starSpark: 'Glücksstern',
+  penguin: 'Pinguin',
+  bee: 'Biene',
+  frog: 'Frosch',
+  hedgehog: 'Igel',
+  mouse: 'Maus',
 };
 
 interface BurstOptions {
@@ -136,6 +142,25 @@ export function AmbientCompanion({ id, calm }: AmbientCompanionProps) {
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
   }, []);
+
+  // Wird irgendwo etwas abgehakt, hüpfen alle sichtbaren Begleiter mit
+  useEffect(() => {
+    if (calm) return;
+    return onCheer(() => {
+      const host = hostRef.current;
+      if (!host || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      host.animate(
+        [
+          { transform: 'none' },
+          { transform: 'translateY(3px) scale(1.08, 0.88)', offset: 0.15 },
+          { transform: 'translateY(-16px) scale(0.94, 1.08) rotate(-5deg)', offset: 0.45 },
+          { transform: 'translateY(2px) scale(1.05, 0.94)', offset: 0.75 },
+          { transform: 'none' },
+        ],
+        { duration: 620, delay: Math.random() * 260, iterations: 2, easing: 'ease-in-out' },
+      );
+    });
+  }, [calm]);
 
   function clearTimers() {
     if (timerRef.current !== null) {
@@ -576,7 +601,7 @@ export function AmbientCompanion({ id, calm }: AmbientCompanionProps) {
     void hostEl.offsetWidth;
     hostEl.classList.add('pop-now');
 
-    if (id === 'balloons' || id === 'cake' || id === 'partyHat' || id === 'starSpark') {
+    if (id === 'balloons' || id === 'cake' || id === 'partyHat' || id === 'starSpark' || id === 'mouse') {
       launchFullscreenConfetti(hostEl, ['#e84c7c', '#15a68a', '#ffd447', '#38a3eb', '#ff9c70']);
     } else if (id === 'rubberDuck' || id === 'umbrella' || id === 'rainCloud') {
       spawnLocalBurst(hostEl, {

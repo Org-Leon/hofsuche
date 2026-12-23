@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { EmptyState } from '../../components/EmptyState';
 import { Disclosure } from '../../components/Disclosure';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
 import { PageCompanion } from '../../components/PageCompanion';
 import { QuickAdd } from '../../components/QuickAdd';
+import { cheer } from '../../core/cheer';
 import { openCapture } from '../../core/captureSheet';
 import { pushNotification } from '../../core/notifications';
 import { showToast } from '../../core/toast';
@@ -334,7 +336,11 @@ export function ShoppingPage() {
         key={item.id}
         item={item}
         customStores={customStores}
-        onToggle={() => void update(item.id, { checked: !item.checked })}
+        onToggle={() => {
+          // Letzter offener Artikel: Einkauf geschafft
+          if (!item.checked && items.filter((other) => !other.checked).length === 1) cheer();
+          void update(item.id, { checked: !item.checked });
+        }}
         onToggleBio={() => void update(item.id, { bio: !item.bio })}
         onStoreChange={(store) => void update(item.id, { store: normalizeStoreValue(store) })}
         onRemove={() => void remove(item.id)}
@@ -440,7 +446,7 @@ export function ShoppingPage() {
         {loading ? (
           <div className="card muted">Lade Einkaufsliste …</div>
         ) : visibleItems.length === 0 ? (
-          <div className="empty-state">
+          <EmptyState>
             <h3>
               {activeBioOnly
                 ? 'Keine Bio-Artikel in dieser Ansicht'
@@ -448,7 +454,7 @@ export function ShoppingPage() {
                   ? 'Einkaufsliste ist leer'
                   : `Nichts für ${formatStoreLabel(storeStats.find((s) => s.key === activeStoreFilter)?.value)}`}
             </h3>
-          </div>
+          </EmptyState>
         ) : showGroups ? (
           <div className="store-groups">
             {groups.map((group) => (

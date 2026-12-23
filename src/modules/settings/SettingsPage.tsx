@@ -162,7 +162,7 @@ export function SettingsPage() {
       <header className="page-header">
         <div className="page-title-row">
           <h1>Einstellungen</h1>
-          <SceneCompanionSlot slot="settingsHeader" size="md" />
+          <span className="page-companion"><SceneCompanionSlot slot="settingsHeader" size="md" placement="title" /></span>
         </div>
       </header>
 

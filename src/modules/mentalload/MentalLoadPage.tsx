@@ -7,6 +7,7 @@ import { PersonBadge } from '../../components/PersonBadge';
 import { PushableButton } from '../../components/PushableButton';
 import { QuickAdd } from '../../components/QuickAdd';
 import { completeTask } from '../../core/actions';
+import { cheer } from '../../core/cheer';
 import { suggestSwap } from '../../core/bubbles';
 import type { BubbleItem } from '../../core/bubbles';
 import { formatShortDay } from '../../core/format';
@@ -101,6 +102,7 @@ export function MentalLoadPage({ onNavigate }: ModulePageProps) {
     const task = tasks.find((t) => t.id === item.id);
     if (!task) return;
     const { undo } = await completeTask(task, me?.id ?? null);
+    cheer();
     showToast({ text: `Erledigt: ${task.title}`, actionLabel: 'Rückgängig', onAction: () => void undo() });
   }
 

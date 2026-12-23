@@ -10,6 +10,7 @@ import type { RoomObjectId } from '../../components/room/roomMeta';
 import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
 import { needsIdentity, useAccount } from '../../core/account';
 import { completeTask } from '../../core/actions';
+import { cheer } from '../../core/cheer';
 import { createDemoBackup } from '../../core/backup';
 import { addDaysIso, diffDaysIso, nextBirthday } from '../../core/bubbles';
 import { openCapture } from '../../core/captureSheet';
@@ -84,6 +85,7 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
 
   async function handleComplete(task: HouseholdTask) {
     const { undo, nextDate } = await completeTask(task, me?.id ?? null);
+    cheer();
     showToast({
       text: nextDate
         ? `Erledigt. „${task.title}“ kommt ${formatShortDay(nextDate, today)} wieder.`

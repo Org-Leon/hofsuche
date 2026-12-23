@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { EmptyState } from '../../components/EmptyState';
 import { Disclosure } from '../../components/Disclosure';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
@@ -332,9 +333,9 @@ export function FinancePage() {
         {loading ? (
           <div className="card muted">Lade Buchungen …</div>
         ) : filtered.length === 0 ? (
-          <div className="empty-state">
+          <EmptyState>
             <h3>Keine Buchungen in {formatMonthLabel(month)}</h3>
-          </div>
+          </EmptyState>
         ) : (
           <div className="list-stack">
             {filtered.map((tx) => (

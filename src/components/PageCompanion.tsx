@@ -19,7 +19,7 @@ export function PageCompanion({ slot, moduleId }: PageCompanionProps) {
   return (
     <>
       <span className="page-companion" onClickCapture={() => setOpen((prev) => !prev)}>
-        <SceneCompanionSlot slot={slot} size="md" />
+        <SceneCompanionSlot slot={slot} size="md" placement="title" />
         {hint && !open && (
           <span className="page-companion-ping mono">
             <span aria-hidden="true">!</span>

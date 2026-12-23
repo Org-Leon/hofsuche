@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { SkySceneMeta } from '../core/skyScene';
+import { SkyFlyer } from './SkyFlyer';
 
 interface SkyBackdropProps {
   scene: SkySceneMeta;
@@ -184,6 +185,8 @@ export function SkyBackdrop({ scene, calm }: SkyBackdropProps) {
           <ellipse cx="148" cy="195" rx="65" ry="22" fill="#c7dff4" fillOpacity="0.45" />
         </svg>
       </div>
+
+      <SkyFlyer scene={scene.id} />
     </div>
   );
 }

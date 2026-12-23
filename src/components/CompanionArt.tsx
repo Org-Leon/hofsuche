@@ -24,7 +24,13 @@ export type CompanionId =
   | 'balloons'
   | 'cake'
   | 'partyHat'
-  | 'starSpark';
+  | 'starSpark'
+  // Tiere der Landschaft
+  | 'penguin'
+  | 'bee'
+  | 'frog'
+  | 'hedgehog'
+  | 'mouse';
 
 const INK = 'var(--contour)';
 const SHINE = 'var(--art-shine)';
@@ -44,7 +50,7 @@ interface FaceProps {
   mouth?: boolean;
 }
 
-function Face({ x, y, gap = 7, size = 2.7, cheeks = true, laugh = false, mouth = true }: FaceProps) {
+export function Face({ x, y, gap = 7, size = 2.7, cheeks = true, laugh = false, mouth = true }: FaceProps) {
   return (
     <g>
       {cheeks && (
@@ -72,7 +78,7 @@ function Face({ x, y, gap = 7, size = 2.7, cheeks = true, laugh = false, mouth =
 }
 
 /** Stechpalme mit Beeren, Mitte auf 0|0 */
-function Holly({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+export function Holly({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   const leaf = 'M0 0q-1-5-5-4 0-4-5-3-1-3-6-1 1 5 4 5 0 4 5 4 2 3 7-1Z';
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`} stroke={INK} strokeWidth="2" strokeLinejoin="round">
@@ -91,7 +97,7 @@ function Holly({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   );
 }
 
-function Flame({ x, y }: { x: number; y: number }) {
+export function Flame({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <circle className="anim-halo" cy="-9" r="14" fill="var(--art-glow)" />
@@ -852,6 +858,152 @@ function StarSpark() {
   );
 }
 
+/* ---------- Tiere der Landschaft, alle schauen nach rechts ---------- */
+
+function Penguin() {
+  return (
+    <g className="penguin-body">
+      <g className="anim-waddle" strokeLinejoin="round" stroke={INK}>
+        <path d="M30 86q-6 1-7 6h19q1-5-4-7ZM58 86q6 0 8 6H48q0-5 4-7Z" fill="var(--art-orange)" strokeWidth="2.3" />
+        <path className="penguin-wing" d="M26 50Q12 58 11 74q9-1 17-10Z" fill="var(--art-dark)" strokeWidth="2.5" />
+        <path d="M47 16c19 0 27 16 27 38 0 25-10 35-27 35S20 79 20 54c0-22 8-38 27-38Z" fill="var(--art-dark)" strokeWidth="2.8" />
+        <path d="M50 55c12 0 17 7 17 16 0 11-7 16-18 16s-19-5-19-16c0-10 8-16 20-16Z" fill="var(--art-snow)" stroke="none" />
+        <path d="M51 31q5-5 11-2 7 4 7 14 0 11-18 11T33 43q0-10 7-14 6-3 11 2Z" fill="var(--art-snow)" stroke="none" />
+        <path className="penguin-wing penguin-wing-front" d="M69 51q13 7 15 21-10 0-17-9Z" fill="var(--art-dark)" strokeWidth="2.5" />
+        <Face x={51} y={39} gap={7.5} size={2.8} mouth={false} />
+        <path d="M45 43q7-3 13 0-2 6-6.5 6T45 43Z" fill="var(--art-orange)" strokeWidth="2" />
+        <path d="M22 53q26 9 51-1l1 7q-27 9-53 1Z" fill="var(--art-red)" strokeWidth="2.3" />
+        <path d="M30 58l5 18 9-3-4-14Z" fill="var(--art-red)" strokeWidth="2.3" />
+        <path d="M33 68l8-3" stroke="var(--art-snow)" strokeWidth="2.4" />
+        <path d="M24 27Q26 8 47 7t24 19q-24-7-47 1Z" fill="var(--art-green)" strokeWidth="2.6" />
+        <path d="M31 21q5-7 12-8" fill="none" stroke={SHINE} strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M22 30q25-9 51-1l-1-6q-25-8-49 1Z" fill="var(--art-snow)" strokeWidth="2.2" />
+        <circle cx="47" cy="7" r="5" fill="var(--art-snow)" strokeWidth="2.2" />
+      </g>
+    </g>
+  );
+}
+
+function Bee() {
+  return (
+    <g className="bee-body">
+      <g className="anim-bob" strokeLinejoin="round" stroke={INK}>
+        <g fill="var(--art-blue-light)" strokeWidth="2.2">
+          <path className="bee-wing" d="M46 40Q22 30 26 14q14-7 26 22Z" />
+          <path className="bee-wing bee-wing-2" d="M50 38Q42 12 58 8q14 6 0 30Z" />
+        </g>
+        <path d="M15 56l-9 2 10 5Z" fill={INK} strokeWidth="2" />
+        <path d="M14 58q2-20 32-21t36 21q-2 21-34 21T14 58Z" fill="var(--art-gold)" strokeWidth="2.8" />
+        <path d="M26 43q-6 14 0 31l9 3q-7-19 0-38ZM43 37q-6 20 0 42h9q-6-22 0-42Z" fill="var(--art-dark)" stroke="none" />
+        <path d="M80 62q-6 16-32 16-20 0-29-9 36 8 61-7Z" fill={SHADE} stroke="none" />
+        <path d="M66 40q2-9 8-11M73 43q4-7 11-7" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="75" cy="28" r="2.4" fill={INK} stroke="none" />
+        <circle cx="85" cy="36" r="2.4" fill={INK} stroke="none" />
+        <Face x={67} y={54} gap={6} size={2.7} />
+        <path d="M56 43q-3 2-4 6" fill="none" stroke={SHINE} strokeWidth="2.6" strokeLinecap="round" />
+      </g>
+    </g>
+  );
+}
+
+function Frog() {
+  return (
+    <>
+      <ellipse className="frog-puddle" cx="48" cy="90" rx="38" ry="5" fill="var(--art-blue-light)" stroke={INK} strokeWidth="2.2" />
+      <g className="frog-body" strokeLinejoin="round" stroke={INK}>
+        <path d="M22 60Q6 66 9 80q1 7 12 8h12l-3-16ZM74 60q16 6 13 20-1 7-12 8H63l3-16Z" fill="var(--art-green)" strokeWidth="2.6" />
+        <path d="M48 36c20 0 29 14 29 29 0 16-12 23-29 23S19 81 19 65c0-15 9-29 29-29Z" fill="var(--art-green-mid)" strokeWidth="2.8" />
+        <path d="M48 64c12 0 18 5 18 12 0 7-7 11-18 11s-18-4-18-11c0-7 6-12 18-12Z" fill="var(--art-green-light)" stroke="none" />
+        <circle cx="32" cy="34" r="11" fill="var(--art-green-mid)" strokeWidth="2.6" />
+        <circle cx="64" cy="34" r="11" fill="var(--art-green-mid)" strokeWidth="2.6" />
+        <circle cx="33" cy="33" r="6.5" fill="var(--art-snow)" strokeWidth="1.7" />
+        <circle cx="63" cy="33" r="6.5" fill="var(--art-snow)" strokeWidth="1.7" />
+        <g className="anim-blink" fill={INK} stroke="none">
+          <circle cx="34.5" cy="33.5" r="3.4" /><circle cx="64.5" cy="33.5" r="3.4" />
+        </g>
+        <g fill="var(--art-blush)" stroke="none">
+          <ellipse cx="28" cy="54" rx="4" ry="2.5" /><ellipse cx="68" cy="54" rx="4" ry="2.5" />
+        </g>
+        <path d="M32 53q16 13 32 0" fill="none" strokeWidth="2.3" strokeLinecap="round" />
+        <path className="frog-tongue" d="M48 59q18 4 34-16" fill="none" stroke="var(--art-pink)" strokeWidth="4.5" strokeLinecap="round" />
+        <path d="M34 80q-3 7-10 8h17M62 80q3 7 10 8H55" fill="var(--art-green)" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M27 48q3-4 7-5" fill="none" stroke={SHINE} strokeWidth="2.8" strokeLinecap="round" />
+      </g>
+    </>
+  );
+}
+
+/** Stachelkleid: Zacken rund um einen Halbkreis */
+const SPINES = (() => {
+  const points: string[] = [];
+  for (let i = 0; i <= 22; i += 1) {
+    const angle = Math.PI * (1.1 - (i / 22) * 0.98);
+    const radius = i % 2 ? 1 : 1.2;
+    points.push(`${(43 + Math.cos(angle) * 33 * radius).toFixed(1)} ${(76 - Math.sin(angle) * 41 * radius).toFixed(1)}`);
+  }
+  return `M10 86L${points.join('L')}L72 88Z`;
+})();
+
+function Hedgehog() {
+  return (
+    <g className="hedgehog-body" strokeLinejoin="round" stroke={INK}>
+      <g className="anim-waddle">
+        <path d="M24 84h11v8H24ZM56 84h11v8H56Z" fill="var(--art-ginger)" strokeWidth="2.3" />
+        <path d="M56 50q16-2 22 14 10 3 11 9 0 6-8 8-8 6-28 5Z" fill="var(--art-ginger-light)" strokeWidth="2.6" />
+        <path d={SPINES} fill="var(--art-wood)" strokeWidth="2.6" />
+        <path d="M22 66l-5-4M31 55l-4-6M42 50l-1-7M53 51l3-7M27 77l-6-2M36 66l-4-5M46 61l-1-6M56 62l3-5M40 77l-4-5M51 73l-1-6" stroke="var(--art-wood-dark)" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="63" cy="57" r="5.5" fill="var(--art-ginger)" strokeWidth="2.2" />
+        <ellipse cx="88" cy="72" rx="4" ry="3.5" fill={INK} strokeWidth="1" />
+        <ellipse cx="71" cy="77" rx="3.8" ry="2.3" fill="var(--art-blush)" stroke="none" />
+        <g className="anim-blink">
+          <ellipse cx="75" cy="67" rx="2.7" ry="3.3" fill={INK} stroke="none" />
+          <circle cx="76" cy="65.5" r="1" fill="var(--art-snow)" stroke="none" />
+        </g>
+        <path d="M79 79q-3 3-7 2" fill="none" strokeWidth="1.9" strokeLinecap="round" />
+        <g className="hedgehog-apple">
+          <path d="M38 34q-9-1-9-10 1-8 9-6 8-2 9 6 0 9-9 10Z" fill="var(--art-red)" strokeWidth="2.3" />
+          <path d="M38 18q0-5 3-7" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M40 14q5-5 10-2-4 5-10 2Z" fill="var(--art-green-mid)" strokeWidth="1.7" />
+          <path d="M33 25q0-3 2.5-3.5" fill="none" stroke={SHINE} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+function Mouse() {
+  return (
+    <g className="mouse-body" strokeLinejoin="round" stroke={INK}>
+      <path className="mouse-tail" d="M22 84Q4 86 6 70t10-10" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+      <path className="mouse-tail" d="M22 84Q4 86 6 70t10-10" fill="none" stroke="var(--art-pink-light)" strokeWidth="2.4" strokeLinecap="round" />
+      <g className="mouse-balloon">
+        <path d="M78 66Q88 48 80 32" fill="none" strokeWidth="1.9" />
+        <path d="M80 6q10 0 10 11-1 10-10 15-9-5-10-15 0-11 10-11ZM80 31l-3 4h6Z" fill="var(--art-pink)" strokeWidth="2.3" />
+        <path d="M75 16q0-4 3-5.5" fill="none" stroke={SHINE} strokeWidth="2.2" strokeLinecap="round" />
+      </g>
+      <g className="anim-waddle">
+        <path d="M34 88h14v4H32q-1-4 2-4ZM54 88h13q2 0 2 4H54Z" fill="var(--art-pink-light)" strokeWidth="2.1" />
+        <path d="M46 46c18 0 25 14 25 27 0 11-7 17-25 17s-27-5-27-17c0-14 9-27 27-27Z" fill="var(--art-mouse)" strokeWidth="2.7" />
+        <path d="M54 62c9 0 12 6 12 13 0 8-5 12-13 12s-12-5-12-12 4-13 13-13Z" fill="var(--art-snow)" stroke="none" />
+        <circle cx="31" cy="30" r="12" fill="var(--art-mouse)" strokeWidth="2.5" />
+        <circle cx="31" cy="30" r="6.5" fill="var(--art-pink-light)" stroke="none" />
+        <circle cx="62" cy="28" r="11" fill="var(--art-mouse)" strokeWidth="2.5" />
+        <circle cx="62" cy="28" r="6" fill="var(--art-pink-light)" stroke="none" />
+        <path d="M46 26c15 0 24 9 25 20 0 9-10 14-24 14S24 54 24 44c0-10 8-18 22-18Z" fill="var(--art-mouse)" strokeWidth="2.7" />
+        <Face x={50} y={42} gap={7.5} size={2.9} mouth={false} />
+        <ellipse cx="51" cy="49" rx="3.3" ry="2.5" fill="var(--art-pink)" strokeWidth="1.7" />
+        <path d="M51 51.5v2.5M47.5 54q3.5 2.5 7 0" fill="none" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M40 51l-11-1M40 53.5l-10 3M62 51l10-2M62 53.5l9 2" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M36 28L45 5l12 21q-11 5-21 2Z" fill="var(--art-teal)" strokeWidth="2.3" />
+        <path d="M41 17l8-3M39 23l13-4" stroke="var(--art-gold)" strokeWidth="2.8" />
+        <circle cx="45" cy="5" r="3.4" fill="var(--art-gold)" strokeWidth="1.9" />
+        <path d="M66 66q8 3 12-1" fill="none" strokeWidth="7" strokeLinecap="round" />
+        <path d="M66 66q8 3 12-1" fill="none" stroke="var(--art-mouse)" strokeWidth="3" strokeLinecap="round" />
+      </g>
+    </g>
+  );
+}
+
 const ART: Record<Exclude<CompanionId, 'gingerbread'>, () => ReactNode> = {
   xmasTree: XmasTree,
   snowman: Snowman,
@@ -876,6 +1028,11 @@ const ART: Record<Exclude<CompanionId, 'gingerbread'>, () => ReactNode> = {
   cake: Cake,
   partyHat: PartyHat,
   starSpark: StarSpark,
+  penguin: Penguin,
+  bee: Bee,
+  frog: Frog,
+  hedgehog: Hedgehog,
+  mouse: Mouse,
 };
 
 export function CompanionArt({ id, maskId }: { id: CompanionId; maskId: string }) {
