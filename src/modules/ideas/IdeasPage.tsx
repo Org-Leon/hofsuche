@@ -1,10 +1,17 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { EmptyState } from '../../components/EmptyState';
+import { Disclosure } from '../../components/Disclosure';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
-import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
+import { PageCompanion } from '../../components/PageCompanion';
 import { useAccount } from '../../core/account';
+import { planIdea } from '../../core/actions';
+import { formatShortDay } from '../../core/format';
+import { nextFreeEvening } from '../../core/bubbles';
+import { useHousehold } from '../../core/household';
 import { pushNotification } from '../../core/notifications';
+import { showToast } from '../../core/toast';
 import { IDEA_CATEGORIES } from '../../core/types';
 import type { IdeaCategory, IdeaItem, IdeaWeather } from '../../core/types';
 import { useCollection } from '../../core/useCollection';
@@ -23,6 +30,8 @@ import type { IdeaWeatherFilter } from './ideaMeta';
 export function IdeasPage() {
   const { items, add, update, remove } = useCollection('ideas');
   const { activeAccount } = useAccount();
+  const { today, events } = useHousehold();
+  const freeDay = useMemo(() => nextFreeEvening(events, today), [events, today]);
   const weather = useWeather();
 
   const fishbowlRef = useRef<FishbowlHandle | null>(null);
@@ -86,20 +95,25 @@ export function IdeasPage() {
     }
   }
 
-  async function handleAcceptOpenIdea() {
+  /** Mit Tag wird der Zettel gleich zum gemeinsamen Abend im Kalender */
+  async function handleAcceptOpenIdea(date: string | null) {
     if (!openIdea) return;
     const accepted = openIdea;
     fishbowlRef.current?.celebrateAccept();
     setOpenIdea(null);
-    await update(accepted.id, {
-      done: true,
-      doneAt: new Date().toISOString(),
+    const undo = date
+      ? await planIdea(accepted, date)
+      : async () => void (await handleReturnDoneIdea(accepted));
+    if (!date) await update(accepted.id, { done: true, doneAt: new Date().toISOString() });
+    showToast({
+      text: date ? `Im Kalender: ${accepted.title}, ${formatShortDay(date, today)}` : `Abgehakt: ${accepted.title}`,
+      actionLabel: 'Rückgängig',
+      onAction: () => void undo(),
     });
-    const catMeta = IDEA_CATEGORY_META[accepted.category];
     void pushNotification({
-      moduleId: 'ideas',
-      title: `Idee gezogen: ${accepted.title}`,
-      detail: `${catMeta.emoji} ${catMeta.label} · ${IDEA_WEATHER_META[accepted.weather].label}`,
+      moduleId: date ? 'calendar' : 'ideas',
+      title: date ? `Verabredung: ${accepted.title}` : `Idee gezogen: ${accepted.title}`,
+      detail: date ? formatShortDay(date, today) : IDEA_CATEGORY_META[accepted.category].label,
       severity: 'ok',
       actorName: activeAccount?.name,
     });
@@ -118,11 +132,8 @@ export function IdeasPage() {
     <div className="stack-md">
       <header className="page-header">
         <div className="page-title-row">
-          <div>
-            <div className="page-eyebrow">Gemeinsam</div>
-            <h1>Ideen-Glas</h1>
-          </div>
-          <SceneCompanionSlot slot="calendarHeader" size="md" />
+          <h1>Ideen-Glas</h1>
+          <PageCompanion slot="calendarHeader" moduleId="ideas" />
         </div>
 
         <div className="toolbar" role="group" aria-label="Wetter-Filter">
@@ -157,9 +168,9 @@ export function IdeasPage() {
 
       <div className="ideas-grid">
         {/* Linke Spalte: 60-FPS-Fishbowl + Aktionen sauber unter dem Glas */}
-        <section className="card card-framed tone-1" aria-label="Fishbowl Ideen-Glas">
+        <section className="card card-framed tone-1" aria-label="Ideen-Glas">
           <div className="card-titlebar">
-            <h2>Fishbowl</h2>
+            <h2>Im Glas</h2>
             <span className="badge badge-tone-1 mono">
               {matchingCount} / {jarIdeas.length} passend
             </span>
@@ -169,7 +180,7 @@ export function IdeasPage() {
             <div className="ideas-bowl-frame">
               {bowlHint && (
                 <div className="ideas-bowl-hint mono" aria-live="polite">
-                  {bowlHint}
+                  {jarIdeas.length === 0 ? 'Noch keine Zettel im Glas' : bowlHint}
                 </div>
               )}
               <FishbowlCanvas
@@ -186,17 +197,31 @@ export function IdeasPage() {
                 <PushableButton
                   id="btn-idea-accept"
                   tone="accent"
-                  onClick={() => void handleAcceptOpenIdea()}
+                  onClick={() => void handleAcceptOpenIdea(freeDay)}
                 >
-                  ✓ Machen wir!
+                  <Icon name="calendar" size={16} />
+                  Einplanen: {formatShortDay(freeDay, today)}
                 </PushableButton>
+                <label className="btn overlay-select">
+                  Anderer Tag
+                  <input
+                    id="idea-plan-date"
+                    type="date"
+                    min={today}
+                    onClick={(e) => e.currentTarget.showPicker?.()}
+                    onChange={(e) => e.target.value && void handleAcceptOpenIdea(e.target.value)}
+                  />
+                </label>
+                <button type="button" className="btn" onClick={() => void handleAcceptOpenIdea(null)}>
+                  Schon gemacht
+                </button>
                 <button
                   type="button"
                   id="btn-idea-put-back"
                   className="btn"
                   onClick={() => fishbowlRef.current?.crumpleBack()}
                 >
-                  ↩ Zurück knüllen
+                  Zurück ins Glas
                 </button>
                 <PushableButton
                   id="btn-idea-draw-again"
@@ -243,74 +268,68 @@ export function IdeasPage() {
 
         {/* Rechte Spalte: Zettel reinwerfen + Zettel-Übersicht */}
         <div className="stack-md">
-          <section className="card card-framed tone-2" aria-label="Neuen Zettel reinwerfen">
-            <div className="card-titlebar">
-              <h2>Zettel reinwerfen</h2>
-              <span className="badge badge-tone-2 mono">knüllt &amp; fällt</span>
-            </div>
-            <div className="card-body">
-              <form className="stack-sm" onSubmit={(e) => void handleAddIdea(e)}>
-                <div className="field">
-                  <label htmlFor="idea-title-input">Idee</label>
-                  <input
-                    id="idea-title-input"
-                    className="input"
-                    type="text"
-                    required
-                    maxLength={70}
-                    placeholder="z. B. Selbstgemachte Ramen kochen"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                  />
-                </div>
+          <Disclosure title="Zettel reinwerfen" tone={2} defaultOpen={items.length === 0}>
+            <form className="stack-sm" onSubmit={(e) => void handleAddIdea(e)}>
+              <div className="field">
+                <label htmlFor="idea-title-input">Idee</label>
+                <input
+                  id="idea-title-input"
+                  className="input"
+                  type="text"
+                  required
+                  maxLength={70}
+                  placeholder="z. B. Selbstgemachte Ramen kochen"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </div>
 
-                <div className="field">
-                  <label>Kategorie</label>
-                  <div className="toolbar" role="group" aria-label="Kategorie wählen">
-                    {IDEA_CATEGORIES.map((catId) => {
-                      const meta = IDEA_CATEGORY_META[catId];
-                      return (
-                        <button
-                          key={catId}
-                          type="button"
-                          className="chip"
-                          aria-pressed={category === catId}
-                          onClick={() => setCategory(catId)}
-                        >
-                          {meta.emoji} {meta.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+              <div className="field">
+                <label>Kategorie</label>
+                <div className="toolbar" role="group" aria-label="Kategorie wählen">
+                  {IDEA_CATEGORIES.map((catId) => {
+                    const meta = IDEA_CATEGORY_META[catId];
+                    return (
+                      <button
+                        key={catId}
+                        type="button"
+                        className="chip"
+                        aria-pressed={category === catId}
+                        onClick={() => setCategory(catId)}
+                      >
+                        {meta.emoji} {meta.label}
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                <div className="field">
-                  <label>Wetter</label>
-                  <div className="toolbar" role="group" aria-label="Wetter-Eignung wählen">
-                    {(['any', 'indoor', 'outdoor'] as const).map((w) => {
-                      const meta = IDEA_WEATHER_META[w];
-                      return (
-                        <button
-                          key={w}
-                          type="button"
-                          className="chip"
-                          aria-pressed={ideaWeather === w}
-                          onClick={() => setIdeaWeather(w)}
-                        >
-                          {meta.emoji} {meta.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+              <div className="field">
+                <label>Wetter</label>
+                <div className="toolbar" role="group" aria-label="Wetter-Eignung wählen">
+                  {(['any', 'indoor', 'outdoor'] as const).map((w) => {
+                    const meta = IDEA_WEATHER_META[w];
+                    return (
+                      <button
+                        key={w}
+                        type="button"
+                        className="chip"
+                        aria-pressed={ideaWeather === w}
+                        onClick={() => setIdeaWeather(w)}
+                      >
+                        {meta.emoji} {meta.label}
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                <PushableButton type="submit" id="btn-add-idea" fullWidth>
-                  <Icon name="plus" size={16} />
-                  Knüllen &amp; reinwerfen
-                </PushableButton>
-              </form>
-            </div>
-          </section>
+              <PushableButton type="submit" id="btn-add-idea" fullWidth>
+                <Icon name="plus" size={16} />
+                Knüllen &amp; reinwerfen
+              </PushableButton>
+            </form>
+          </Disclosure>
 
           <section className="card card-framed tone-3" aria-label="Zettel-Liste">
             <div className="card-titlebar">
@@ -335,11 +354,11 @@ export function IdeasPage() {
 
             <div className="card-body">
               {visibleList.length === 0 ? (
-                <div className="empty-state">
+                <EmptyState>
                   {listTab === 'jar'
                     ? 'Noch keine Zettel im Glas.'
                     : 'Noch keine gezogene Idee abgehakt.'}
-                </div>
+                </EmptyState>
               ) : (
                 <div className="list-stack ideas-list-scroll">
                   {visibleList.map((idea) => {
@@ -368,7 +387,7 @@ export function IdeasPage() {
                               title="Zurück ins Glas knüllen"
                               onClick={() => void handleReturnDoneIdea(idea)}
                             >
-                              ↩ Ins Glas
+                              Ins Glas
                             </button>
                           )}
                           <button

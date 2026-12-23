@@ -1,7 +1,8 @@
 import { useSkyScene } from '../core/skyScene';
 import type { ResolvedSkyScene } from '../core/skyScene';
 import { AmbientCompanion } from './AmbientCompanion';
-import type { CompanionId } from './AmbientCompanion';
+import type { CompanionId } from './CompanionArt';
+import { MoundArt } from './LandscapeArt';
 
 export type CompanionSlotId =
   | 'overviewHeader'
@@ -63,7 +64,8 @@ const SLOT_MAP: Record<ResolvedSkyScene, Record<CompanionSlotId, CompanionId>> =
 interface SceneCompanionSlotProps {
   slot: CompanionSlotId;
   size?: 'sm' | 'md';
-  placement?: 'inline' | 'card-corner';
+  /** „title“: steht auf einem kleinen Stück Boden neben der Überschrift */
+  placement?: 'inline' | 'title';
 }
 
 export function SceneCompanionSlot({
@@ -76,6 +78,7 @@ export function SceneCompanionSlot({
 
   return (
     <span className={`companion-slot companion-slot-${placement} companion-size-${size}`}>
+      {placement === 'title' && <MoundArt scene={resolved} />}
       <AmbientCompanion key={`${resolved}-${slot}-${companionId}`} id={companionId} calm={calmBackdrop} />
     </span>
   );

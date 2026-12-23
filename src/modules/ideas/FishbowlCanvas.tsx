@@ -577,14 +577,12 @@ export const FishbowlCanvas = forwardRef<FishbowlHandle, FishbowlCanvasProps>(
               ? 'Loslassen → fällt zurück ins Glas'
               : 'Ins Glas ziehen zum Zurückknüllen';
         } else if (sim.slips.some((s) => s.state === 'open')) {
-          hint = 'Zettel packen & zurück ins Glas ziehen';
+          hint = 'Zurück ins Glas ziehen';
         } else if (sim.grabbedSlip) {
           hint =
             sim.grabbedSlip.y < sim.bowl.rimY + 14
               ? 'Loslassen zum Entknüllen'
               : 'Über den Glasrand ziehen';
-        } else if (sim.slips.length === 0) {
-          hint = 'Noch keine Zettel im Glas';
         }
 
         if (hint !== sim.lastHint) {

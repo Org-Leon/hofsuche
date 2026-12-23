@@ -104,6 +104,37 @@ function writeStoredState(state: StoredAccountState): void {
   }
 }
 
+/** Merkt sich bis zur Antwort, dass dieses Gerät noch niemandem zugeordnet ist */
+const IDENTITY_KEY = 'haushaltsplaner.identity';
+
+function markFreshDevice(): void {
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === null && localStorage.getItem(IDENTITY_KEY) === null) {
+      localStorage.setItem(IDENTITY_KEY, 'offen');
+    }
+  } catch {
+    // Ohne Speicher gibt es nichts zu merken
+  }
+}
+markFreshDevice();
+
+/** true, solange auf einem neuen Gerät niemand „Wer bist du?“ beantwortet hat */
+export function needsIdentity(): boolean {
+  try {
+    return localStorage.getItem(IDENTITY_KEY) === 'offen';
+  } catch {
+    return false;
+  }
+}
+
+function confirmIdentity(): void {
+  try {
+    localStorage.setItem(IDENTITY_KEY, 'geklärt');
+  } catch {
+    // ignorieren falls Speicher gesperrt
+  }
+}
+
 let sharedState: StoredAccountState = readStoredState();
 const listeners = new Set<() => void>();
 
@@ -173,6 +204,29 @@ export function syncAccountsWithMembers(members: readonly HouseholdMember[]): vo
   if (changed) {
     commitState({ ...sharedState, accounts: nextAccounts });
   }
+}
+
+/** Setzt die Konten auf genau diese Haushaltsmitglieder und meldet eine Person an */
+export function adoptMembers(members: readonly HouseholdMember[], activeName: string): void {
+  confirmIdentity();
+  const nowIso = new Date().toISOString();
+  const key = (name: string) => name.trim().toLocaleLowerCase('de');
+  const accounts = members.map((member, index): MockAccount => {
+    const known = sharedState.accounts.find((account) => key(account.name) === key(member.name));
+    return {
+      id: known?.id ?? `mock-member-${member.id}`,
+      memberId: member.id,
+      name: member.name,
+      initials: member.initials,
+      email: known?.email ?? buildMockEmail(member.name),
+      role: known?.role ?? (index === 0 ? 'admin' : 'member'),
+      tone: member.tone,
+      createdAt: known?.createdAt ?? nowIso,
+      lastLoginAt: nowIso,
+    };
+  });
+  const active = accounts.find((account) => key(account.name) === key(activeName)) ?? accounts[0];
+  if (active) commitState({ accounts, activeAccountId: active.id, signedOut: false });
 }
 
 export interface CreateMockAccountInput {
@@ -263,6 +317,7 @@ export function useAccount(): AccountHookState {
     const nowIso = new Date().toISOString();
     const target = sharedState.accounts.find((a) => a.id === accountId);
     if (!target) return;
+    confirmIdentity();
     commitState({
       accounts: sharedState.accounts.map((a) =>
         a.id === accountId ? { ...a, lastLoginAt: nowIso } : a,
@@ -274,11 +329,13 @@ export function useAccount(): AccountHookState {
 
   const signInWithEmail = useCallback((email: string) => {
     const { nextState, account, created } = resolveMockSignIn(sharedState, email);
+    confirmIdentity();
     commitState(nextState);
     return { account, created };
   }, []);
 
   const createAccount = useCallback(async (input: CreateMockAccountInput) => {
+    confirmIdentity();
     const name = input.name.trim();
     const nowIso = new Date().toISOString();
     const tone: PersonTone = input.tone ?? PERSON_TONES[sharedState.accounts.length % PERSON_TONES.length];

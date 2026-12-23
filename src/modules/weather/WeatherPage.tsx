@@ -126,11 +126,8 @@ export function WeatherPage() {
     <div className="stack-md">
       <header className="page-header">
         <div className="page-title-row">
-          <div>
-            <div className="page-eyebrow">Bright Sky · DWD</div>
-            <h1>Wetter</h1>
-          </div>
-          <SceneCompanionSlot slot="overviewHeader" size="md" />
+          <h1>Wetter</h1>
+          <span className="page-companion"><SceneCompanionSlot slot="overviewHeader" size="md" placement="title" /></span>
         </div>
         <PushableButton
           id="btn-refresh-weather"
@@ -159,7 +156,7 @@ export function WeatherPage() {
               ? ` · ${weather.location.region}`
               : ''}
           </h2>
-          <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+          <span className="mono" style={{ fontSize: '0.8rem', fontWeight: 700 }}>
             {snapshot
               ? `${weather.isStale ? 'Cache · ' : ''}${formatTimeShort(snapshot.fetchedAt)} Uhr`
               : 'Lade …'}
@@ -267,7 +264,7 @@ export function WeatherPage() {
         <section className="card card-framed tone-2" aria-label="24-Stunden-Verlauf">
           <div className="card-titlebar">
             <h2>Nächste 24 Stunden</h2>
-            <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+            <span className="mono" style={{ fontSize: '0.8rem', fontWeight: 700 }}>
               Stündlich
             </span>
           </div>
@@ -301,7 +298,7 @@ export function WeatherPage() {
         <section className="card card-framed tone-3" aria-label="Mehrtages-Vorschau">
           <div className="card-titlebar">
             <h2>{snapshot.daily.length}-Tage-Vorschau</h2>
-            <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+            <span className="mono" style={{ fontSize: '0.8rem', fontWeight: 700 }}>
               {formatTemperature(weekRange.min)} bis {formatTemperature(weekRange.max)}
             </span>
           </div>

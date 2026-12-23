@@ -7,8 +7,8 @@ export const weatherModule: AppModule = {
   shortTitle: 'Wetter',
   description: 'DWD-Live-Wetter, 24h- & Mehrtages-Vorschau, Warnungen und dynamischer Himmel.',
   icon: 'cloudSun',
-  order: 6,
+  order: 9,
   navGroup: 'main',
-  navSection: 'start',
+  navSection: 'home',
   component: WeatherPage,
 };

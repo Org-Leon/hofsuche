@@ -3,13 +3,13 @@ import { MentalLoadPage } from './MentalLoadPage';
 
 export const mentalLoadModule: AppModule = {
   id: 'mentalload',
-  title: 'Mental Load',
-  shortTitle: 'Mental Load',
-  description: 'Zuständigkeiten, Personen-Profile und interaktive Mental-Load-Blasen.',
-  icon: 'bubbles',
+  title: 'Balance',
+  shortTitle: 'Balance',
+  description: 'Lebende Mental-Load-Blasen: wer trägt was im Kopf, wer macht es.',
+  icon: 'scale',
   order: 4,
   navGroup: 'main',
-  navSection: 'tasks',
+  navSection: 'we',
   stores: ['members', 'responsibilities'],
   component: MentalLoadPage,
 };

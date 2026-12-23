@@ -9,7 +9,7 @@ export const shoppingModule: AppModule = {
   icon: 'cart',
   order: 2,
   navGroup: 'main',
-  navSection: 'shopping',
+  navSection: 'daily',
   stores: ['shoppingItems'],
   component: ShoppingPage,
 };

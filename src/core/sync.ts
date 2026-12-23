@@ -374,6 +374,22 @@ class HomeServerSyncController {
     return data;
   }
 
+  /**
+   * Schaltet den Sync ein, wenn die App direkt von einem offenen Home-Server geladen wurde.
+   * Geschützte Server brauchen weiterhin das Haushalts-Token aus den Einstellungen.
+   */
+  async connectSameOrigin(): Promise<boolean> {
+    if (this.config.enabled) return true;
+    try {
+      await this.testConnection('', '');
+    } catch {
+      return false;
+    }
+    this.updateConfig({ enabled: true, serverUrl: '', token: '' });
+    await this.syncNow();
+    return true;
+  }
+
   async syncNow(): Promise<void> {
     if (!this.config.enabled) return;
     if (this.syncingPromise) return this.syncingPromise;

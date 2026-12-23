@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { EmptyState } from '../../components/EmptyState';
+import { Disclosure } from '../../components/Disclosure';
 import { Icon } from '../../components/Icon';
 import { PushableButton } from '../../components/PushableButton';
-import { SceneCompanionSlot } from '../../components/SceneCompanionSlot';
-import { db } from '../../core/db';
+import { PageCompanion } from '../../components/PageCompanion';
+import { warnIfBudgetExceeded } from '../../core/actions';
 import {
   currentMonthIso,
   formatCurrency,
@@ -15,7 +17,6 @@ import {
 import { pushNotification } from '../../core/notifications';
 import { useCollection } from '../../core/useCollection';
 import type { TransactionType } from '../../core/types';
-import { computeMonthlyBudgetStatus } from '../budgets/budgetMath';
 
 const EXPENSE_CATEGORIES = [
   'Wohnen',
@@ -80,25 +81,7 @@ export function FinancePage() {
       });
     }
 
-    // Automatische Warnung, falls durch diese Ausgabe ein Monatsbudget überschritten wird
-    if (type === 'expense') {
-      const txMonth = cleanDate.slice(0, 7);
-      const allBudgets = await db.getAll('budgets');
-      const matching = allBudgets.filter((b) => b.kind === 'monthly' && b.category === category);
-      const updatedTxList = [...items, created];
-      for (const pot of matching) {
-        const status = computeMonthlyBudgetStatus(pot, updatedTxList, txMonth);
-        if (status.state === 'over') {
-          void pushNotification({
-            moduleId: 'budgets',
-            title: `Budget „${pot.title}“ überschritten`,
-            detail: `${formatCurrency(status.spent)} von ${formatCurrency(pot.limit)} (${formatMonthLabel(txMonth)})`,
-            severity: 'warn',
-            dedupeKey: `budget-over:${pot.id}:${txMonth}`,
-          });
-        }
-      }
-    }
+    void warnIfBudgetExceeded(created);
 
     setTitle('');
     setAmountInput('');
@@ -148,11 +131,8 @@ export function FinancePage() {
     <div className="stack-md">
       <header className="page-header">
         <div className="page-title-row">
-          <div>
-            <div className="page-eyebrow">Finanzen</div>
-            <h1>Haushaltsbuch</h1>
-          </div>
-          <SceneCompanionSlot slot="financeHeader" size="md" />
+          <h1>Haushaltsbuch</h1>
+          <PageCompanion slot="financeHeader" moduleId="finance" />
         </div>
 
         <div className="month-nav" aria-label="Monatsauswahl">
@@ -195,9 +175,8 @@ export function FinancePage() {
         </div>
       </section>
 
-      <section className="card card-framed tone-1" aria-label="Neue Buchung">
-        <div className="card-titlebar">
-          <h2>Buchung hinzufügen</h2>
+      <Disclosure title="Buchung hinzufügen" tone={1}>
+        <div className="stack-sm">
           <div className="segmented" role="group" aria-label="Buchungstyp">
             <button
               type="button"
@@ -214,9 +193,6 @@ export function FinancePage() {
               Einnahme
             </button>
           </div>
-        </div>
-
-        <div className="card-body">
           <form className="form-grid" onSubmit={(e) => void handleSubmit(e)}>
             <div className="field">
               <label htmlFor="tx-title">Bezeichnung</label>
@@ -293,7 +269,7 @@ export function FinancePage() {
             </div>
           </form>
         </div>
-      </section>
+      </Disclosure>
 
       {categoryBreakdown.length > 0 && (
         <section className="card card-framed tone-2" aria-label="Ausgaben nach Kategorie">
@@ -357,10 +333,9 @@ export function FinancePage() {
         {loading ? (
           <div className="card muted">Lade Buchungen …</div>
         ) : filtered.length === 0 ? (
-          <div className="empty-state">
+          <EmptyState>
             <h3>Keine Buchungen in {formatMonthLabel(month)}</h3>
-            <p>Lege oben eine erste Einnahme oder Ausgabe für diesen Monat an.</p>
-          </div>
+          </EmptyState>
         ) : (
           <div className="list-stack">
             {filtered.map((tx) => (

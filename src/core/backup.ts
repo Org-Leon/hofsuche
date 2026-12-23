@@ -1,3 +1,4 @@
+import { addDaysIso } from './bubbles';
 import { DB_SCHEMA_VERSION } from './db';
 import { createId, currentMonthIso, todayIso } from './format';
 import { STORE_NAMES } from './types';
@@ -7,6 +8,8 @@ import type {
   BudgetPot,
   CalendarEvent,
   ChessGameRecord,
+  DoneLogEntry,
+  FridgeNote,
   HouseholdMember,
   HouseholdTask,
   IdeaItem,
@@ -196,8 +199,8 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       title: 'Blumen gießen',
       area: 'Wohnzimmer',
       frequency: 'weekly',
-      dueDate: today,
-      done: true,
+      dueDate: addDaysIso(today, 6),
+      done: false,
       lastCompletedAt: isoNow,
       assigneeId: miraId,
       createdAt: isoNow,
@@ -629,6 +632,24 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
     },
   ];
 
+  const notes: FridgeNote[] = [
+    { text: 'Hannah wegen Silvester fragen', authorName: 'Mira' },
+    { text: 'Paketbox klemmt', authorName: 'Leon' },
+  ].map((note) => ({ id: createId(), ...note, createdAt: isoNow, updatedAt: isoNow }));
+
+  const doneLog: DoneLogEntry[] = [
+    { title: 'Blumen gießen', area: 'Wohnzimmer', memberId: miraId, daysAgo: 0 },
+    { title: 'Weihnachtspost verschickt', area: 'Allgemein', memberId: miraId, daysAgo: 2 },
+    { title: 'Getränkekisten geholt', area: 'Küche', memberId: leonId, daysAgo: 3 },
+  ].map(({ daysAgo, ...entry }) => ({
+    id: createId(),
+    taskId: createId(),
+    ...entry,
+    doneAt: new Date(now.getTime() - daysAgo * 86_400_000).toISOString(),
+    createdAt: isoNow,
+    updatedAt: isoNow,
+  }));
+
   return {
     app: 'haushaltsplaner',
     schemaVersion: DB_SCHEMA_VERSION,
@@ -644,6 +665,8 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       chessGames,
       notifications,
       ideas,
+      notes,
+      doneLog,
     },
   };
 }

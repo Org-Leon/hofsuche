@@ -9,7 +9,7 @@ export const chessModule: AppModule = {
   icon: 'chess',
   order: 7,
   navGroup: 'main',
-  navSection: 'start',
+  navSection: 'we',
   stores: ['chessGames', 'members'],
   component: ChessPage,
 };

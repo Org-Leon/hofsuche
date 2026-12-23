@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
-import type { PersonTone, Responsibility } from '../../core/types';
-import type { PersonGroupSummary } from './bubbleLayout';
+import type { PersonTone } from '../../core/types';
+import type { LoadBearing, PersonGroupSummary } from './bubbleLayout';
 
 interface MentalLoadBubblesProps {
-  responsibilities: readonly Responsibility[];
+  responsibilities: readonly LoadBearing[];
   groups: readonly PersonGroupSummary[];
   merged: boolean;
   selectedId: string | null;
@@ -25,6 +25,8 @@ interface TaskNode {
   id: string;
   title: string;
   ml: number;
+  /** Anzahl offener Sachen, als kleine Punkte am Rand */
+  open: number;
   groupId: string;
   tone: BubbleTone;
   x: number;
@@ -370,11 +372,12 @@ export function MentalLoadBubbles({
             : (nextGroups[0]?.id ?? 'open');
       const group = groupById.get(groupId);
       const tone: BubbleTone = group ? group.tone : 'person-open';
-      const targetR = Math.max(29, Math.sqrt(item.mentalLoad / 5) * baseTaskR);
+      const targetR = Math.max(29, Math.sqrt(item.mentalLoad / 6) * baseTaskR);
       const prev = oldTaskMap.get(item.id);
       if (prev) {
         prev.title = item.title;
         prev.ml = item.mentalLoad;
+        prev.open = item.items?.length ?? 0;
         prev.groupId = groupId;
         prev.tone = tone;
         prev.targetR = targetR;
@@ -387,6 +390,7 @@ export function MentalLoadBubbles({
         id: item.id,
         title: item.title,
         ml: item.mentalLoad,
+        open: item.items?.length ?? 0,
         groupId,
         tone,
         x: Math.min(width - targetR - 10, Math.max(targetR + 10, cx + Math.cos(ang) * 44)),
@@ -532,7 +536,7 @@ export function MentalLoadBubbles({
       });
       const baseTaskR = Math.min(minSide * 0.155, w * 0.095, 46);
       sim.tasks.forEach((tn) => {
-        tn.targetR = Math.max(29, Math.sqrt(tn.ml / 5) * baseTaskR);
+        tn.targetR = Math.max(29, Math.sqrt(tn.ml / 6) * baseTaskR);
       });
     };
 
@@ -959,7 +963,21 @@ export function MentalLoadBubbles({
             const scoreSize = r >= 38 ? 10.5 : 9.5;
             ctx.font = `700 ${scoreSize}px ${palette.fontMono}`;
             ctx.globalAlpha = 0.85;
-            ctx.fillText(`ML ${tn.ml}`, 0, r * 0.44);
+            ctx.fillText(`${tn.ml} Pkt`, 0, r * 0.44);
+
+            // Offene Sachen kreisen als kleine Punkte auf dem Rand
+            ctx.globalAlpha = 1;
+            const dots = Math.min(5, tn.open);
+            for (let i = 0; i < dots; i++) {
+              const angle = -Math.PI / 2 + (i - (dots - 1) / 2) * (13 / r) + Math.PI / 5;
+              ctx.beginPath();
+              ctx.arc(Math.cos(angle) * r, Math.sin(angle) * r, 4.6, 0, Math.PI * 2);
+              ctx.fillStyle = palette.accentWarm;
+              ctx.fill();
+              ctx.lineWidth = 1.6;
+              ctx.strokeStyle = palette.contour;
+              ctx.stroke();
+            }
           },
         );
         ctx.restore();
