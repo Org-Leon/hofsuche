@@ -54,6 +54,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 const DATA_DIR = path.resolve(cwd, process.env.DATA_DIR || './data');
 const DIST_DIR = path.resolve(cwd, process.env.DIST_DIR || './dist');
 const HOUSEHOLD_TOKEN = process.env.HOUSEHOLD_TOKEN || '';
+const HOFSUCHE_TOKEN = process.env.HOFSUCHE_TOKEN || '';
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 const BACKUP_KEEP_DAYS = Math.max(1, Number(process.env.BACKUP_KEEP_DAYS || 14));
 
@@ -69,6 +70,7 @@ const app = createAppHandler({
   storage,
   distDir: DIST_DIR,
   householdToken: HOUSEHOLD_TOKEN,
+  homesToken: HOFSUCHE_TOKEN,
   corsOrigin: CORS_ORIGIN,
   appVersion,
 });

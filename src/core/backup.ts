@@ -1,6 +1,7 @@
 import { addDaysIso } from './bubbles';
 import { DB_SCHEMA_VERSION } from './db';
 import { createId, currentMonthIso, todayIso } from './format';
+import { createDemoHomes } from './homesDemo';
 import { STORE_NAMES } from './types';
 import type {
   AppNotification,
@@ -667,6 +668,7 @@ export function createDemoBackup(now: Date = new Date()): BackupPayload {
       ideas,
       notes,
       doneLog,
+      ...createDemoHomes(isoNow, miraId),
     },
   };
 }

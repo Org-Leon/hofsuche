@@ -168,6 +168,20 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   heart: <path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20Z" />,
+  star: <path d="M12 3.5l2.7 5.5 6 .9-4.35 4.25 1 6L12 17.3l-5.35 2.85 1-6L3.3 9.9l6-.9Z" />,
+  barn: (
+    <>
+      <path d="M3 11.5 6.5 6 12 3l5.5 3 3.5 5.5" />
+      <path d="M5 10v11h14V10" />
+      <path d="M9 21v-7h6v7M9 14l6 7M15 14l-6 7" />
+    </>
+  ),
+  undo: (
+    <>
+      <path d="M4 9h10a6 6 0 0 1 0 12h-4" />
+      <path d="M8 5 4 9l4 4" />
+    </>
+  ),
   close: (
     <>
       <path d="m6 6 12 12" />

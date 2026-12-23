@@ -343,6 +343,27 @@ function Jar({ jarCount }: RoomArtState) {
   );
 }
 
+/** Gerahmtes Bild vom Traumhof */
+function HomePicture() {
+  return (
+    <svg viewBox="0 0 52 42">
+      <path d="M26 1L15 8M26 1l11 7" stroke={INK} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M5 11h45v31H5Z" fill="var(--room-shadow)" />
+      <rect x="3" y="8" width="46" height="32" rx="3" fill="var(--room-wood)" stroke={INK} strokeWidth="2.2" />
+      <rect x="7" y="12" width="38" height="24" fill="var(--art-blue-light)" stroke={INK} strokeWidth="1.5" />
+      <path d="M7 28q10-7 20-2t18-3v13H7Z" fill="var(--room-hill)" stroke={INK} strokeWidth="1.3" />
+      <circle className="room-twinkle" cx="39" cy="17" r="2.8" fill="var(--room-sun)" stroke={INK} strokeWidth="1.1" />
+      <g stroke={INK} strokeWidth="1.3" strokeLinejoin="round">
+        <path d="M14 33v-8l6-5 6 5v8Z" fill="var(--room-paper)" />
+        <path d="M12 26l8-7 8 7-1.5 1.5-6.5-5.5-6.5 5.5Z" fill="var(--room-calendar)" />
+        <path d="M18 33v-5h4v5Z" fill="var(--room-wood-dark)" />
+        <path d="M28 33v-9l5-3 5 3v9Z" fill="var(--art-red)" />
+        <path d="M31 33v-5h4v5M31 28l4 5M35 28l-4 5" fill="none" stroke="var(--room-paper)" strokeWidth="1" />
+      </g>
+    </svg>
+  );
+}
+
 const ART: Record<RoomObjectId, (state: RoomArtState) => React.ReactNode> = {
   fridge: Fridge,
   window: WindowPane,
@@ -351,6 +372,7 @@ const ART: Record<RoomObjectId, (state: RoomArtState) => React.ReactNode> = {
   mobile: Mobile,
   piggy: Piggy,
   chess: ChessTableArt,
+  homes: HomePicture,
   jar: Jar,
 };
 

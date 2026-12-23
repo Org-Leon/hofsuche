@@ -2,7 +2,7 @@ import type { RoomArtState } from './RoomObjectArt';
 
 /** Das Zimmer: jeder Gegenstand steht für einen Bereich der App */
 export const ROOM_OBJECT_IDS = [
-  'window', 'fridge', 'calendar', 'laundry', 'mobile', 'piggy', 'chess', 'jar',
+  'window', 'fridge', 'calendar', 'laundry', 'mobile', 'piggy', 'chess', 'homes', 'jar',
 ] as const;
 export type RoomObjectId = (typeof ROOM_OBJECT_IDS)[number];
 
@@ -32,6 +32,7 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObjectSpec> = {
   mobile: { moduleId: 'mentalload', label: 'Balance', x: 246, y: 0, w: 108, h: 88, caption: 'Zeigt, wer wie viel im Kopf trägt.' },
   piggy: { moduleId: 'finance', label: 'Geld', x: 301, y: 136, w: 54, h: 44, caption: 'Hält das Geld zusammen.' },
   chess: { moduleId: 'chess', label: 'Schach', x: 128, y: 166, w: 112, h: 106, caption: 'Für die Partie, die nie enden muss.' },
+  homes: { moduleId: 'homes', label: 'Höfe', x: 156, y: 134, w: 52, h: 42, caption: 'Falls es hier mal zu klein wird.' },
   jar: { moduleId: 'ideas', label: 'Ideen', x: 246, y: 122, w: 52, h: 58, caption: 'Und das hier ist für uns zwei.' },
 };
 

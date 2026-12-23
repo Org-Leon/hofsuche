@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createAuthGuard } from './auth.mjs';
 import { MIME_TYPES, STORE_NAMES, isValidStoreName } from './constants.mjs';
+import { receiveHomes } from './homes.mjs';
 import { createSseHub } from './sse.mjs';
 
 const MAX_BODY_BYTES = 10 * 1024 * 1024; // 10 MB (großzügig für komplette JSON-Backups)
@@ -88,6 +89,7 @@ function serveStaticFile(res, filePath, { noCache = false } = {}) {
 /**
  * Erzeugt den kompletten HTTP-Request-Handler für das Haushaltsplaner Home-Server-Backend:
  * - `/api/health` (öffentlich für Docker/Monitoring)
+ * - `/api/homes/inbox` (Eingang der Hofsuche mit eigenem Schlüssel)
  * - `/api/events` (SSE Echtzeit-Push)
  * - `/api/sync` & `/api/sync/push` (Offline-first Delta-Sync mit Tombstones & LWW)
  * - `/api/stores/:store` & `/api/stores/:store/:id` (REST-CRUD, z. B. auch für Home Assistant)
@@ -98,11 +100,13 @@ export function createAppHandler({
   storage,
   distDir = '',
   householdToken = '',
+  homesToken = '',
   corsOrigin = '*',
   appVersion = '0.1.0',
 } = {}) {
   const startedAt = Date.now();
   const auth = createAuthGuard(householdToken);
+  const homesAuth = createAuthGuard(homesToken);
   const sse = createSseHub();
   const resolvedDist = distDir ? path.resolve(distDir) : '';
 
@@ -145,6 +149,30 @@ export function createAppHandler({
           },
           corsHeaders,
         );
+        return;
+      }
+
+      // Eingang der Hofsuche: eigener Schlüssel nur für diese Route, ohne Schlüssel abgeschaltet
+      if (pathname === '/api/homes/inbox') {
+        if (!homesAuth.enabled) {
+          sendJson(res, 404, { error: 'Hofsuche-Eingang ist nicht eingerichtet (HOFSUCHE_TOKEN fehlt).' });
+          return;
+        }
+        if (method !== 'POST') {
+          sendJson(res, 405, { error: 'HTTP-Methode nicht erlaubt.' });
+          return;
+        }
+        if (!homesAuth.isAuthorized(req, url)) {
+          sendJson(res, 401, { error: 'Nicht autorisiert.' });
+          return;
+        }
+        try {
+          const result = receiveHomes(storage, await readJsonBody(req));
+          if (result.added + result.updated > 0) sse.broadcast('sync', { rev: result.rev, stores: ['homes'] });
+          sendJson(res, 200, result);
+        } catch (err) {
+          sendJson(res, err?.statusCode ?? 400, { error: err instanceof Error ? err.message : 'Ungültige Anfrage' });
+        }
         return;
       }
 

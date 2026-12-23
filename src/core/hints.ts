@@ -45,6 +45,7 @@ export interface HintInput {
   checkins: readonly CheckIn[];
   budgets: readonly BudgetPot[];
   transactions: readonly Transaction[];
+  homesWaiting: number;
 }
 
 function inDays(days: number): string {
@@ -193,6 +194,16 @@ export function computeHints(input: HintInput): Hint[] {
           : 'Zeit für eure Wochenrunde.',
       actionLabel: 'Wochenrunde starten',
       action: { type: 'navigate', moduleId: 'checkin' },
+    });
+  }
+
+  if (me && input.homesWaiting > 0) {
+    hints.push({
+      id: `homes:${today}`,
+      moduleId: 'homes',
+      text: input.homesWaiting === 1 ? 'Ein Hof möchte dich kennenlernen.' : `${input.homesWaiting} Höfe möchten dich kennenlernen.`,
+      actionLabel: 'Loswischen',
+      action: { type: 'navigate', moduleId: 'homes' },
     });
   }
 

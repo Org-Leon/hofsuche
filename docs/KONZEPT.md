@@ -75,6 +75,7 @@ Die Startseite ist ein Zimmer. Jeder Gegenstand ist ein Bereich und zeigt dessen
 | Glas im Regal | Ideen-Glas | füllt sich mit Zetteln |
 | Sparschwein | Geld | wird rot, wenn ein Budget überzogen ist |
 | Schachbrett | Schach | laufende Partie |
+| Bild an der Wand | Hofsuche | Höfe, die auf deinen Wisch warten |
 
 Dazu wohnen vier Dinge im Zimmer, die nirgendwohin führen, sondern nur reagieren: Die **Katze** schläft und schnurrt beim Streicheln, die **Stehlampe** taucht das Zimmer in warmes Licht (abends ist sie schon an), die **Kuckucksuhr** zeigt die echte Zeit und ruft, das **Radio** spielt leise eine Melodie passend zur Szene. Von selbst bewegen sich nur Kleinigkeiten: Schnee vor dem Fenster, Dampf über der Tasse, ein Springer, der einen Zug probiert.
 

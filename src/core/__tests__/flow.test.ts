@@ -216,6 +216,7 @@ describe('Aktionen über mehrere Bereiche', () => {
 
 describe('Vorausdenken (computeHints)', () => {
   const input = (overrides: Partial<HintInput> = {}): HintInput => ({
+    homesWaiting: 0,
     today: TODAY, hour: 9, me: leon, members: [leon, mira],
     load: computeHouseholdLoad({ members: [leon, mira], responsibilities: bubbles, tasks: [], events: overrides.events ?? [], shopping: [], doneLog: [], today: TODAY }),
     tasks: [], events: [], shopping: [], notes: [], ideas: [], checkins: [{ ...base, id: 'c', date: '2026-12-20', shares: [], doneCount: 0 }],

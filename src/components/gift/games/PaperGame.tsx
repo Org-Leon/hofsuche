@@ -8,8 +8,9 @@ import type { RoomObjectId } from '../../room/roomMeta';
 import { GameFrame } from './GameFrame';
 import type { GameProps } from './GameFrame';
 
-type Motif = RoomObjectId | 'cat' | 'radio';
-const MOTIFS: Motif[] = [...ROOM_OBJECT_IDS, 'cat', 'radio'];
+type Motif = Exclude<RoomObjectId, 'homes'> | 'cat' | 'radio';
+/** Zehn Paare füllen das Raster genau; das Bild vom Hof bleibt eine Überraschung */
+const MOTIFS: Motif[] = [...ROOM_OBJECT_IDS.filter((id) => id !== 'homes'), 'cat', 'radio'];
 const NAMES: Record<Motif, string> = {
   window: 'Fenster', fridge: 'Kühlschrank', calendar: 'Kalender', laundry: 'Wäschekorb', mobile: 'Mobile',
   piggy: 'Sparschwein', chess: 'Schachtisch', jar: 'Glas', cat: 'Katze', radio: 'Radio',

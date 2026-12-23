@@ -7,11 +7,12 @@ import { HomeServerStorage } from '../storage.mjs';
 /**
  * Startet einen isolierten Test-HTTP-Server auf einem freien Port mit In-Memory-SQLite.
  */
-async function startTestServer({ householdToken = '' } = {}) {
+async function startTestServer({ householdToken = '', homesToken = '' } = {}) {
   const storage = new HomeServerStorage(':memory:');
   const app = createAppHandler({
     storage,
     householdToken,
+    homesToken,
     appVersion: '0.1.0-test',
   });
   const server = http.createServer((req, res) => void app.handleRequest(req, res));
@@ -231,5 +232,56 @@ describe('Home-Server Backend (SQLite + Sync + REST)', () => {
     const tasksList = await (await fetch(`${active.baseUrl}/api/stores/tasks`)).json();
     expect(tasksList.items).toHaveLength(1);
     expect(tasksList.items[0].title).toBe('Altglas wegbringen');
+  });
+
+  describe('Eingang der Hofsuche', () => {
+    const post = (token, body) =>
+      fetch(`${active.baseUrl}/api/homes/inbox`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify(body),
+      });
+    const listing = {
+      url: 'https://www.kleinanzeigen.de/s-anzeige/hof/3478186960-208-26604', title: 'Vierseitenhof',
+      price: '249.999 €', size: '183 m²', description: 'Grundstück 8.000 m²', address: '14913 Beispiel',
+      imageUrl: 'https://bilder.example/1.jpg', images: [{ url: 'https://bilder.example/1.jpg' }, { url: 'http://unsicher.example/2.jpg' }],
+    };
+
+    it('ist ohne Schlüssel abgeschaltet und trennt die Rechte', async () => {
+      active = await startTestServer({ householdToken: 'haushalt' });
+      expect((await post('haushalt', { listings: [] })).status).toBe(404);
+      await active.close();
+      active = await startTestServer({ householdToken: 'haushalt', homesToken: 'nur-hoefe' });
+      expect((await post('', { listings: [] })).status).toBe(401);
+      expect((await post('haushalt', { listings: [] })).status).toBe(401);
+      expect((await post('nur-hoefe', { listings: [] })).status).toBe(200);
+      // Der Schlüssel der Hofsuche öffnet sonst nichts
+      const other = await fetch(`${active.baseUrl}/api/sync?since=0`, { headers: { Authorization: 'Bearer nur-hoefe' } });
+      expect(other.status).toBe(401);
+    });
+
+    it('übernimmt Inserate, erkennt Doppelte und bewahrt eure Notizen', async () => {
+      active = await startTestServer({ homesToken: 'x' });
+      expect(await (await post('x', { listings: [listing, { ...listing, url: `${listing.url}?ref=mail` }] })).json()).toMatchObject({ added: 1, skipped: 0 });
+      const [home] = active.storage.listStore('homes');
+      expect(home).toMatchObject({ id: 'home-kleinanzeigen-3478186960', source: 'Kleinanzeigen', price: 249999, livingSpace: 183, images: ['https://bilder.example/1.jpg'] });
+
+      const later = new Date(Date.now() + 1000).toISOString();
+      active.storage.upsertRecord('homes', { ...home, note: 'Dach ansehen', facts: { train: 2 }, updatedAt: later });
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+      const change = await (await post('x', { event: 'priceChange', priceChanges: [{ ...listing, newPrice: 229000 }] })).json();
+      expect(change).toMatchObject({ added: 0, updated: 1 });
+      expect(active.storage.listStore('homes')[0]).toMatchObject({ price: 229000, previousPrice: 249999, note: 'Dach ansehen', facts: { train: 2 } });
+    });
+
+    it('weist Unbrauchbares ab', async () => {
+      active = await startTestServer({ homesToken: 'x' });
+      const bad = { listings: [{ url: 'javascript:alert(1)' }, { title: 'ohne Adresse' }, null, { url: 'https://hof.example/1', title: 'x'.repeat(900), extra: 'weg' }] };
+      expect(await (await post('x', bad)).json()).toMatchObject({ added: 1, skipped: 3 });
+      const [home] = active.storage.listStore('homes');
+      expect(home.title).toHaveLength(200);
+      expect(home).not.toHaveProperty('extra');
+      expect((await post('x', { nix: true })).status).toBe(400);
+    });
   });
 });

@@ -3,7 +3,7 @@
  * STORE_NAMES und DB_SCHEMA_VERSION entsprechen exakt `src/core/types.ts` und `src/core/db.ts`.
  */
 
-export const DB_SCHEMA_VERSION = 8;
+export const DB_SCHEMA_VERSION = 9;
 
 export const STORE_NAMES = Object.freeze([
   'transactions',
@@ -19,6 +19,8 @@ export const STORE_NAMES = Object.freeze([
   'notes',
   'doneLog',
   'checkins',
+  'homes',
+  'homeVotes',
 ]);
 
 export const STORE_NAME_SET = new Set(STORE_NAMES);

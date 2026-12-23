@@ -161,7 +161,7 @@ describe('Formatierungs- und Registry-Helfer', () => {
     expect(Object.fromEntries(groups.map((g) => [g.id, g.modules.map((m) => m.id)]))).toEqual({
       home: ['overview', 'weather'],
       daily: ['tasks', 'shopping', 'calendar'],
-      we: ['mentalload', 'checkin', 'ideas', 'chess'],
+      we: ['mentalload', 'checkin', 'ideas', 'homes', 'chess'],
       money: ['finance', 'budgets'],
     });
     expect(groups.map(resolveSectionTarget)).toEqual(['overview', 'tasks', 'mentalload', 'finance']);

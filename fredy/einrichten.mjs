@@ -1,5 +1,6 @@
 /**
- * Richtet Fredy einmalig ein: eigenes Passwort, Suchabstand und die Suchen aus suchen.json.
+ * Richtet Fredy ein: eigenes Passwort, Suchabstand, die Suchen aus suchen.json und,
+ * wenn HOFSUCHE_TOKEN gesetzt ist, die Verbindung zum Haushaltsplaner.
  * Läuft im Fredy-Container: docker compose exec fredy node /hofsuche/einrichten.mjs
  * Mehrfach ausführen ist unbedenklich, vorhandene Suchen bleiben, wie sie sind.
  */
@@ -7,6 +8,9 @@ import { readFile } from 'node:fs/promises';
 
 const base = process.env.FREDY_URL || 'http://localhost:9998';
 const password = (process.env.FREDY_PASSWORT || '').trim();
+const inboxToken = (process.env.HOFSUCHE_TOKEN || '').trim();
+const inboxUrl = process.env.HOFSUCHE_URL || 'http://haushaltsplaner:3000/api/homes/inbox';
+const CHANNEL = 'Haushaltsplaner';
 let cookie = '';
 
 async function call(method, path, body) {
@@ -38,6 +42,35 @@ const login = async (value) => {
   return (await call('POST', '/api/login', { username: 'admin', password: value })).ok;
 };
 
+/** Legt den Kanal zum Haushaltsplaner an oder gibt den vorhandenen zurück */
+async function connectInbox() {
+  if (!inboxToken) return null;
+  if (inboxToken.length < 16) throw new Error('HOFSUCHE_TOKEN ist zu kurz, bitte mindestens 16 Zeichen.');
+  // Leere Lieferung: prüft Adresse und Schlüssel, ohne etwas anzulegen
+  const probe = await fetch(inboxUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${inboxToken}` },
+    body: JSON.stringify({ listings: [] }),
+  }).catch(() => null);
+  if (!probe?.ok) {
+    throw new Error(
+      probe
+        ? `Der Haushaltsplaner lehnt die Verbindung ab (HTTP ${probe.status}). Ist HOFSUCHE_TOKEN dort gleich gesetzt?`
+        : 'Der Haushaltsplaner ist nicht erreichbar. Läuft er? (docker compose up -d)',
+    );
+  }
+  const channels = await must('Kanäle lesen', 'GET', '/api/notificationChannels');
+  const saved = await must('Verbindung speichern', 'POST', '/api/notificationChannels', {
+    id: channels.find((channel) => channel.name === CHANNEL)?.id ?? null,
+    adapterId: 'http',
+    name: CHANNEL,
+    fields: { endpointUrl: inboxUrl, authToken: inboxToken },
+    visibility: 'private',
+  });
+  console.log('Verbindung zum Haushaltsplaner steht.');
+  return saved.id;
+}
+
 async function main() {
   if (password.length < 10) throw new Error('Bitte FREDY_PASSWORT in der Datei .env setzen, mindestens 10 Zeichen.');
 
@@ -55,17 +88,30 @@ async function main() {
   }
 
   const config = JSON.parse(await readFile(new URL('./suchen.json', import.meta.url), 'utf8'));
+  const channelId = await connectInbox();
   await must('Einstellungen speichern', 'POST', '/api/admin/generalSettings', {
     interval: String(config.abstandMinuten),
     analyticsEnabled: false,
+    // Beschreibung und weitere Bilder neuer Inserate mitlesen: ein zusätzlicher Abruf je neuem Hof
+    ...(channelId ? { provider_details: config.mitDetails ?? [] } : {}),
   });
   console.log(`Sucht alle ${config.abstandMinuten / 60} Stunden.`);
 
   const known = new Map((await must('Portale lesen', 'GET', '/api/jobs/provider')).map((entry) => [entry.id, entry]));
-  const existing = new Set((await must('Suchen lesen', 'GET', '/api/jobs')).map((job) => job.name));
+  const existing = new Map((await must('Suchen lesen', 'GET', '/api/jobs')).map((job) => [job.name, job]));
   for (const { name, quellen } of config.suchen) {
-    if (existing.has(name)) {
-      console.log(`Schon vorhanden: ${name}`);
+    const job = existing.get(name);
+    if (job) {
+      const missing = channelId && !job.notificationAdapter.some((entry) => entry.configuredAdapterId === channelId);
+      if (missing) {
+        await must(`Suche „${name}“ verbinden`, 'POST', '/api/jobs', {
+          ...job,
+          jobId: job.id,
+          shareWithUsers: job.shared_with_user ?? [],
+          notificationAdapter: [...job.notificationAdapter, { configuredAdapterId: channelId }],
+        });
+      }
+      console.log(`Schon vorhanden: ${name}${missing ? ', jetzt mit der App verbunden' : ''}`);
       continue;
     }
     await must(`Suche „${name}“ anlegen`, 'POST', '/api/jobs', {
@@ -76,7 +122,7 @@ async function main() {
         if (!known.has(portal)) throw new Error(`Unbekanntes Portal in suchen.json: ${portal}`);
         return { id: portal, name: known.get(portal).name, url };
       }),
-      notificationAdapter: [],
+      notificationAdapter: channelId ? [{ configuredAdapterId: channelId }] : [],
       specFilter: { maxPrice: config.hoechstpreis },
     });
     console.log(`Angelegt: ${name}`);

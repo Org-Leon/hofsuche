@@ -75,6 +75,7 @@ export function OverviewPage({ onNavigate }: ModulePageProps) {
       alert: dueTasks.some((t) => t.dueDate < today),
     },
     jar: { value: jarCount ? String(jarCount) : undefined, description: `${jarCount} Zettel im Glas` },
+    homes: { value: household.homesWaiting ? String(household.homesWaiting) : undefined, description: `${household.homesWaiting} Höfe warten` },
     window: { value: snapshot ? formatTemperature(snapshot.current.temperature) : undefined },
     calendar: { description: `${todayEvents.length} Termine heute` },
     mobile: {

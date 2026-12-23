@@ -11,6 +11,7 @@ services:
       DATA_DIR: "/app/data"
       DIST_DIR: "/app/dist"
       HOUSEHOLD_TOKEN: "${HOUSEHOLD_TOKEN:-}"
+      HOFSUCHE_TOKEN: "${HOFSUCHE_TOKEN:-}"
       CORS_ORIGIN: "${CORS_ORIGIN:-*}"
       BACKUP_KEEP_DAYS: "${BACKUP_KEEP_DAYS:-14}"
     volumes:
@@ -34,6 +35,7 @@ services:
       NODE_ENV: "production"
       TZ: "Europe/Berlin"
       FREDY_PASSWORT: "${FREDY_PASSWORT:-}"
+      HOFSUCHE_TOKEN: "${HOFSUCHE_TOKEN:-}"
     volumes:
       - fredy_conf:/conf
       - fredy_db:/db

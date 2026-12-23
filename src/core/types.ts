@@ -20,6 +20,8 @@ export const STORE_NAMES = [
   'notes',
   'doneLog',
   'checkins',
+  'homes',
+  'homeVotes',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
@@ -196,6 +198,56 @@ export interface CheckIn extends BaseRecord {
   plannedIdea?: string;
 }
 
+export const HOME_CONDITIONS = ['saniert', 'gepflegt', 'renov', 'saniebed', 'rohbau'] as const;
+export type HomeCondition = (typeof HOME_CONDITIONS)[number];
+
+/** Angaben zu einem Hof. Fehlt etwas, war es im Inserat nicht zu finden. */
+export interface HomeFacts {
+  price?: number;
+  livingSpace?: number;
+  plot?: number;
+  rooms?: number;
+  buildYear?: number;
+  condition?: HomeCondition;
+  town?: string;
+  postcode?: string;
+  /** 0 = keine Bahn, 3 = Bahnhof in der Nähe */
+  train?: number;
+  /** 1 = laut, 3 = Alleinlage */
+  quiet?: number;
+  /** 0 = nichts, 2 = Scheune, Stall und mehr */
+  outbuildings?: number;
+  /** Fahrzeit zur nächsten Großstadt in Minuten */
+  drive?: number;
+  broker?: boolean;
+}
+
+/** Inserat, wie es von Fredy oder von Hand kommt. Fehlende Angaben liest die App aus dem Text. */
+export interface HomeListing extends BaseRecord {
+  url: string;
+  source: string;
+  title: string;
+  description: string;
+  images: string[];
+  address?: string;
+  price?: number;
+  previousPrice?: number;
+  livingSpace?: number;
+  /** Von euch ergänzt oder korrigiert, gewinnt immer */
+  facts?: HomeFacts;
+  note?: string;
+}
+
+export const HOME_CHOICES = ['no', 'yes', 'super'] as const;
+export type HomeChoice = (typeof HOME_CHOICES)[number];
+
+/** Ein Wisch. Eigener Eintrag je Person, damit gleichzeitiges Wischen sich nicht überschreibt. */
+export interface HomeVote extends BaseRecord {
+  homeId: string;
+  memberId: string;
+  choice: HomeChoice;
+}
+
 export interface StoreTypeMap {
   transactions: Transaction;
   shoppingItems: ShoppingItem;
@@ -210,6 +262,8 @@ export interface StoreTypeMap {
   notes: FridgeNote;
   doneLog: DoneLogEntry;
   checkins: CheckIn;
+  homes: HomeListing;
+  homeVotes: HomeVote;
 }
 
 export interface BackupPayload {
@@ -248,7 +302,10 @@ export type IconName =
   | 'note'
   | 'heart'
   | 'close'
-  | 'chevronDown';
+  | 'chevronDown'
+  | 'star'
+  | 'barn'
+  | 'undo';
 
 export const NAV_SECTION_IDS = ['home', 'daily', 'we', 'money'] as const;
 export type NavSectionId = (typeof NAV_SECTION_IDS)[number];

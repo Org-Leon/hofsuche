@@ -7,6 +7,7 @@ import './index.css';
 import './styles/flow.css';
 import './styles/companions.css';
 import './styles/landscape.css';
+import './styles/homes.css';
 
 applyTheme(readStoredTheme());
 startHomeServerSync();

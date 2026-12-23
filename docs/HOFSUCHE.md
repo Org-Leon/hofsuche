@@ -26,7 +26,25 @@ Das Skript setzt das Passwort, stellt den Abstand auf 12 Stunden, schaltet die N
 - Die Grundstücksgröße filtert nur ImmoScout24 über den Link. Bei den anderen Portalen steht sie im Inserat.
 - Lizenz: für den eigenen Gebrauch frei, Verkauf nicht erlaubt.
 
-**Nächster Schritt:** Fredy kann neue Treffer per Webhook an den Haushaltsplaner schicken. Damit lassen sich Rangliste und eure Kriterien in der App ergänzen.
+## Wischen in der App
+
+Unter *Wir → Höfe* (oder über das Bild an der Wohnzimmerwand) kommen die Funde als Kartenstapel:
+
+- **Rechts** will ich, **links** nö, **hoch** Traumhof. Geht auch mit den Knöpfen und Pfeiltasten; der letzte Wisch lässt sich zurücknehmen.
+- **Match**, wenn alle im Haushalt denselben Hof wollen. Ihr seht vorher nur, *dass* die andere Person gewischt hat, nicht *wie*.
+- **Alles sehen** zeigt Bilder, alle Angaben samt Lücken, geschätzte Gesamtkosten, Bewertung und Originaltext. Fehlendes lässt sich eintragen oder als Inseratstext einfügen.
+- Die Prozentzahl erscheint erst ab drei bekannten Kriterien. Höfe, die ein Muss-Kriterium sicher verfehlen, stehen nur unter *Alle*. Regeln: `src/core/homes.ts`.
+
+**Fredy mit der App verbinden:** Der Haushaltsplaner muss über Docker laufen. In `.env` ein `HOFSUCHE_TOKEN` mit mindestens 16 Zeichen setzen, dann:
+
+```bash
+docker compose --profile hofsuche up -d --build
+docker compose exec fredy node /hofsuche/einrichten.mjs
+```
+
+Neue Funde landen danach von selbst im Stapel. Schon vorher gefundene Inserate schickt Fredy nicht nach. Verbunden liest Fredy zu jedem neuen Hof auch die Inseratsseite, damit Bilder und Beschreibung ankommen; das ist ein zusätzlicher Abruf je Hof (abschaltbar über `mitDetails` in `fredy/suchen.json`).
+
+**Sicherheit:** Der Schlüssel öffnet nur `POST /api/homes/inbox` und kann dort nur Höfe ablegen. Inserate gelten als fremder Text: Es werden nur bekannte Felder übernommen, gekürzt und als reiner Text angezeigt. Bilder lädt das Handy direkt beim Portal.
 
 ## 1. Was es schon gibt
 

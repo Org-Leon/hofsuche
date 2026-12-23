@@ -98,6 +98,7 @@ Alle Endpunkte außer `/api/health` prüfen bei gesetztem `HOUSEHOLD_TOKEN` den 
 | `GET /api/stores/:store` | Alle aktiven Einträge eines Stores (z. B. `shoppingItems`, `tasks`, `ideas`) |
 | `PUT /api/stores/:store/:id` | Einzelnen Eintrag anlegen/aktualisieren |
 | `DELETE /api/stores/:store/:id` | Einzelnen Eintrag als gelöscht markieren (Tombstone) |
+| `POST /api/homes/inbox` | Eingang der Hofsuche, eigener Schlüssel `HOFSUCHE_TOKEN` (ohne Schlüssel abgeschaltet) |
 | `GET /api/backup` | Vollständiges JSON-Backup herunterladen |
 | `POST /api/backup?mode=replace\|merge` | JSON-Backup einspielen |
 

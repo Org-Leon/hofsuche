@@ -7,6 +7,8 @@ import type {
   CheckIn,
   DoneLogEntry,
   FridgeNote,
+  HomeListing,
+  HomeVote,
   HouseholdMember,
   HouseholdTask,
   IdeaItem,
@@ -32,6 +34,10 @@ export interface HouseholdState {
   checkins: CheckIn[];
   budgets: BudgetPot[];
   transactions: Transaction[];
+  homes: HomeListing[];
+  homeVotes: HomeVote[];
+  /** Höfe, die ich noch nicht gewischt habe */
+  homesWaiting: number;
   load: HouseholdLoad;
   hints: Hint[];
   snoozeHint: (id: string) => void;

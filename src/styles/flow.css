@@ -582,6 +582,10 @@ button.room-object:active .room-object-art {
   transform: translate(-50%, 22%);
 }
 
+.room-object-homes .room-label {
+  transform: translate(-50%, -24%);
+}
+
 .room-object-calendar .room-label {
   transform: translate(-50%, -18%);
 }

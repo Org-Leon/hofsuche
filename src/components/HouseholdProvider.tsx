@@ -7,6 +7,7 @@ import { db } from '../core/db';
 import { createId, todayIso } from '../core/format';
 import { computeHints, readSnoozedHints, snoozeHint as persistSnooze } from '../core/hints';
 import type { Hint } from '../core/hints';
+import { rateHomes, swipeDeck } from '../core/homes';
 import { HouseholdContext } from '../core/household';
 import type { HouseholdState } from '../core/household';
 import { showToast } from '../core/toast';
@@ -50,6 +51,8 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
   const checkins = useCollection('checkins');
   const budgets = useCollection('budgets');
   const transactions = useCollection('transactions');
+  const homes = useCollection('homes');
+  const homeVotes = useCollection('homeVotes');
   const [snoozed, setSnoozed] = useState(() => readSnoozedHints(today));
 
   const hasStuckRecurring = tasks.items.some((t) => t.done && t.frequency !== 'once');
@@ -59,6 +62,7 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
 
   const loading = [
     members, tasks, events, shopping, responsibilities, ideas, notes, doneLog, checkins, budgets, transactions,
+    homes, homeVotes,
   ].some((collection) => collection.loading);
 
   const memberById = useMemo(() => new Map(members.items.map((m) => [m.id, m])), [members.items]);
@@ -76,6 +80,12 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
         today,
       }),
     [members.items, responsibilities.items, tasks.items, events.items, shopping.items, doneLog.items, today],
+  );
+
+  const myId = me?.id;
+  const homesWaiting = useMemo(
+    () => (myId ? swipeDeck(rateHomes(homes.items), homeVotes.items, myId).length : 0),
+    [homes.items, homeVotes.items, myId],
   );
 
   const allHints = useMemo(
@@ -96,10 +106,11 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
             checkins: checkins.items,
             budgets: budgets.items,
             transactions: transactions.items,
+            homesWaiting,
           }),
     [
       loading, today, hour, me, members.items, load, tasks.items, events.items, shopping.items,
-      notes.items, ideas.items, checkins.items, budgets.items, transactions.items,
+      notes.items, ideas.items, checkins.items, budgets.items, transactions.items, homesWaiting,
     ],
   );
   const hints = useMemo(
@@ -168,6 +179,9 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
     checkins: checkins.items,
     budgets: budgets.items,
     transactions: transactions.items,
+    homes: homes.items,
+    homeVotes: homeVotes.items,
+    homesWaiting,
   };
 
   return <HouseholdContext.Provider value={value}>{children}</HouseholdContext.Provider>;

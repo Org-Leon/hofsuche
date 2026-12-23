@@ -1,6 +1,7 @@
 {
   "abstandMinuten": 720,
   "hoechstpreis": 400000,
+  "mitDetails": ["immoscout", "kleinanzeigen", "immowelt", "zvgPortal"],
   "suchen": [
     {
       "name": "Höfe Brandenburg",
