@@ -77,6 +77,7 @@ src/
     SkyBackdrop.tsx   Wolken-Kulisse & reduzierte Partikel-Effekte
     Icon.tsx          Leichtgewichtige SVG-Icons
     CaptureSheet.tsx  „Abladen“ von jeder Seite aus
+    CompanionArt.tsx  Zeichnungen der 24 Szenen-Begleiter
     room/             Klickbares Zimmer der Startseite
     gift/             Geschenk-Werkstatt, Paket & Auspacken
   modules/
@@ -90,6 +91,7 @@ src/
     settings/         Einstellungen, Geschenk, Stimmung & Backup
   index.css           Design-System (Tokens, Szenen, Weihnachts-Theme, Dark Mode)
   styles/flow.css     Zimmer, Abladen, Wochenrunde & Geschenk
+  styles/companions.css  Farbpalette & Bewegungen der Begleiter
 public/               PWA-Icons (SVG, PNG 192/512, Maskable, Apple Touch Icon)
 archive/hofsuche/     Archivierte ursprüngliche Hofsuche-Anwendung
 ```

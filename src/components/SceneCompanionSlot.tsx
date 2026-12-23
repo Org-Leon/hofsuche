@@ -1,7 +1,7 @@
 import { useSkyScene } from '../core/skyScene';
 import type { ResolvedSkyScene } from '../core/skyScene';
 import { AmbientCompanion } from './AmbientCompanion';
-import type { CompanionId } from './AmbientCompanion';
+import type { CompanionId } from './CompanionArt';
 
 export type CompanionSlotId =
   | 'overviewHeader'

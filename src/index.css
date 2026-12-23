@@ -2389,14 +2389,14 @@ code {
     filter: drop-shadow(0 0 4px rgba(255, 224, 110, 0.95));
   }
   50% {
-    opacity: 0.3;
+    opacity: 0.62;
     filter: none;
   }
 }
 @keyframes bulbBlinkB {
   0%,
   100% {
-    opacity: 0.3;
+    opacity: 0.62;
     filter: none;
   }
   50% {

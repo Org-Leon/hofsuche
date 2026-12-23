@@ -1,6 +1,6 @@
 import type { ResolvedSkyScene } from '../core/skyScene';
 import { AmbientCompanion } from './AmbientCompanion';
-import type { CompanionId } from './AmbientCompanion';
+import type { CompanionId } from './CompanionArt';
 
 interface SceneCompanions {
   top: readonly CompanionId[];
