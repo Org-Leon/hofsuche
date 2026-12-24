@@ -1,5 +1,7 @@
 services:
   haushaltsplaner:
+    # Fertig geprüftes Paket (deploy.sh) oder selbst gebaut mit `docker compose up -d --build`
+    image: ghcr.io/org-leon/hofsuche:latest
     build: .
     container_name: haushaltsplaner
     restart: unless-stopped

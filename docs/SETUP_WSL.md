@@ -183,5 +183,7 @@ Mehr dazu, auch zu den Regeln der Portale: [`HOFSUCHE.md`](HOFSUCHE.md).
 ## Später aktualisieren
 
 ```bash
-cd ~/hofsuche && git pull && docker compose up -d --build
+~/hofsuche/deploy.sh
 ```
+
+Einrichtung und automatische Aktualisierung: [`DEPLOY.md`](DEPLOY.md).
