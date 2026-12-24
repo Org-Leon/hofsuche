@@ -54,6 +54,7 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
   const homes = useCollection('homes');
   const homeVotes = useCollection('homeVotes');
   const homeCriteria = useCollection('homeCriteria');
+  const homeSearch = useCollection('homeSearch');
   const [snoozed, setSnoozed] = useState(() => readSnoozedHints(today));
 
   const hasStuckRecurring = tasks.items.some((t) => t.done && t.frequency !== 'once');
@@ -63,7 +64,7 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
 
   const loading = [
     members, tasks, events, shopping, responsibilities, ideas, notes, doneLog, checkins, budgets, transactions,
-    homes, homeVotes, homeCriteria,
+    homes, homeVotes, homeCriteria, homeSearch,
   ].some((collection) => collection.loading);
 
   const memberById = useMemo(() => new Map(members.items.map((m) => [m.id, m])), [members.items]);
@@ -184,6 +185,7 @@ export function HouseholdProvider({ onNavigate, children }: HouseholdProviderPro
     homes: homes.items,
     homeVotes: homeVotes.items,
     homeCriteria: criteria,
+    homeSearch: homeSearch.items[0] ?? null,
     homesWaiting,
   };
 

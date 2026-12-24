@@ -106,7 +106,10 @@ async function main() {
       if (!known.has(portal)) throw new Error(`Unbekanntes Portal in suchen.json: ${portal}`);
       return { id: portal, name: known.get(portal).name, url };
     });
+  // Ist die Suche schon in der App eingestellt, braucht es keine Startsuchen mehr
+  const steeredByApp = existing.has('Unsere Hofsuche');
   for (const { name, quellen } of config.suchen) {
+    if (steeredByApp && !existing.has(name)) continue;
     const job = existing.get(name);
     if (job) {
       const missing = channelId && !job.notificationAdapter.some((entry) => entry.configuredAdapterId === channelId);

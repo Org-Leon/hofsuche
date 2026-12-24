@@ -4,6 +4,7 @@ import https from 'node:https';
 import os from 'node:os';
 import path from 'node:path';
 import { createAppHandler } from './app.mjs';
+import { createFredyLink } from './fredy.mjs';
 import { HomeServerStorage } from './storage.mjs';
 
 /**
@@ -66,11 +67,17 @@ const appVersion = fs.existsSync(pkgPath)
 const dbPath = path.join(DATA_DIR, 'haushalt.db');
 const backupDir = path.join(DATA_DIR, 'backups');
 const storage = new HomeServerStorage(dbPath);
+const fredy = createFredyLink({
+  storage,
+  url: process.env.FREDY_URL || 'http://fredy:9998',
+  password: process.env.FREDY_PASSWORT || '',
+});
 const app = createAppHandler({
   storage,
   distDir: DIST_DIR,
   householdToken: HOUSEHOLD_TOKEN,
   homesToken: HOFSUCHE_TOKEN,
+  fredy,
   corsOrigin: CORS_ORIGIN,
   appVersion,
 });
@@ -129,6 +136,7 @@ server.listen(PORT, HOST, () => {
 function shutdown(signal) {
   console.log(`\n[Server] ${signal} empfangen — fahre sauber herunter …`);
   clearInterval(backupInterval);
+  fredy.close();
   app.close();
   server.close(() => {
     storage.close();

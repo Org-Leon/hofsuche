@@ -101,6 +101,8 @@ Alle Endpunkte außer `/api/health` prüfen bei gesetztem `HOUSEHOLD_TOKEN` den 
 | `PUT /api/stores/:store/:id` | Einzelnen Eintrag anlegen/aktualisieren |
 | `DELETE /api/stores/:store/:id` | Einzelnen Eintrag als gelöscht markieren (Tombstone) |
 | `POST /api/homes/inbox` | Eingang der Hofsuche, eigener Schlüssel `HOFSUCHE_TOKEN` (ohne Schlüssel abgeschaltet) |
+| `GET /api/homes/search` | Stand der Haussuche in Fredy |
+| `POST /api/homes/search/run` | Sofort suchen, höchstens alle 30 Minuten |
 | `GET /api/backup` | Vollständiges JSON-Backup herunterladen |
 | `POST /api/backup?mode=replace\|merge` | JSON-Backup einspielen |
 

@@ -90,6 +90,7 @@ function serveStaticFile(res, filePath, { noCache = false } = {}) {
  * Erzeugt den kompletten HTTP-Request-Handler für das Haushaltsplaner Home-Server-Backend:
  * - `/api/health` (öffentlich für Docker/Monitoring)
  * - `/api/homes/inbox` (Eingang der Hofsuche mit eigenem Schlüssel)
+ * - `/api/homes/search` (Stand der Haussuche, `/run` sucht sofort)
  * - `/api/events` (SSE Echtzeit-Push)
  * - `/api/sync` & `/api/sync/push` (Offline-first Delta-Sync mit Tombstones & LWW)
  * - `/api/stores/:store` & `/api/stores/:store/:id` (REST-CRUD, z. B. auch für Home Assistant)
@@ -101,6 +102,8 @@ export function createAppHandler({
   distDir = '',
   householdToken = '',
   homesToken = '',
+  /** Verbindung zu Fredy (`createFredyLink`) oder null */
+  fredy = null,
   corsOrigin = '*',
   appVersion = '0.1.0',
 } = {}) {
@@ -218,6 +221,7 @@ export function createAppHandler({
             deletes: Array.isArray(body.deletes) ? body.deletes : [],
           });
           if (result.applied > 0) {
+            fredy?.touched(result.touchedStores);
             sse.broadcast('sync', {
               rev: result.serverRev,
               stores: result.touchedStores,
@@ -239,12 +243,29 @@ export function createAppHandler({
           const body = await readJsonBody(req);
           const mode = url.searchParams.get('mode') === 'merge' ? 'merge' : 'replace';
           const result = storage.importBackup(body, mode);
+          fredy?.touched([...STORE_NAMES]);
           sse.broadcast('sync', {
             rev: result.serverRev,
             stores: [...STORE_NAMES],
             reason: 'backup-import',
           });
           sendJson(res, 200, result, corsHeaders);
+          return;
+        }
+
+        // Haussuche: Stand abfragen und sofort suchen. Die Einstellungen selbst kommen über den Sync.
+        if (pathname === '/api/homes/search' && method === 'GET') {
+          sendJson(res, 200, fredy ? await fredy.status() : { state: 'off' }, corsHeaders);
+          return;
+        }
+
+        if (pathname === '/api/homes/search/run' && method === 'POST') {
+          if (!fredy) {
+            sendJson(res, 409, { error: 'Fredy ist nicht eingerichtet.' }, corsHeaders);
+            return;
+          }
+          await fredy.run();
+          sendJson(res, 202, { started: true }, corsHeaders);
           return;
         }
 
@@ -277,6 +298,7 @@ export function createAppHandler({
             const body = await readJsonBody(req);
             const resUpsert = storage.upsertRecord(store, { ...body, id });
             if (resUpsert.applied) {
+              fredy?.touched([store]);
               sse.broadcast('sync', { rev: resUpsert.rev, stores: [store] });
             }
             sendJson(res, 200, resUpsert, corsHeaders);
@@ -287,6 +309,7 @@ export function createAppHandler({
             const updatedAt = url.searchParams.get('updatedAt') || new Date().toISOString();
             const resDel = storage.deleteRecord(store, id, updatedAt);
             if (resDel.applied) {
+              fredy?.touched([store]);
               sse.broadcast('sync', { rev: resDel.rev, stores: [store] });
             }
             sendJson(res, 200, resDel, corsHeaders);

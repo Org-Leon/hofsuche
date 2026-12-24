@@ -9,6 +9,7 @@ import type {
   FridgeNote,
   HomeCriteria,
   HomeListing,
+  HomeSearch,
   HomeVote,
   HouseholdMember,
   HouseholdTask,
@@ -38,6 +39,8 @@ export interface HouseholdState {
   homes: HomeListing[];
   homeVotes: HomeVote[];
   homeCriteria: HomeCriteria;
+  /** `null`, solange niemand die Suche eingestellt hat */
+  homeSearch: HomeSearch | null;
   /** Höfe, die ich noch nicht gewischt habe */
   homesWaiting: number;
   load: HouseholdLoad;

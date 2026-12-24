@@ -27,7 +27,7 @@ Ein persönlicher, modularer **Haushaltsplaner** als **Offline-first Progressive
 | **Mental Load** (`mentalload`) | Balance: Blasen wachsen mit offenen Aufgaben und Terminen; getrennt nach Kopf und Händen | `members`, `responsibilities` |
 | **Wochenrunde** (`checkin`) | Fünf gemeinsame Schritte: Danke, Zettel, Woche, Balance, Zeit zu zweit | `checkins` |
 | **Ideen-Glas** (`ideas`) | Zettel ziehen und direkt an einem freien Abend einplanen | `ideas` |
-| **Hofsuche** (`homes`) | Höfe wischen, gemeinsames Match, Kosten und Bewertung; Funde kommen von Fredy (siehe [`docs/HOFSUCHE.md`](docs/HOFSUCHE.md)) | `homes`, `homeVotes`, `homeCriteria` |
+| **Hofsuche** (`homes`) | Höfe wischen, gemeinsames Match, Kosten und Bewertung; Funde kommen von Fredy (siehe [`docs/HOFSUCHE.md`](docs/HOFSUCHE.md)) | `homes`, `homeVotes`, `homeCriteria`, `homeSearch` |
 | **Einstellungen** (`settings`) | Geschenk verpacken, Himmel-Stimmung & Weihnachts-Edition, Farbschema, JSON-Export/Import, Reset und Modul-Übersicht | – |
 
 ## Lokal starten

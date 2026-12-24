@@ -18,6 +18,7 @@ import { HomeDetails } from './HomeDetails';
 import { HomePhoto } from './HomePhoto';
 import { euro, NO_QUIPS, sqm, SUPER_QUIPS, YES_QUIPS } from './homeText';
 import { MatchOverlay } from './MatchOverlay';
+import { SearchForm } from './SearchForm';
 import { SwipeDeck } from './SwipeDeck';
 
 const VIEWS = [['swipe', 'Wischen'], ['matches', 'Matches'], ['all', 'Alle']] as const;
@@ -44,7 +45,7 @@ function storeSeenMatches(ids: ReadonlySet<string>): void {
 }
 
 export function HomesPage({ onNavigate }: ModulePageProps) {
-  const { homes, homeVotes, homeCriteria, members, me, loading, today } = useHousehold();
+  const { homes, homeVotes, homeCriteria, homeSearch, members, me, loading, today } = useHousehold();
   const [view, setView] = useState<View>('swipe');
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [seen, setSeen] = useState(readSeenMatches);
@@ -200,6 +201,8 @@ export function HomesPage({ onNavigate }: ModulePageProps) {
       )}
 
       <p className="home-quip" aria-live="polite">{view === 'swipe' ? quip : ''}</p>
+
+      <SearchForm saved={homeSearch} criteria={homeCriteria} />
 
       <CriteriaForm key={homeCriteria.updatedAt} criteria={homeCriteria} />
 

@@ -23,6 +23,7 @@ export const STORE_NAMES = [
   'homes',
   'homeVotes',
   'homeCriteria',
+  'homeSearch',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
@@ -264,6 +265,27 @@ export interface HomeCriteria extends BaseRecord {
   weights: Record<ScorePart, number>;
 }
 
+export const HOME_REGIONS = ['bb', 'sn', 'st', 'th', 'mv'] as const;
+export type HomeRegion = (typeof HOME_REGIONS)[number];
+export const HOME_PORTALS = ['immoscout', 'kleinanzeigen', 'immowelt', 'zvgPortal'] as const;
+export type HomePortal = (typeof HOME_PORTALS)[number];
+
+/** Wonach Fredy sucht, genau ein Eintrag für den Haushalt. `server/fredy.mjs` gibt ihn weiter. */
+export interface HomeSearch extends BaseRecord {
+  active: boolean;
+  regions: HomeRegion[];
+  /** Umkreis um einen Ort, engt die Regionen ein */
+  place: { name: string; lat: number; lon: number; km: number } | null;
+  maxPrice: number;
+  portals: HomePortal[];
+  /** Suchwörter für Kleinanzeigen */
+  words: string[];
+  /** Inserate mit diesen Wörtern fallen weg */
+  blocked: string[];
+  /** Eigene Suchadressen von Portalen */
+  links: string[];
+}
+
 export interface StoreTypeMap {
   transactions: Transaction;
   shoppingItems: ShoppingItem;
@@ -281,6 +303,7 @@ export interface StoreTypeMap {
   homes: HomeListing;
   homeVotes: HomeVote;
   homeCriteria: HomeCriteria;
+  homeSearch: HomeSearch;
 }
 
 export interface BackupPayload {

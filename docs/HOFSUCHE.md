@@ -35,16 +35,13 @@ Unter *Wir → Höfe* (oder über das Bild an der Wohnzimmerwand) kommen die Fun
 - **Alles sehen** zeigt Bilder, alle Angaben samt Lücken, geschätzte Gesamtkosten, Bewertung und Originaltext. Fehlendes lässt sich eintragen oder als Inseratstext einfügen.
 - Die Prozentzahl erscheint erst ab drei bekannten Kriterien. Höfe, die ein Muss-Kriterium sicher verfehlen, stehen nur unter *Alle*. Regeln: `src/core/homes.ts`.
 
-**Suche anpassen** – an zwei Stellen:
+**Suche einstellen** unter *Höfe → Wonach wir suchen*: Regionen, Umkreis um einen Ort, Kaufpreis, Portale, Suchwörter für Kleinanzeigen, gesperrte Wörter und eigene Suchlinks. Grundstück und Wohnfläche kommen aus *Unsere Kriterien*. Der Home-Server gibt das als Suche „Unsere Hofsuche“ an Fredy weiter (`server/fredy.mjs`) und schaltet beim ersten Speichern die Startsuchen aus `suchen.json` ab. *Jetzt suchen* geht höchstens alle 30 Minuten.
 
-1. *Was gesucht wird* bestimmt Fredy. In der Fredy-Oberfläche unter *Jobs* eine Suche bearbeiten: beim Portal im Browser filtern, nach Datum sortieren, Adresse kopieren, einfügen. Oder `fredy/suchen.json` ändern und übernehmen:
+- Regionen und Preis der App überschreiben, was in Fredy an „Unsere Hofsuche“ geändert wird. Fahrzeit-Limit, Marktziel, Mindestzimmer und ausgeschlossene Orte aus Fredy bleiben erhalten. Weitere eigene Suchen in Fredy bleiben unberührt.
+- Beim Umkreis fragt ImmoScout genau den Kreis ab. Die anderen Portale suchen weiter in den Regionen, Fredy sortiert danach aus. Höfe ohne erkennbare Adresse bleiben drin.
+- Die Kleinanzeigen-Adressen für Sachsen-Anhalt, Thüringen und Mecklenburg-Vorpommern sind noch nicht am Portal geprüft.
 
-   ```bash
-   docker compose exec fredy node /hofsuche/einrichten.mjs --aktualisieren
-   ```
-
-   Das ersetzt gleichnamige Suchen, auch wenn sie in der Oberfläche geändert wurden.
-2. *Was ihr davon seht und in welcher Reihenfolge* bestimmt die App unter *Höfe → Unsere Kriterien*: Budget, Mindestgrößen, Fahrzeit und wie wichtig welcher Punkt ist. Gilt für beide.
+*Unsere Kriterien* bestimmen zusätzlich, was im Stapel landet und in welcher Reihenfolge.
 
 **ILB-Förderung:** Bei Höfen in Brandenburg schätzt die App ein, ob Gebiet, Sanierungsbedarf, Wohnfläche und Baujahr passen (`src/core/ilb.ts`), und verlinkt ILB, Richtlinie und Gebietskarte. Bestätigt über die offiziellen Seiten: mindestens 500 € Baukosten je m², 20 % mehr Wohnfläche beim Bestandserwerb, Baujahr vor Oktober 2009, und dass beim Bestandserwerb ein Gebiet irgendwo im Ort genügt. **Noch im Original zu prüfen:** die Grenze von 140 bzw. 200 m² speziell für den Bestandserwerb sowie die Gemeindeliste (Stand 30.06.2026).
 
@@ -57,7 +54,7 @@ docker compose exec fredy node /hofsuche/einrichten.mjs
 
 Neue Funde landen danach von selbst im Stapel. Schon vorher gefundene Inserate schickt Fredy nicht nach. Verbunden liest Fredy zu jedem neuen Hof auch die Inseratsseite, damit Bilder und Beschreibung ankommen; das ist ein zusätzlicher Abruf je Hof (abschaltbar über `mitDetails` in `fredy/suchen.json`).
 
-**Sicherheit:** Der Schlüssel öffnet nur `POST /api/homes/inbox` und kann dort nur Höfe ablegen. Inserate gelten als fremder Text: Es werden nur bekannte Felder übernommen, gekürzt und als reiner Text angezeigt. Bilder lädt das Handy direkt beim Portal.
+**Sicherheit:** Der Home-Server meldet sich bei Fredy an, Fredy bekommt dadurch keinen Zugriff auf Haushaltsdaten. Der Schlüssel öffnet nur `POST /api/homes/inbox` und kann dort nur Höfe ablegen. Inserate gelten als fremder Text: Es werden nur bekannte Felder übernommen, gekürzt und als reiner Text angezeigt. Bilder lädt das Handy direkt beim Portal.
 
 ## 1. Was es schon gibt
 

@@ -13,6 +13,8 @@ services:
       DIST_DIR: "/app/dist"
       HOUSEHOLD_TOKEN: "${HOUSEHOLD_TOKEN:-}"
       HOFSUCHE_TOKEN: "${HOFSUCHE_TOKEN:-}"
+      # Damit die App die Suche an Fredy weitergeben kann
+      FREDY_PASSWORT: "${FREDY_PASSWORT:-}"
       CORS_ORIGIN: "${CORS_ORIGIN:-*}"
       BACKUP_KEEP_DAYS: "${BACKUP_KEEP_DAYS:-14}"
     volumes:

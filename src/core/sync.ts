@@ -390,6 +390,14 @@ class HomeServerSyncController {
     return true;
   }
 
+  /** Anfrage an eine weitere Route des verbundenen Home-Servers, Fehlertexte kommen vom Server */
+  async request<T>(path: string, method: 'GET' | 'POST' = 'GET'): Promise<T> {
+    const response = await fetch(`${this.config.serverUrl}${path}`, { method, headers: buildApiHeaders(this.config.token) });
+    const data = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
+    if (!response.ok || data === null) throw new Error(data?.error ?? `Server antwortete mit HTTP ${response.status}.`);
+    return data;
+  }
+
   async syncNow(): Promise<void> {
     if (!this.config.enabled) return;
     if (this.syncingPromise) return this.syncingPromise;
